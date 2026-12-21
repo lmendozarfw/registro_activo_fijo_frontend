@@ -51,14 +51,13 @@ export const SOLUTIONS: SolutionConfig[] = [
     description: 'Consulta disponibilidad y agenda tus reuniones sin conflictos de horario.',
     icon: 'calendar',
     permission: SOLUTION_PERMISSIONS.salas,
-    route: '/soluciones/salas',
+    route: '/salas',
     theme: {
       tone: 'bg-brand-50 text-brand-700',
       gradient: 'from-brand-950 via-brand-900 to-brand-700',
       accentText: 'text-brand-300',
       accentSoft: 'bg-brand-500/10 border-brand-400/20',
     },
-    preview: true,
   },
   {
     code: 'permisos',

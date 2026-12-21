@@ -4,6 +4,8 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -13,6 +15,8 @@ import { MessageService } from 'primeng/api';
 import { provideEchartsCore } from 'ngx-echarts';
 import { authInterceptor } from './features/auth/interceptors/auth.interceptor';
 import { AuthStore } from './features/auth/stores/auth.store';
+
+registerLocaleData(localeEs);
 
 const AppTheme = {
   ...Aura,

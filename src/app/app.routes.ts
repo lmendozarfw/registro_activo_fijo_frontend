@@ -27,6 +27,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/hub/pages/hub.page').then((p) => p.HubPage),
   },
   {
+    path: 'reservaciones',
+    canActivate: [authGuard, permissionGuard],
+    data: { permission: SOLUTION_PERMISSIONS.salas },
+    loadComponent: () =>
+      import('./features/room-reservations/pages/reservations/room-reservations.page').then(
+        (p) => p.RoomReservationsPage,
+      ),
+  },
+  {
+    path: 'salas',
+    canActivate: [authGuard, permissionGuard],
+    data: { permission: SOLUTION_PERMISSIONS.salas },
+    loadComponent: () =>
+      import('./features/room-reservations/pages/rooms/rooms.page').then(
+        (p) => p.RoomsPage
+      ),
+  },
+  {
     path: 'sin-acceso',
     canActivate: [authGuard],
     loadComponent: () =>
