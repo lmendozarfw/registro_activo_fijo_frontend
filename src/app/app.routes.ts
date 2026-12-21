@@ -39,10 +39,27 @@ export const routes: Routes = [
     path: 'salas',
     canActivate: [authGuard, permissionGuard],
     data: { permission: SOLUTION_PERMISSIONS.salas },
-    loadComponent: () =>
-      import('./features/room-reservations/pages/rooms/rooms.page').then(
-        (p) => p.RoomsPage
-      ),
+    loadComponent: () => import('./shared/templates/meeting-room.template').then(t => t.MeetingRoomTemplate),
+    children: [
+      {
+        path: '',
+        canActivate: [authGuard, permissionGuard],
+        data: { permission: SOLUTION_PERMISSIONS.salas },
+        loadComponent: () =>
+          import('./features/room-reservations/pages/rooms/rooms.page').then(
+            (p) => p.RoomsPage,
+          ),
+      },
+      {
+        path: 'reservaciones',
+        canActivate: [authGuard, permissionGuard],
+        data: { permission: SOLUTION_PERMISSIONS.salas },
+        loadComponent: () =>
+          import('./features/room-reservations/pages/reservations/room-reservations.page').then(
+            (p) => p.RoomReservationsPage,
+          ),
+      },
+    ]
   },
   {
     path: 'sin-acceso',
