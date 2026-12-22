@@ -1,6 +1,10 @@
 export const SOLUTION_PERMISSIONS = {
   visitantes: 'registro_visitantes.acceso',
-  salas: 'reserva_sala_juntas.acceso',
+  salas: {
+    acceso: 'reserva_sala_juntas.acceso',
+    gestionarSalas: 'reserva_sala_juntas.gestionar_salas',
+    crear: 'reserva_sala_juntas.crear'
+  },
   permisos: 'solicitud_permisos.acceso',
   activoFijo: 'activo_fijo.acceso',
   mesaAyuda: 'mesa_ayuda.acceso',
@@ -50,7 +54,7 @@ export const SOLUTIONS: SolutionConfig[] = [
     name: 'Reserva de sala de juntas',
     description: 'Consulta disponibilidad y agenda tus reuniones sin conflictos de horario.',
     icon: 'calendar',
-    permission: SOLUTION_PERMISSIONS.salas,
+    permission: SOLUTION_PERMISSIONS.salas.acceso,
     route: '/salas',
     theme: {
       tone: 'bg-brand-50 text-brand-700',

@@ -38,13 +38,13 @@ export const routes: Routes = [
   {
     path: 'salas',
     canActivate: [authGuard, permissionGuard],
-    data: { permission: SOLUTION_PERMISSIONS.salas },
+    data: { permission: [SOLUTION_PERMISSIONS.salas.acceso] },
     loadComponent: () => import('./shared/templates/meeting-room.template').then(t => t.MeetingRoomTemplate),
     children: [
       {
         path: '',
         canActivate: [authGuard, permissionGuard],
-        data: { permission: SOLUTION_PERMISSIONS.salas },
+        data: { permission: SOLUTION_PERMISSIONS.salas.gestionarSalas },
         loadComponent: () =>
           import('./features/room-reservations/pages/rooms/rooms.page').then(
             (p) => p.RoomsPage,
@@ -53,12 +53,25 @@ export const routes: Routes = [
       {
         path: 'reservaciones',
         canActivate: [authGuard, permissionGuard],
-        data: { permission: SOLUTION_PERMISSIONS.salas },
+        data: { permission: SOLUTION_PERMISSIONS.salas.acceso },
         loadComponent: () =>
           import('./features/room-reservations/pages/reservations/room-reservations.page').then(
             (p) => p.RoomReservationsPage,
           ),
       },
+    ]
+  },
+  {
+    path: 'calendario-salas-juntas',
+    loadComponent: () => import('./shared/templates/meeting-room.template').then(t => t.MeetingRoomTemplate),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/room-reservations/pages/reservations/room-reservations.page').then(
+            (p) => p.RoomReservationsPage,
+          ),
+      }
     ]
   },
   {

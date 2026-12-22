@@ -9,7 +9,7 @@ export class PermissionsService {
     return this.authStore.hasPermission(permission ?? '');
   }
 
-  hasAnyPermission(permissions: readonly string[]): boolean {
-    return permissions.some((permission) => this.hasPermission(permission));
+  hasEveryPermission(permissions: readonly string[]): boolean {
+    return permissions.every((permission) => this.hasPermission(permission));
   }
 }
