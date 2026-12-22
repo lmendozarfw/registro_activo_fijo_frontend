@@ -43,7 +43,7 @@
   --rl-color-primary-soft: var(--rl-brand-50);
   --rl-color-surface: var(--rl-white);
   --rl-color-surface-muted: var(--rl-gray-01);
-  --rl-color-canvas: #dbdbdb;
+  --rl-color-canvas: #ccd2d3;
   --rl-color-border: var(--rl-gray-02);
   --rl-color-muted: var(--rl-gray-04);
   --rl-color-foreground: var(--rl-black);
@@ -89,7 +89,8 @@
 
 main-template .p-sidebar-main,
 notice-template .p-sidebar-main,
-visitor-template .p-sidebar-main {
+visitor-template .p-sidebar-main,
+meeting-room-template .meeting-room-template {
   background-color: var(--rl-color-canvas) !important;
 }
 
