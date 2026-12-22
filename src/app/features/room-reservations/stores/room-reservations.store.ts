@@ -10,6 +10,7 @@ import {
   MeetingRoom,
   MeetingRoomRequest,
   Reservation,
+  ReservationStatus,
   RoomStatusFilter,
   UpdateReservationRequest,
 } from '../models/room-reservations.model';
@@ -209,8 +210,11 @@ export const RoomReservationsStore = signalStore(
         async cancelReservation(id: string): Promise<boolean> {
           return runMutation('No se pudo cancelar la reservación', async () => {
             await firstValueFrom(service.cancelReservation(id));
+            const reservation = store.reservations().find(i => i.id === id);
+            if (!reservation) return;
+            reservation.status = ReservationStatus.CANCELLED;
             patchState(store, {
-              reservations: store.reservations().filter((reservation) => reservation.id !== id),
+              reservations: [...store.reservations(), reservation]
             });
             toast.success('Reservación cancelada');
           });

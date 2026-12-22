@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { TabsModule } from 'primeng/tabs';
 import { TagModule } from 'primeng/tag';
-import { InputText } from 'primeng/inputtext';
 import { SkeletonModule } from 'primeng/skeleton';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
@@ -28,7 +27,7 @@ type TagSeverity = 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contr
             border-radius: 0 0 12px 12px;
         }
         `],
-    imports: [TabsModule, TagModule, InputText, SkeletonModule, PIcon, EmptyStateComponent, SearchInputComponent],
+    imports: [TabsModule, TagModule, SkeletonModule, PIcon, EmptyStateComponent, SearchInputComponent],
 })
 export class AssignmentHistoryPage implements OnInit {
     protected readonly store = inject(AssignmentHistoryStore);

@@ -133,7 +133,7 @@ export class RoomReservationsService {
       endDate,
       createdAt: toDate(dto.createdAt) ?? new Date(),
       updatedAt: toDate(dto.updatedAt),
-      meetingRoomStatus: dto.meetingRoomStatus
+      status: dto.status
     };
   }
 }

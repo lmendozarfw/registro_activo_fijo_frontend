@@ -45,7 +45,7 @@ export interface ReservationDto {
   attendeesCount: number;
   createdAt: string;
   updatedAt: string | null;
-  meetingRoomStatus: ReservationStatus;
+  status: ReservationStatus;
 }
 
 export interface MeetingRoom extends Omit<MeetingRoomDto, 'createdAt' | 'updatedAt'> {
@@ -74,7 +74,7 @@ export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate
   endDate: Date;
   createdAt: Date;
   updatedAt: Date | null;
-  meetingRoomStatus: ReservationStatus;
+  status: ReservationStatus;
 }
 
 export interface CreateReservationRequest {

@@ -11,7 +11,7 @@ import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { DatePipe } from '@angular/common';
 import { PIcon } from '@primeicons/angular/p-icon';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, MenuItem } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
@@ -29,6 +29,7 @@ import {
 import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
 import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
 import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
+import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
@@ -56,6 +57,7 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ReservationStatusLabelPipe,
     ReservationStatusColorPipe,
     ConfirmDialog,
+    ContextMenuModule
   ],
   providers: [
     ConfirmationService,
@@ -70,6 +72,7 @@ export class RoomReservationsPage {
   protected readonly viewDate = signal(startOfMonth(new Date()));
   protected readonly dialogVisible = signal(false);
   protected readonly dialogDate = signal<Date | null>(null);
+  protected readonly contextMenuDate = signal<Date | null>(null);
   protected readonly detailVisible = signal(false);
   protected readonly selectedReservation = signal<Reservation | null>(null);
   protected readonly hiddenRoomIds = signal<Set<string>>(new Set<string>());
@@ -95,6 +98,17 @@ export class RoomReservationsPage {
   protected readonly hourSegments = 2;
   protected readonly hourSegmentHeight = 30;
 
+  protected readonly contextMenuItems: MenuItem[] = [
+    {
+      label: 'Reservar este día',
+      icon: 'pi pi-calendar-plus',
+      command: () => {
+        const date = this.contextMenuDate();
+        if (date) this.openCreate(date);
+      },
+    },
+  ];
+
   protected readonly roomsWithColors = computed(() =>
     this.store.rooms().map((room, index) => ({
       room,
@@ -108,7 +122,7 @@ export class RoomReservationsPage {
     const hiddenStatuses = this.hiddenStatusIds();
     return this.store
       .reservations()
-      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.meetingRoomStatus));
+      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.status));
   });
 
   protected readonly hiddenRoomsCount = computed(() =>
@@ -149,7 +163,7 @@ export class RoomReservationsPage {
           secondary: color.soft,
           secondaryText: color.text,
         },
-        cssClass: `rr-status-${reservation.meetingRoomStatus.toLowerCase()}`,
+        cssClass: `rr-status-${reservation.status.toLowerCase()}`,
         meta: {
           reservation,
           room,
@@ -244,6 +258,11 @@ export class RoomReservationsPage {
   onDayClicked(day: { date: Date }): void {
     this.view.set('day');
     this.viewDate.set(normalizeViewDate(day.date, 'day'));
+  }
+
+  onMonthCellContextMenu(event: MouseEvent, date: Date, menu: ContextMenu): void {
+    this.contextMenuDate.set(date);
+    menu.show(event);
   }
 
   onHourSegmentClicked(event: { date: Date }): void {

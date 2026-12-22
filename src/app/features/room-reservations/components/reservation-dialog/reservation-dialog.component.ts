@@ -269,7 +269,7 @@ export class ReservationDialogComponent {
       reservedByUserId: this.authStore.user()?.id ?? '',
       attendeesCount: value.attendeesCount,
     });
-
+    console.log({created});
     if (!created) return;
 
     this.visible.set(false);
