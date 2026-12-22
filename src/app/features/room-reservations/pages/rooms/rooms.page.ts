@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Select } from 'primeng/select';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { SearchInputComponent } from '../../../../shared/components/search-input/search-input.component';
@@ -25,10 +27,13 @@ type StatusOption = { label: string; value: RoomStatusFilter };
     EmptyStateComponent,
     RoomCardComponent,
     RoomFormDialogComponent,
+    ConfirmDialog,
   ],
+  providers: [ConfirmationService],
 })
 export class RoomsPage {
   protected readonly store = inject(RoomReservationsStore);
+  private readonly confirmationService = inject(ConfirmationService);
 
   protected readonly statusOptions: StatusOption[] = [
     { label: 'Todas', value: 'ALL' },
@@ -92,7 +97,19 @@ export class RoomsPage {
     if (ok) this.formVisible = false;
   }
 
-  protected async toggleStatus(room: MeetingRoom): Promise<void> {
-    await this.store.toggleRoomStatus(room);
+  protected toggleStatus(room: MeetingRoom): void {
+    const active = !room.active;
+    this.confirmationService.confirm({
+      header: active ? 'Activar sala' : 'Desactivar sala',
+      message: active
+        ? '¿Estás seguro de que deseas activar esta sala de juntas?'
+        : '¿Estás seguro de que deseas desactivar esta sala de juntas?',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: active ? 'Sí, activar' : 'Sí, desactivar',
+      rejectLabel: 'Cancelar',
+      accept: () => {
+        void this.store.setRoomActive(room, active);
+      },
+    });
   }
 }

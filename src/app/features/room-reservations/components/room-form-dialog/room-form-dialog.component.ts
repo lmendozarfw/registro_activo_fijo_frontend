@@ -5,10 +5,15 @@ import { ColorPickerModule } from 'primeng/colorpicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { ToggleSwitchModule, ToggleSwitchChangeEvent } from 'primeng/toggleswitch';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
 import { FormLabelComponent } from '../../../../shared/components/form-label/form-label.component';
 import { MeetingRoom, MeetingRoomRequest } from '../../models/room-reservations.model';
+import { Popover, PopoverModule } from 'primeng/popover';
+import { InputColorModule } from 'primeng/inputcolor';
+import { PIcon } from '@primeicons/angular';
 
 @Component({
   selector: 'app-room-form-dialog',
@@ -23,12 +28,18 @@ import { MeetingRoom, MeetingRoomRequest } from '../../models/room-reservations.
     ToggleSwitchModule,
     FormDialogComponent,
     FormLabelComponent,
+    Popover,
+    PopoverModule,
+    InputColorModule,
+    PIcon,
+    ConfirmDialog
   ],
+  providers: [ConfirmationService],
   template: `
     <app-form-dialog [(visible)]="visible" [header]="title()" width="38rem">
       <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="submit()">
         <div class="grid gap-4 sm:grid-cols-2">
-          <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <div class="flex flex-col gap-1.5 sm:col-span-2 md:col-span-1">
             <app-form-label required>Nombre</app-form-label>
             <input
               pInputText
@@ -40,6 +51,43 @@ import { MeetingRoom, MeetingRoomRequest } from '../../models/room-reservations.
             @if (nameInvalid) {
               <span class="text-xs text-rose-600">El nombre es requerido.</span>
             }
+          </div>
+          <div class="flex flex-col gap-1.5 sm:col-span-2 md:col-span-1">
+            <app-form-label required>Color</app-form-label>
+            <div class="flex items-center gap-3 rounded-lg border border-neutral-200 px-1 py-1">
+              <p-inputcolor formControlName="color" format="hexa">
+                <p-inputcolor-swatch (click)="op.toggle($event)" style="cursor: pointer" class="w-[28px]! h-[28px]!">
+                    <p-inputcolor-transparency-grid />
+                    <p-inputcolor-swatch-background />
+                </p-inputcolor-swatch>
+                <p-popover #op>
+                    <div class="w-72 p-3 space-y-3">
+                        <p-inputcolor-area>
+                            <p-inputcolor-area-background />
+                            <p-inputcolor-area-handle />
+                        </p-inputcolor-area>
+                        <p-inputcolor-slider>
+                            <p-inputcolor-transparency-grid />
+                            <p-inputcolor-slider-track />
+                            <p-inputcolor-slider-handle />
+                        </p-inputcolor-slider>
+                        <p-inputcolor-slider channel="alpha">
+                            <p-inputcolor-transparency-grid />
+                            <p-inputcolor-slider-track />
+                            <p-inputcolor-slider-handle />
+                        </p-inputcolor-slider>
+                        <div class="flex items-center gap-2">
+                            <input pInputColorInput channel="hex" class="flex-1" />
+                            <p-inputcolor-eyedropper [iconOnly]="true" [outlined]="true" severity="secondary">
+                                <svg pIcon="eye-dropper" />
+                            </p-inputcolor-eyedropper>
+                        </div>
+                    </div>
+                </p-popover>
+            </p-inputcolor>
+              <span class="text-sm font-medium text-neutral-700">{{ colorPreview }}</span>
+              
+            </div>
           </div>
 
           <div class="flex flex-col gap-1.5 sm:col-span-2">
@@ -82,21 +130,13 @@ import { MeetingRoom, MeetingRoomRequest } from '../../models/room-reservations.
               <span class="text-xs text-rose-600">Ingresa una capacidad válida.</span>
             }
           </div>
-
-          <div class="flex flex-col gap-1.5">
-            <app-form-label required>Color</app-form-label>
-            <div class="flex items-center gap-3 rounded-lg border border-neutral-200 px-3 py-2">
-              <p-colorpicker formControlName="color" appendTo="body" format="hex" />
-              <span class="text-sm font-medium text-neutral-700">{{ colorPreview }}</span>
-              <span class="ml-auto size-6 rounded-md border border-black/10" [style.background]="colorPreview"></span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 rounded-lg border border-neutral-200 px-3 py-2">
+          <div class="col-span-2 md:col-span-1 gap-3 rounded-lg border border-neutral-200 px-3 py-2">
             <label class="flex items-center justify-between gap-3">
               <span class="text-sm font-medium text-neutral-700">Activa</span>
-              <p-toggleswitch formControlName="active" />
+              <p-toggleswitch formControlName="active" (onChange)="onActiveToggle($event)" />
             </label>
+          </div>
+          <div class="col-span-2 md:col-span-1 gap-3 rounded-lg border border-neutral-200 px-3 py-2">
             <label class="flex items-center justify-between gap-3">
               <span class="text-sm font-medium text-neutral-700">Permite reservar</span>
               <p-toggleswitch formControlName="allowsReservations" />
@@ -107,15 +147,17 @@ import { MeetingRoom, MeetingRoomRequest } from '../../models/room-reservations.
 
       <div dialog-footer class="flex justify-end gap-2">
         <button pButton type="button" severity="secondary" (click)="close()">Cancelar</button>
-        <button pButton type="button" [loading]="saving()" [disabled]="saving()" (click)="submit()">
+        <button pButton type="button" [disabled]="saving()" (click)="submit()">
           {{ submitLabel() }}
         </button>
       </div>
     </app-form-dialog>
+    <p-confirmdialog />
   `,
 })
 export class RoomFormDialogComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly confirmationService = inject(ConfirmationService);
 
   readonly visible = model(false);
   readonly room = input<MeetingRoom | null>(null);
@@ -145,7 +187,7 @@ export class RoomFormDialogComponent {
         description: room?.description ?? '',
         location: room?.location ?? '',
         capacity: room?.capacity ?? 1,
-        active: room?.isActive ?? true,
+        active: room?.active ?? true,
         allowsReservations: room?.allowsReservations ?? true,
         color: room?.color || '#f33a20',
       });
@@ -171,6 +213,24 @@ export class RoomFormDialogComponent {
 
   protected close(): void {
     this.visible.set(false);
+  }
+
+  protected onActiveToggle(event: ToggleSwitchChangeEvent): void {
+    const control = this.form.controls.active;
+    const desired = event.checked;
+    control.setValue(!desired, { emitEvent: false });
+
+    this.confirmationService.confirm({
+      header: desired ? 'Activar sala' : 'Desactivar sala',
+      message: desired
+        ? '¿Estás seguro de que deseas activar esta sala de juntas?'
+        : '¿Estás seguro de que deseas desactivar esta sala de juntas?',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, confirmar',
+      rejectLabel: 'Cancelar',
+      accept: () => control.setValue(desired, { emitEvent: false }),
+      reject: () => control.setValue(!desired, { emitEvent: false }),
+    });
   }
 
   protected submit(): void {

@@ -1,29 +1,52 @@
 export enum ReservationStatus {
   RESERVED = 'RESERVED',
-  IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED'
-}
-
-export enum ReservationStatusFilter {
-  ALL = 'ALL',
-  RESERVED = 'RESERVED',
-  IN_PROGRESS = 'IN_PROGRESS',
-  COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED'
 }
 
 export type RoomStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 
-export interface MeetingRoom {
+export interface MeetingRoomDto {
   id: string;
   name: string;
   description: string | null;
-  location: string;
   capacity: number;
-  isActive: boolean;
-  allowsReservations: boolean;
+  location: string;
   color: string;
+  allowsReservations: boolean;
+  createdAt: string;
+  updatedAt: string | null;
+  active: boolean;
+}
+
+export interface MeetingRoomSelectorDto {
+  id: string;
+  name: string;
+  location: string;
+  color: string;
+}
+
+export interface AvailableTimeSlotDto {
+  startDate: string;
+  endDate: string;
+}
+
+export interface ReservationDto {
+  id: string;
+  meetingRoomId: string;
+  meetingRoomName: string;
+  meetingRoomColor: string;
+  title: string;
+  description: string | null;
+  startDate: string;
+  endDate: string;
+  reservedByUserId: string;
+  reservedByUsername: string;
+  attendeesCount: number;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export interface MeetingRoom extends Omit<MeetingRoomDto, 'createdAt' | 'updatedAt'> {
   createdAt: Date;
   updatedAt: Date | null;
 }
@@ -38,25 +61,18 @@ export interface MeetingRoomRequest {
   color: string;
 }
 
-export interface Reservation {
-  id: string;
-  meetingRoomId: string;
-  title: string;
-  description: string | null;
-  startDate: Date;
-  endDate: Date;
-  reservedByUserId: string;
-  attendeesCount: number;
-  status: ReservationStatus;
-  color: string;
-  createdAt: Date;
-  updatedAt: Date | null;
+export interface AvailableSlot {
+  start: Date;
+  end: Date;
+  key: string;
 }
 
-export interface ReservationAssistant {
-  id: string;
-  idMeetingRoom: string;
-  idEmployee: string;
+export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate' | 'createdAt' | 'updatedAt'> {
+  startDate: Date;
+  endDate: Date;
+  createdAt: Date;
+  updatedAt: Date | null;
+  status: ReservationStatus;
 }
 
 export interface CreateReservationRequest {
@@ -67,7 +83,14 @@ export interface CreateReservationRequest {
   endDate: string;
   reservedByUserId: string;
   attendeesCount: number;
-  status: ReservationStatus;
+}
+
+export interface UpdateReservationRequest {
+  title: string;
+  description?: string | null;
+  startDate: string;
+  endDate: string;
+  attendeesCount: number;
 }
 
 export interface RoomColor {
@@ -98,16 +121,3 @@ export type ReservationEvent = {
   cssClass: string;
   meta: ReservationEventMeta;
 };
-
-export interface AvailableSlot {
-  start: Date;
-  end: Date;
-  key: string;
-}
-
-export const MEETING_ROOM_STATUS = [
-  { value: ReservationStatus.RESERVED, label: 'Reservado' },
-  { value: ReservationStatus.COMPLETED, label: 'Completado' },
-  { value: ReservationStatus.IN_PROGRESS, label: 'En uso' },
-  { value: ReservationStatus.CANCELLED, label: 'Cancelado' }
-];

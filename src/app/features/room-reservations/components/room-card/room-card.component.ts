@@ -10,7 +10,7 @@ import { MeetingRoom } from '../../models/room-reservations.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, PIcon, ButtonDirective, TooltipModule],
   template: `
-    <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:shadow-md">
+    <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
       <div class="h-1.5 w-full" [style.background]="accentColor()"></div>
 
       <div class="flex flex-1 flex-col p-4">
@@ -34,12 +34,12 @@ import { MeetingRoom } from '../../models/room-reservations.model';
 
           <span
             class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-semibold"
-            [class.bg-emerald-50]="room().isActive"
-            [class.text-emerald-700]="room().isActive"
-            [class.bg-neutral-100]="!room().isActive"
-            [class.text-neutral-500]="!room().isActive"
+            [class.bg-emerald-50]="room().active"
+            [class.text-emerald-700]="room().active"
+            [class.bg-neutral-100]="!room().active"
+            [class.text-neutral-500]="!room().active"
           >
-            <span class="size-1.5 rounded-full" [class.bg-emerald-500]="room().isActive" [class.bg-neutral-400]="!room().isActive"></span>
+            <span class="size-1.5 rounded-full" [class.bg-emerald-500]="room().active" [class.bg-neutral-400]="!room().active"></span>
             {{ statusLabel() }}
           </span>
         </div>
@@ -82,13 +82,13 @@ import { MeetingRoom } from '../../models/room-reservations.model';
             <button
               pButton
               type="button"
-              [severity]="room().isActive ? 'danger' : 'success'"
+              [severity]="room().active ? 'danger' : 'success'"
               text
               [pTooltip]="toggleLabel()"
               [attr.aria-label]="toggleLabel()"
               (click)="toggleStatus.emit(room())"
             >
-              <svg [pIcon]="room().isActive ? 'ban' : 'check'" [size]="15"></svg>
+              <svg [pIcon]="room().active ? 'ban' : 'check'" [size]="15"></svg>
             </button>
           </div>
         </div>
@@ -103,9 +103,9 @@ export class RoomCardComponent {
 
   protected readonly accentColor = computed(() => this.room().color || '#f33a20');
   protected readonly softColor = computed(() => this.toSoftColor(this.accentColor()));
-  protected readonly statusLabel = computed(() => (this.room().isActive ? 'Activa' : 'Inactiva'));
+  protected readonly statusLabel = computed(() => (this.room().active ? 'Activa' : 'Inactiva'));
   protected readonly reservationsLabel = computed(() => (this.room().allowsReservations ? 'Permitidas' : 'No permitidas'));
-  protected readonly toggleLabel = computed(() => (this.room().isActive ? 'Desactivar' : 'Activar'));
+  protected readonly toggleLabel = computed(() => (this.room().active ? 'Desactivar' : 'Activar'));
 
   private toSoftColor(hex: string): string {
     const normalized = hex.replace('#', '').trim();

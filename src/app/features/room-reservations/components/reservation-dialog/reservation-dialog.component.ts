@@ -8,9 +8,10 @@ import {
   input,
   model,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { format, getDay, isBefore, startOfToday } from 'date-fns';
+import { catchError, of, switchMap } from 'rxjs';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -20,6 +21,8 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { AuthStore } from '../../../auth/stores/auth.store';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
+import { AvailableSlot, MeetingRoom } from '../../models/room-reservations.model';
+import { RoomReservationsService } from '../../services/room-reservations.service';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
   colorForIndex,
@@ -27,12 +30,9 @@ import {
   combineDateTime,
   formatRange,
   formatSlotDate,
-  getAvailableRooms,
-  getNextAvailableSlots,
-  isRoomAvailable,
   nextBusinessDate,
+  reservationsOverlap,
 } from '../../utils/room-reservations.utils';
-import { ReservationStatus } from '../../models/room-reservations.model';
 
 type FormMode = 'date' | 'room';
 
@@ -56,6 +56,7 @@ export class ReservationDialogComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(RoomReservationsStore);
+  private readonly service = inject(RoomReservationsService);
   private readonly authStore = inject(AuthStore);
 
   readonly visible = model(false);
@@ -64,6 +65,7 @@ export class ReservationDialogComponent {
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
+  readonly DEFAULT_COLOR = '#2980b9';
 
   readonly form = this.fb.group({
     mode: this.fb.control<FormMode>('date'),
@@ -111,10 +113,40 @@ export class ReservationDialogComponent {
 
   readonly isSunday = computed(() => getDay(this.start()) === 0);
 
-  readonly availableRooms = computed(() =>
-    this.isValidRange() && !this.isSunday()
-      ? getAvailableRooms(this.rooms(), this.start(), this.end(), this.store.reservations())
-      : [],
+  readonly availableRooms = toSignal(
+    toObservable(
+      computed(() => ({
+        start: this.start(),
+        end: this.end(),
+        enabled: this.visible() && this.isValidRange() && !this.isSunday(),
+      })),
+    ).pipe(
+      switchMap(({ start, end, enabled }) =>
+        enabled
+          ? this.service.getAvailableRooms(start, end).pipe(catchError(() => of<MeetingRoom[]>([])))
+          : of<MeetingRoom[]>([]),
+      ),
+    ),
+    { initialValue: [] as MeetingRoom[] },
+  );
+
+  readonly availableSlots = toSignal(
+    toObservable(
+      computed(() => ({
+        roomId: this.value().roomId ?? '',
+        date: this.value().date ?? '',
+        enabled: this.visible() && this.value().mode === 'room' && !!this.value().roomId,
+      })),
+    ).pipe(
+      switchMap(({ roomId, date, enabled }) =>
+        enabled
+          ? this.service
+            .getAvailableTimeSlots(roomId, date)
+            .pipe(catchError(() => of<AvailableSlot[]>([])))
+          : of<AvailableSlot[]>([]),
+      ),
+    ),
+    { initialValue: [] as AvailableSlot[] },
   );
 
   readonly selectedRoom = computed(
@@ -123,18 +155,13 @@ export class ReservationDialogComponent {
 
   readonly selectedColor = computed(() => {
     const room = this.selectedRoom();
-    return room ? colorForRoom(this.rooms(), room.id) : colorForIndex(0);
-  });
-
-  readonly nextSlots = computed(() => {
-    const room = this.selectedRoom();
-    return room ? getNextAvailableSlots(room, this.store.reservations()) : [];
+    return room ? colorForRoom(this.rooms(), room.id) : this.DEFAULT_COLOR;
   });
 
   readonly hasConflict = computed(() => {
     const room = this.selectedRoom();
     if (!room || !this.isValidRange()) return false;
-    return !isRoomAvailable(room, this.start(), this.end(), this.store.reservations());
+    return reservationsOverlap(this.start(), this.end(), this.store.reservations(), room.id);
   });
 
   readonly exceedsCapacity = computed(() => {
@@ -142,16 +169,25 @@ export class ReservationDialogComponent {
     return !!room && (this.value().attendeesCount ?? 0) > room.capacity;
   });
 
-  readonly canSubmit = computed(
-    () =>
-      this.form.valid &&
+  readonly canSubmit = computed(() => {
+    console.log(this.form);
+    console.log({
+      valid: this.form.valid,
+      validRange: this.isValidRange(),
+      isSunday: !this.isSunday(),
+      selectedRoom: !!this.selectedRoom(),
+      hasConflict: !this.hasConflict(),
+      exceedsCapacity: !this.exceedsCapacity(),
+      saving: !this.saving()
+    });
+    return (this.form.valid &&
       this.isValidRange() &&
       !this.isSunday() &&
       !!this.selectedRoom() &&
       !this.hasConflict() &&
       !this.exceedsCapacity() &&
-      !this.saving(),
-  );
+      !this.saving())
+  });
 
   constructor() {
     this.form.controls.startTime.valueChanges
@@ -225,7 +261,7 @@ export class ReservationDialogComponent {
     }
 
     const value = this.form.getRawValue();
-    const created = await this.store.create({
+    const created = await this.store.createReservation({
       meetingRoomId: value.roomId,
       title: value.title.trim(),
       description: value.description.trim() || null,
@@ -233,7 +269,6 @@ export class ReservationDialogComponent {
       endDate: this.end().toISOString(),
       reservedByUserId: this.authStore.user()?.id ?? '',
       attendeesCount: value.attendeesCount,
-      status: ReservationStatus.RESERVED,
     });
 
     if (!created) return;

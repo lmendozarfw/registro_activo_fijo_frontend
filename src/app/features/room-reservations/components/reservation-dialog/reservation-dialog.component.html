@@ -221,9 +221,9 @@
           <p class="mb-2 text-xs font-medium text-neutral-500">
             Próximos horarios libres en {{ selectedRoom()?.name }}
           </p>
-          @if (nextSlots().length) {
+          @if (availableSlots().length) {
             <div class="grid max-h-44 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-              @for (slot of nextSlots(); track slot.key) {
+              @for (slot of availableSlots(); track slot.key) {
                 <button
                   type="button"
                   (click)="selectSlot(slot)"
@@ -271,7 +271,7 @@
 
     <div dialog-footer class="flex items-center justify-end gap-2">
       <button pButton type="button" text size="small" (click)="visible.set(false)">Cancelar</button>
-      <button pButton type="button" size="small" [disabled]="!canSubmit()" (click)="submit()">
+      <button pButton type="button" size="small" (click)="submit()">
         <svg [pIcon]="'plus'" [size]="14"></svg>
         {{ saving() ? 'Guardando...' : 'Guardar reservación' }}
       </button>

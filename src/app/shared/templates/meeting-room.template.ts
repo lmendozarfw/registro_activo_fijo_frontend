@@ -33,7 +33,6 @@ export class MeetingRoomTemplate {
       ? 'Consulta disponibilidad, agenda reuniones y revisa la ocupación de todas las salas. Lunes a sábado.'
       : 'Crea, edita y administra las salas de juntas disponibles para reservación.',
   );
-  protected readonly pageBadge = computed(() => (this.isCalendarView() ? 'Calendario' : 'Salas'));
   protected readonly switchLabel = computed(() => (this.isCalendarView() ? 'Ver salas' : 'Ver calendario'));
   protected readonly switchIcon = computed(() => (this.isCalendarView() ? 'building' : 'calendar'));
   protected readonly switchRoute = computed(() => (this.isCalendarView() ? '/salas' : '/salas/reservaciones'));

@@ -1,5 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { endOfMonth, startOfMonth } from 'date-fns';
 import { firstValueFrom } from 'rxjs';
 import { LoaderService } from '../../../core/services/loader.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -10,27 +11,32 @@ import {
   MeetingRoomRequest,
   Reservation,
   RoomStatusFilter,
+  UpdateReservationRequest,
 } from '../models/room-reservations.model';
 import { RoomReservationsService } from '../services/room-reservations.service';
-import { createDemoReservations, createDemoRooms, toDate } from '../utils/room-reservations.utils';
 
 type RoomReservationsState = {
   rooms: MeetingRoom[];
   reservations: Reservation[];
+  range: { startDate: Date; endDate: Date };
   loading: boolean;
   saving: boolean;
-  demoMode: boolean;
   error: string | null;
   search: string;
   statusFilter: RoomStatusFilter;
 };
 
+const currentMonth = () => ({
+  startDate: startOfMonth(new Date()),
+  endDate: endOfMonth(new Date()),
+});
+
 const initialState: RoomReservationsState = {
   rooms: [],
   reservations: [],
+  range: currentMonth(),
   loading: false,
   saving: false,
-  demoMode: false,
   error: null,
   search: '',
   statusFilter: 'ALL',
@@ -39,23 +45,12 @@ const initialState: RoomReservationsState = {
 export const RoomReservationsStore = signalStore(
   { providedIn: 'root' },
   withState<RoomReservationsState>(initialState),
-  withComputed(({ rooms, reservations, search, statusFilter }) => ({
-    reservableRooms: computed(() => rooms().filter((room) => room.isActive && room.allowsReservations)),
-    activeRoomCount: computed(() => rooms().filter((room) => room.isActive).length),
+  withComputed(({ rooms, statusFilter }) => ({
+    reservableRooms: computed(() => rooms().filter((room) => room.active && room.allowsReservations)),
+    activeRoomCount: computed(() => rooms().filter((room) => room.active).length),
     filteredRooms: computed(() => {
-      const term = search().trim().toLowerCase();
       const status = statusFilter();
-
-      return rooms().filter((room) => {
-        const matchesTerm =
-          !term ||
-          room.name.toLowerCase().includes(term) ||
-          (room.description ?? '').toLowerCase().includes(term) ||
-          room.location.toLowerCase().includes(term);
-        const matchesStatus =
-          status === 'ALL' || (status === 'ACTIVE' ? room.isActive : !room.isActive);
-        return matchesTerm && matchesStatus;
-      });
+      return rooms().filter((room) => status === 'ALL' || (status === 'ACTIVE' ? room.active : !room.active));
     }),
   })),
   withMethods(
@@ -64,161 +59,163 @@ export const RoomReservationsStore = signalStore(
       service = inject(RoomReservationsService),
       toast = inject(ToastService),
       loader = inject(LoaderService),
-    ) => ({
-      async load(): Promise<void> {
+    ) => {
+      const toRoomChanges = (data: MeetingRoomRequest): Omit<MeetingRoom, 'id' | 'createdAt' | 'updatedAt'> => ({
+        name: data.name,
+        description: data.description ?? null,
+        location: data.location,
+        capacity: data.capacity,
+        active: data.active,
+        allowsReservations: data.allowsReservations,
+        color: data.color,
+      });
+
+      const patchRoom = (id: string, changes: Partial<MeetingRoom>): void => {
+        patchState(store, {
+          rooms: store.rooms().map((room) => (room.id === id ? { ...room, ...changes } : room)),
+        });
+      };
+
+      const patchReservation = (id: string, changes: Partial<Reservation>): void => {
+        patchState(store, {
+          reservations: store
+            .reservations()
+            .map((reservation) => (reservation.id === id ? { ...reservation, ...changes } : reservation)),
+        });
+      };
+
+      const runQuery = async (fallbackError: string, action: () => Promise<void>): Promise<void> => {
         patchState(store, { loading: true, error: null });
         try {
-          const [rooms, reservations] = await Promise.all([
-            firstValueFrom(service.getRooms()),
-            firstValueFrom(service.getReservations()),
-          ]);
-
-          if (!rooms.length) throw new Error('No rooms returned');
-
-          patchState(store, { rooms, reservations, loading: false, demoMode: false, error: null });
-        } catch {
-          const rooms = createDemoRooms();
-          const reservations = createDemoReservations(rooms);
-          patchState(store, { rooms, reservations, loading: false, demoMode: true, error: null });
-          toast.info(
-            'Modo demostración',
-            'Se muestran datos de ejemplo hasta conectar el servicio de reservaciones.',
-          );
+          await action();
+        } catch (error) {
+          patchState(store, { error: resolveErrorMessage(error, fallbackError) });
+        } finally {
+          patchState(store, { loading: false });
         }
-      },
+      };
 
-      setSearch(search: string): void {
-        patchState(store, { search });
-      },
-
-      setStatusFilter(statusFilter: RoomStatusFilter): void {
-        patchState(store, { statusFilter });
-      },
-
-      async createRoom(data: MeetingRoomRequest): Promise<boolean> {
+      const runMutation = async (
+        fallbackError: string,
+        action: () => Promise<void>,
+      ): Promise<boolean> => {
         patchState(store, { saving: true, error: null });
         loader.show();
         try {
-          const room = store.demoMode()
-            ? this.buildLocalRoom(data)
-            : await firstValueFrom(service.createRoom(data));
-
-          patchState(store, { rooms: [room, ...store.rooms()], saving: false });
-          toast.success('Sala creada');
+          await action();
           return true;
         } catch (error) {
-          const message = resolveErrorMessage(error, 'No se pudo crear la sala');
-          patchState(store, { saving: false, error: message });
+          const message = resolveErrorMessage(error, fallbackError);
+          patchState(store, { error: message });
           toast.error(message);
           return false;
         } finally {
-          loader.hide();
-        }
-      },
-
-      async updateRoom(id: string, data: MeetingRoomRequest): Promise<boolean> {
-        patchState(store, { saving: true, error: null });
-        loader.show();
-        try {
-          const updated = store.demoMode()
-            ? { ...(store.rooms().find((room) => room.id === id) ?? this.buildLocalRoom(data, id)), ...this.toRoomPatch(data) }
-            : await firstValueFrom(service.updateRoom(id, data));
-
-          patchState(store, {
-            rooms: store.rooms().map((room) => (room.id === id ? { ...room, ...updated } : room)),
-            saving: false,
-          });
-          toast.success('Sala actualizada');
-          return true;
-        } catch (error) {
-          const message = resolveErrorMessage(error, 'No se pudo actualizar la sala');
-          patchState(store, { saving: false, error: message });
-          toast.error(message);
-          return false;
-        } finally {
-          loader.hide();
-        }
-      },
-
-      async toggleRoomStatus(room: MeetingRoom): Promise<boolean> {
-        const nextActive = !room.isActive;
-        patchState(store, { saving: true, error: null });
-        loader.show();
-        try {
-          if (!store.demoMode()) {
-            await firstValueFrom(service.setRoomActive(room.id, nextActive));
-          }
-          patchState(store, {
-            rooms: store.rooms().map((item) => (item.id === room.id ? { ...item, isActive: nextActive } : item)),
-            saving: false,
-          });
-          toast.success(nextActive ? 'Sala activada' : 'Sala desactivada');
-          return true;
-        } catch (error) {
-          const message = resolveErrorMessage(error, 'No se pudo actualizar el estado de la sala');
-          patchState(store, { saving: false, error: message });
-          toast.error(message);
-          return false;
-        } finally {
-          loader.hide();
-        }
-      },
-
-      async create(request: CreateReservationRequest): Promise<boolean> {
-        patchState(store, { saving: true });
-        if (store.demoMode()) {
-          const room = store.rooms().find((item) => item.id === request.meetingRoomId);
-          const reservation: Reservation = {
-            id: crypto.randomUUID(),
-            meetingRoomId: request.meetingRoomId,
-            title: request.title,
-            description: request.description ?? null,
-            startDate: toDate(request.startDate) ?? new Date(),
-            endDate: toDate(request.endDate) ?? new Date(),
-            reservedByUserId: request.reservedByUserId,
-            attendeesCount: request.attendeesCount,
-            status: request.status,
-            color: room?.color ?? '#f33a20',
-            createdAt: new Date(),
-            updatedAt: null,
-          };
-          patchState(store, { reservations: [...store.reservations(), reservation], saving: false });
-          toast.success('Reservación agregada', `${request.title} quedó en el calendario.`);
-          return true;
-        }
-
-        try {
-          const reservation = await firstValueFrom(service.createReservation(request));
-          patchState(store, { reservations: [...store.reservations(), reservation], saving: false });
-          toast.success('Reservación agregada', `${request.title} quedó en el calendario.`);
-          return true;
-        } catch (error) {
           patchState(store, { saving: false });
-          toast.error('No se pudo guardar', resolveErrorMessage(error, 'Revisa la información e inténtalo de nuevo.'));
-          return false;
+          loader.hide();
         }
-      },
+      };
 
-      buildLocalRoom(data: MeetingRoomRequest, id: string = crypto.randomUUID()): MeetingRoom {
-        return {
-          id,
-          ...this.toRoomPatch(data),
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
-      },
+      const fetchRooms = async (): Promise<MeetingRoom[]> =>
+        firstValueFrom(service.getRooms(store.search().trim() || undefined));
 
-      toRoomPatch(data: MeetingRoomRequest): Omit<MeetingRoom, 'id' | 'createdAt' | 'updatedAt'> {
-        return {
-          name: data.name,
-          description: data.description ?? null,
-          location: data.location,
-          capacity: data.capacity,
-          isActive: data.active,
-          allowsReservations: data.allowsReservations,
-          color: data.color,
-        };
-      },
-    }),
+      const fetchReservations = async (): Promise<Reservation[]> => {
+        const { startDate, endDate } = store.range();
+        return firstValueFrom(service.getReservations(startDate, endDate));
+      };
+
+      return {
+        async load(): Promise<void> {
+          await runQuery('No se pudieron cargar los datos', async () => {
+            const [rooms, reservations] = await Promise.all([fetchRooms(), fetchReservations()]);
+            patchState(store, { rooms, reservations });
+          });
+        },
+
+        async loadRooms(): Promise<void> {
+          await runQuery('No se pudieron cargar las salas', async () => {
+            patchState(store, { rooms: await fetchRooms() });
+          });
+        },
+
+        async loadReservations(): Promise<void> {
+          await runQuery('No se pudieron cargar las reservaciones', async () => {
+            patchState(store, { reservations: await fetchReservations() });
+          });
+        },
+
+        setSearch(search: string): void {
+          patchState(store, { search });
+          void this.loadRooms();
+        },
+
+        setStatusFilter(statusFilter: RoomStatusFilter): void {
+          patchState(store, { statusFilter });
+        },
+
+        setReservationRange(startDate: Date, endDate: Date): void {
+          patchState(store, { range: { startDate, endDate } });
+          void this.loadReservations();
+        },
+
+        async createRoom(data: MeetingRoomRequest): Promise<boolean> {
+          return runMutation('No se pudo crear la sala', async () => {
+            await firstValueFrom(service.createRoom(data));
+            patchState(store, { rooms: await fetchRooms() });
+            toast.success('Sala registrada');
+          });
+        },
+
+        async updateRoom(id: string, data: MeetingRoomRequest): Promise<boolean> {
+          return runMutation('No se pudo actualizar la sala', async () => {
+            await firstValueFrom(service.updateRoom(id, data));
+            patchRoom(id, toRoomChanges(data));
+            toast.success('Sala actualizada');
+          });
+        },
+
+        async setRoomActive(room: MeetingRoom, active: boolean): Promise<boolean> {
+          return runMutation(
+            active ? 'No se pudo activar la sala' : 'No se pudo desactivar la sala',
+            async () => {
+              await firstValueFrom(
+                active ? service.activateRoom(room.id) : service.deactivateRoom(room.id),
+              );
+              patchRoom(room.id, { active });
+              toast.success(active ? 'Sala activada' : 'Sala desactivada');
+            },
+          );
+        },
+
+        toggleRoomStatus(room: MeetingRoom): Promise<boolean> {
+          return this.setRoomActive(room, !room.active);
+        },
+
+        async createReservation(data: CreateReservationRequest): Promise<boolean> {
+          return runMutation('No se pudo crear la reservación', async () => {
+            await firstValueFrom(service.createReservation(data));
+            patchState(store, { reservations: await fetchReservations() });
+            toast.success('Reservación registrada');
+          });
+        },
+
+        async updateReservation(id: string, data: UpdateReservationRequest): Promise<boolean> {
+          return runMutation('No se pudo actualizar la reservación', async () => {
+            const updated = await firstValueFrom(service.updateReservation(id, data));
+            patchReservation(id, updated);
+            toast.success('Reservación actualizada');
+          });
+        },
+
+        async cancelReservation(id: string): Promise<boolean> {
+          return runMutation('No se pudo cancelar la reservación', async () => {
+            await firstValueFrom(service.cancelReservation(id));
+            patchState(store, {
+              reservations: store.reservations().filter((reservation) => reservation.id !== id),
+            });
+            toast.success('Reservación cancelada');
+          });
+        },
+      };
+    },
   ),
 );

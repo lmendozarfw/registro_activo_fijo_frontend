@@ -7,8 +7,7 @@
       <p class="rr-kpi-label">Reservas del mes</p>
       <p class="rr-kpi-value">{{ periodReservations().length }}</p>
       <p class="rr-kpi-hint hidden lg:block">
-        {{ statusCounts().active }} activas · {{ statusCounts().completed }} completadas ·
-        {{ statusCounts().cancelled }} canceladas
+        {{ statusCounts().active }} activas · {{ statusCounts().completed }} completadas
       </p>
     </div>
   </article>
@@ -85,7 +84,7 @@
 
     <div class="flex flex-wrap items-center gap-2">
       <button pButton type="button" text size="small" class="text-neutral-500!" aria-label="Actualizar datos"
-        (click)="store.load()">
+        (click)="refresh()">
         <svg [pIcon]="'refresh'" [size]="15"></svg>
       </button>
       <button pButton type="button" size="small" (click)="openCreate()">
@@ -180,25 +179,6 @@
   }
 </section>
 
-@if (nextReservation(); as next) {
-<section class="rr-next-card mt-5">
-  <span class="rr-kpi-icon bg-brand-50 text-brand-700">
-    <svg [pIcon]="'calendar'" [size]="18"></svg>
-  </span>
-  <div class="min-w-0 flex-1">
-    <p class="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
-      Próxima reservación
-    </p>
-    <p class="truncate text-sm font-semibold text-neutral-900">{{ next.title }}</p>
-    <p class="truncate text-xs text-neutral-500">
-      {{ next.meetingRoomId | roomName:store.rooms() }} · {{ next.startDate | date:"d 'de' MMMM, yyyy" }} ·
-      {{ next.startDate | reservationRange:next.endDate }}
-    </p>
-  </div>
-  <span class="rr-status-badge rr-status-reserved">Reservada</span>
-</section>
-}
-
 <ng-template #monthCell let-day="day" let-locale="locale">
   <div class="rr-month-cell" [class.rr-out-month]="!day.inMonth" [class.rr-today]="day.isToday"
     [class.rr-weekend]="day.isWeekend">
@@ -255,7 +235,11 @@
     <div class="grid gap-2 rounded-xl bg-neutral-50 p-3">
       <p class="flex items-center gap-2 text-neutral-700">
         <svg [pIcon]="'building'" [size]="15"></svg>
-        {{ reservation.meetingRoomId | roomName:store.rooms() }}
+        {{ reservation.meetingRoomName }}
+      </p>
+      <p class="flex items-center gap-2 text-neutral-700">
+        <svg [pIcon]="'user'" [size]="15"></svg>
+        {{ reservation.reservedByUsername }}
       </p>
       <p class="flex items-center gap-2 text-neutral-700">
         <svg [pIcon]="'calendar'" [size]="15"></svg>
@@ -273,9 +257,14 @@
   </div>
   }
 
-  <div dialog-footer class="flex justify-end">
+  <div dialog-footer class="flex justify-end gap-2">
+    <button pButton type="button" severity="danger" text size="small" (click)="askCancelReservation()">
+      Cancelar reservación
+    </button>
     <button pButton type="button" text size="small" (click)="detailVisible.set(false)">
       Cerrar
     </button>
   </div>
 </app-form-dialog>
+
+<p-confirmdialog />

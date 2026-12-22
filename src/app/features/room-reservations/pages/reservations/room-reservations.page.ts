@@ -9,10 +9,12 @@ import {
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { differenceInMinutes, endOfMonth, isBefore, startOfMonth } from 'date-fns';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { PIcon } from '@primeicons/angular/p-icon';
+import { ConfirmationService } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
+import { ConfirmDialog } from 'primeng/confirmdialog';
 import { AuthStore } from '../../../auth/stores/auth.store';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
 import { ReservationDialogComponent } from '../../components/reservation-dialog/reservation-dialog.component';
@@ -21,7 +23,6 @@ import {
   Reservation,
   ReservationEvent,
   ReservationStatus,
-  RoomColor,
 } from '../../models/room-reservations.model';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
@@ -37,22 +38,12 @@ import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
 import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
 import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
 import { FixedDecimalPipe } from '../../pipes/fixed-decimal.pipe';
-import { RoomNamePipe } from '../../pipes/room-name.pipe';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
-const CANCELLED_COLOR: RoomColor = {
-  primary: '#cbd5e1',
-  soft: '#f1f5f9',
-  text: '#64748b',
-  border: '#94a3b8',
-};
-
 const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
   RESERVED: '#f33a20',
-  IN_PROGRESS: '#059669',
   COMPLETED: '#2563eb',
-  CANCELLED: '#737373',
 };
 
 @Component({
@@ -65,7 +56,6 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     CalendarMonthViewComponent,
     CalendarWeekViewComponent,
     CalendarDayViewComponent,
-    RouterLink,
     PIcon,
     ButtonDirective,
     FormDialogComponent,
@@ -74,12 +64,16 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ReservationStatusLabelPipe,
     ReservationStatusColorPipe,
     FixedDecimalPipe,
-    RoomNamePipe,
+    ConfirmDialog,
   ],
-  providers: [provideCalendar({ provide: DateAdapter, useFactory: adapterFactory })],
+  providers: [
+    ConfirmationService,
+    provideCalendar({ provide: DateAdapter, useFactory: adapterFactory }),
+  ],
 })
 export class RoomReservationsPage {
   private readonly router = inject(Router);
+  private readonly confirmationService = inject(ConfirmationService);
   protected readonly store = inject(RoomReservationsStore);
   protected readonly authStore = inject(AuthStore);
 
@@ -94,10 +88,8 @@ export class RoomReservationsPage {
 
   protected readonly locale = 'es';
   protected readonly legendStatuses: ReservationStatus[] = [
-    ReservationStatus.CANCELLED,
-    ReservationStatus.IN_PROGRESS,
+    ReservationStatus.RESERVED,
     ReservationStatus.COMPLETED,
-    ReservationStatus.RESERVED
   ];
   protected readonly viewOptions: { label: string; value: CalendarMode }[] = [
     { label: 'Mes', value: 'month' },
@@ -127,7 +119,7 @@ export class RoomReservationsPage {
   });
 
   protected readonly visibleReservableRooms = computed(() =>
-    this.visibleRooms().filter((room) => room.isActive && room.allowsReservations),
+    this.visibleRooms().filter((room) => room.active && room.allowsReservations),
   );
 
   protected readonly visibleReservations = computed(() => {
@@ -161,12 +153,10 @@ export class RoomReservationsPage {
       const rooms = this.store.rooms();
       const room = rooms.find((item) => item.id === reservation.meetingRoomId) ?? null;
       const roomIndex = rooms.findIndex((item) => item.id === reservation.meetingRoomId);
-      const baseColor = reservation.color
-        ? roomColorFromHex(reservation.color, roomIndex < 0 ? 0 : roomIndex)
-        : room?.color
-          ? roomColorFromHex(room.color, roomIndex)
-          : colorForIndex(roomIndex < 0 ? 0 : roomIndex);
-      const color = reservation.status === 'CANCELLED' ? CANCELLED_COLOR : baseColor;
+      const color = roomColorFromHex(
+        reservation.meetingRoomColor || room?.color || '',
+        roomIndex < 0 ? 0 : roomIndex,
+      );
 
       return {
         id: reservation.id,
@@ -182,7 +172,7 @@ export class RoomReservationsPage {
         meta: {
           reservation,
           room,
-          roomName: room?.name ?? 'Sala sin asignar',
+          roomName: reservation.meetingRoomName || room?.name || 'Sala sin asignar',
           color,
           time: '',
         },
@@ -200,13 +190,11 @@ export class RoomReservationsPage {
   });
 
   protected readonly reservedHours = computed(() =>
-    this.periodReservations()
-      .filter((reservation) => reservation.status !== 'CANCELLED')
-      .reduce(
-        (total, reservation) =>
-          total + differenceInMinutes(reservation.endDate, reservation.startDate) / 60,
-        0,
-      ),
+    this.periodReservations().reduce(
+      (total, reservation) =>
+        total + differenceInMinutes(reservation.endDate, reservation.startDate) / 60,
+      0,
+    ),
   );
 
   protected readonly occupancy = computed(() => {
@@ -216,25 +204,11 @@ export class RoomReservationsPage {
     return Math.min(100, Math.round((this.reservedHours() / capacity) * 100));
   });
 
-  protected readonly nextReservation = computed(() => {
-    const now = new Date();
-    return (
-      [...this.visibleReservations()]
-        .filter(
-          (reservation) =>
-            reservation.status === 'RESERVED' && !isBefore(reservation.startDate, now),
-        )
-        .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0] ?? null
-    );
-  });
-
   protected readonly statusCounts = computed(() => {
     const items = this.periodReservations();
     return {
-      active: items.filter((item) => item.status === 'RESERVED' || item.status === 'IN_PROGRESS')
-        .length,
-      completed: items.filter((item) => item.status === 'COMPLETED').length,
-      cancelled: items.filter((item) => item.status === 'CANCELLED').length,
+      active: items.filter((item) => item.status === ReservationStatus.RESERVED).length,
+      completed: items.filter((item) => item.status === ReservationStatus.COMPLETED).length,
     };
   });
 
@@ -250,14 +224,44 @@ export class RoomReservationsPage {
   changeView(view: CalendarMode): void {
     this.view.set(view);
     this.viewDate.set(normalizeViewDate(this.viewDate(), view));
+    this.syncReservationRange();
   }
 
   move(direction: -1 | 1): void {
     this.viewDate.set(moveViewDate(this.viewDate(), this.view(), direction));
+    this.syncReservationRange();
   }
 
   today(): void {
     this.viewDate.set(normalizeViewDate(new Date(), this.view()));
+    this.syncReservationRange();
+  }
+
+  refresh(): void {
+    this.syncReservationRange();
+    void this.store.loadRooms();
+  }
+
+  askCancelReservation(): void {
+    const reservation = this.selectedReservation();
+    if (!reservation) return;
+
+    this.confirmationService.confirm({
+      header: 'Cancelar reservación',
+      message: '¿Estás seguro de que deseas cancelar esta reservación?',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, cancelar',
+      rejectLabel: 'Volver',
+      accept: () => {
+        void this.store.cancelReservation(reservation.id).then((ok) => {
+          if (ok) this.detailVisible.set(false);
+        });
+      },
+    });
+  }
+
+  private syncReservationRange(): void {
+    this.store.setReservationRange(startOfMonth(this.viewDate()), endOfMonth(this.viewDate()));
   }
 
   toggleRoom(roomId: string): void {
