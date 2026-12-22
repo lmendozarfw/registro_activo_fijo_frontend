@@ -432,3 +432,63 @@
   background: #f5f5f5;
   color: #737373;
 }
+
+.rr-legend-toggle {
+  padding: 0.2rem 0.45rem;
+  margin: -0.2rem -0.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.rr-legend-toggle:hover {
+  background: #f5f5f5;
+  border-color: #e8e8e8;
+}
+
+.rr-legend-toggle:focus-visible {
+  outline: 2px solid #fcaea3;
+  outline-offset: 1px;
+}
+
+.rr-legend-off {
+  opacity: 0.45;
+}
+
+.rr-legend-off .rr-legend-name {
+  text-decoration: line-through;
+  text-decoration-color: #bdbdbd;
+}
+
+.rr-legend-off .rr-legend-swatch {
+  filter: grayscale(0.85);
+}
+
+.rr-legend-action {
+  margin-left: 0.15rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #c22814;
+  background: #fff5f3;
+  border: 1px solid #fddad4;
+  transition: all 0.15s ease;
+}
+
+.rr-legend-action:hover:not(:disabled) {
+  background: #ffebe8;
+}
+
+.rr-legend-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+  color: #8a8a8a;
+  background: #fafafa;
+  border-color: #eee;
+}
+
+.rr-legend-off .rr-legend-dot {
+  filter: grayscale(0.9);
+}

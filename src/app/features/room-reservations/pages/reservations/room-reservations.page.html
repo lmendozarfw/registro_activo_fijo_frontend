@@ -19,7 +19,7 @@
     </span>
     <div class="min-w-0">
       <p class="rr-kpi-label">Horas reservadas</p>
-      <p class="rr-kpi-value">{{ formatHours(reservedHours()) }} h</p>
+      <p class="rr-kpi-value">{{ reservedHours() | fixedDecimal:1 }} h</p>
       <p class="rr-kpi-hint hidden lg:block">
         {{ allRoomsVisible() ? 'Todas las salas del mes' : hiddenRoomsCount() + ' salas ocultas' }}
       </p>
@@ -105,20 +105,51 @@
   <div class="rr-legend">
     <span class="mr-1 text-xs font-semibold text-neutral-500 uppercase">Salas</span>
     @for (item of roomsWithColors(); track item.room.id) {
-    <span class="rr-legend-item">
-      <span class="rr-legend-swatch" [style.background]="item.color.soft"
-        [style.border-color]="item.color.primary"></span>
-      {{ item.room.name }}
-    </span>
+    <button
+      type="button"
+      class="rr-legend-item rr-legend-toggle"
+      [class.rr-legend-off]="!item.visible"
+      [attr.aria-pressed]="item.visible"
+      [attr.aria-label]="'Filtrar sala ' + item.room.name"
+      (click)="toggleRoom(item.room.id)"
+    >
+      <span class="rr-legend-swatch" [style.background]="item.color.soft" [style.border-color]="item.color.primary"></span>
+      <span class="rr-legend-name">{{ item.room.name }}</span>
+    </button>
+    }
+    @if (store.rooms().length) {
+    <button
+      type="button"
+      class="rr-legend-action"
+      [disabled]="allRoomsVisible()"
+      (click)="setAllRooms(true)"
+    >
+      Mostrar todas
+    </button>
     }
     <span class="mx-1 h-3 w-px bg-neutral-200"></span>
     <span class="mr-1 text-xs font-semibold text-neutral-500 uppercase">Estatus</span>
-    @for (status of legendStatuses; track status) {
-    <span class="rr-legend-item">
-      <span class="rr-legend-dot" [style.background]="statusColor(status)"></span>
-      {{ statusLabel(status) }}
-    </span>
+    @for (item of statusesWithState(); track item.status) {
+    <button
+      type="button"
+      class="rr-legend-item rr-legend-toggle"
+      [class.rr-legend-off]="!item.visible"
+      [attr.aria-pressed]="item.visible"
+      [attr.aria-label]="'Filtrar estatus ' + item.label"
+      (click)="toggleStatus(item.status)"
+    >
+      <span class="rr-legend-dot" [style.background]="item.color"></span>
+      <span class="rr-legend-name">{{ item.label }}</span>
+    </button>
     }
+    <button
+      type="button"
+      class="rr-legend-action"
+      [disabled]="allStatusesVisible()"
+      (click)="setAllStatuses(true)"
+    >
+      Mostrar todos
+    </button>
   </div>
 
   @if (store.loading() && !store.rooms().length) {
@@ -160,8 +191,8 @@
     </p>
     <p class="truncate text-sm font-semibold text-neutral-900">{{ next.title }}</p>
     <p class="truncate text-xs text-neutral-500">
-      {{ roomName(next.meetingRoomId) }} · {{ formatDate(next.startDate) }} ·
-      {{ formatRange(next.startDate, next.endDate) }}
+      {{ next.meetingRoomId | roomName:store.rooms() }} · {{ next.startDate | date:"d 'de' MMMM, yyyy" }} ·
+      {{ next.startDate | reservationRange:next.endDate }}
     </p>
   </div>
   <span class="rr-status-badge rr-status-reserved">Reservada</span>
@@ -183,8 +214,8 @@
       @for (event of day.events; track event.id; let index = $index) {
       @if (index < 3) { <button type="button" class="rr-month-chip" [style.background]="event.meta.color.soft"
         [style.color]="event.meta.color.text" (click)="openEvent(event, $event)">
-        <span class="rr-chip-dot" [style.background]="statusColor(event.meta.reservation.status)"
-          [attr.title]="statusLabel(event.meta.reservation.status)"></span>
+        <span class="rr-chip-dot" [style.background]="event.meta.reservation.status | reservationStatusColor"
+          [attr.title]="event.meta.reservation.status | reservationStatusLabel"></span>
         <span class="rr-chip-room">{{ event.meta.roomName }}</span>
         <span class="rr-chip-title">{{ event.title }}</span>
         </button>
@@ -199,12 +230,12 @@
     [style.color]="weekEvent.event.meta.color.text" tabindex="0" (click)="openEvent(weekEvent.event, $event)"
     (keydown.enter)="openEvent(weekEvent.event, $event)">
     <div class="rr-week-event-room">
-      <span class="rr-chip-dot" [style.background]="statusColor(weekEvent.event.meta.reservation.status)"
-        [attr.title]="statusLabel(weekEvent.event.meta.reservation.status)"></span>
+      <span class="rr-chip-dot" [style.background]="weekEvent.event.meta.reservation.status | reservationStatusColor"
+        [attr.title]="weekEvent.event.meta.reservation.status | reservationStatusLabel"></span>
       {{ weekEvent.event.meta.roomName }}
     </div>
     <div class="rr-week-event-title">{{ weekEvent.event.title }}</div>
-    <div class="rr-week-event-time">{{ weekEvent.event.meta.time }}</div>
+    <div class="rr-week-event-time">{{ weekEvent.event.start | reservationRange:weekEvent.event.end }}</div>
   </div>
 </ng-template>
 
@@ -218,18 +249,18 @@
     <div class="flex items-center justify-between gap-3">
       <h3 class="text-base font-semibold text-neutral-900">{{ reservation.title }}</h3>
       <span [class]="'rr-status-badge rr-status-' + reservation.status.toLowerCase()">
-        {{ statusLabel(reservation.status) }}
+        {{ reservation.status | reservationStatusLabel }}
       </span>
     </div>
     <div class="grid gap-2 rounded-xl bg-neutral-50 p-3">
       <p class="flex items-center gap-2 text-neutral-700">
         <svg [pIcon]="'building'" [size]="15"></svg>
-        {{ roomName(reservation.meetingRoomId) }}
+        {{ reservation.meetingRoomId | roomName:store.rooms() }}
       </p>
       <p class="flex items-center gap-2 text-neutral-700">
         <svg [pIcon]="'calendar'" [size]="15"></svg>
-        {{ formatDate(reservation.startDate) }} ·
-        {{ formatRange(reservation.startDate, reservation.endDate) }}
+        {{ reservation.startDate | date:"d 'de' MMMM, yyyy" }} ·
+        {{ reservation.startDate | reservationRange:reservation.endDate }}
       </p>
       <p class="flex items-center gap-2 text-neutral-700">
         <svg [pIcon]="'users'" [size]="15"></svg>

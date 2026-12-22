@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import {
   CreateReservationRequest,
   MeetingRoom,
+  MeetingRoomRequest,
   Reservation,
   ReservationStatus,
 } from '../models/room-reservations.model';
@@ -21,11 +22,23 @@ export class RoomReservationsService {
   getRooms(): Observable<MeetingRoom[]> {
     return this.http
       .get<unknown[]>(`${environment.apiUrl}/${this.roomsEndpoint}`)
-      .pipe(
-        map((response) =>
-          Array.isArray(response) ? response.map((item) => this.mapRoom(item)) : [],
-        ),
-      );
+      .pipe(map((response) => (Array.isArray(response) ? response.map((item) => this.mapRoom(item)) : [])));
+  }
+
+  createRoom(data: MeetingRoomRequest): Observable<MeetingRoom> {
+    return this.http
+      .post<unknown>(`${environment.apiUrl}/${this.roomsEndpoint}`, data)
+      .pipe(map((response) => this.mapRoom(response, data)));
+  }
+
+  updateRoom(id: string, data: MeetingRoomRequest): Observable<MeetingRoom> {
+    return this.http
+      .put<unknown>(`${environment.apiUrl}/${this.roomsEndpoint}/${id}`, data)
+      .pipe(map((response) => this.mapRoom(response ?? { id, ...data }, data)));
+  }
+
+  setRoomActive(id: string, active: boolean): Observable<void> {
+    return this.http.patch<void>(`${environment.apiUrl}/${this.roomsEndpoint}/${id}/status`, { active });
   }
 
   getReservations(): Observable<Reservation[]> {
@@ -50,19 +63,25 @@ export class RoomReservationsService {
       );
   }
 
-  private mapRoom(raw: unknown): MeetingRoom {
+  private mapRoom(raw: unknown, fallback?: Partial<MeetingRoomRequest> & { id?: string }): MeetingRoom {
     const item = (raw ?? {}) as RawEntity;
     const createdAt = toDate(this.pick(item, 'createdAt', 'created_at')) ?? new Date();
+    const color = this.pickString(item, 'color') || fallback?.color || '#f33a20';
 
     return {
-      id: this.pickString(item, 'id'),
-      name: this.pickString(item, 'name', 'nombre'),
-      description: this.pickNullableString(item, 'description', 'descripcion'),
-      location: this.pickString(item, 'location', 'ubicacion'),
-      capacity: Number(this.pick(item, 'capacity', 'capacidad') ?? 0),
-      isActive: this.pickBoolean(item, 'isActive', 'is_active'),
-      allowsReservations: this.pickBoolean(item, 'allowsReservations', 'allows_reservations'),
-      status: this.pick(item, 'status', 'estado') as ReservationStatus,
+      id: this.pickString(item, 'id') || fallback?.id || crypto.randomUUID(),
+      name: this.pickString(item, 'name', 'nombre') || fallback?.name || '',
+      description: this.pickNullableString(item, 'description', 'descripcion') ?? fallback?.description ?? null,
+      location: this.pickString(item, 'location', 'ubicacion') || fallback?.location || '',
+      capacity: Number(this.pick(item, 'capacity', 'capacidad') ?? fallback?.capacity ?? 0),
+      isActive: this.pickBoolean(item, 'isActive', 'is_active', 'active', 'activo', 'IsActive'),
+      allowsReservations: this.pickBoolean(
+        item,
+        'allowsReservations',
+        'allows_reservations',
+        'AllowsReservations',
+      ),
+      color: this.normalizeColor(color),
       createdAt,
       updatedAt: toDate(this.pick(item, 'updatedAt', 'updated_at')),
     };
@@ -71,9 +90,7 @@ export class RoomReservationsService {
   private mapReservation(raw: unknown, fallback?: CreateReservationRequest): Reservation {
     const item = (raw ?? {}) as RawEntity;
     const startDate =
-      toDate(this.pick(item, 'startDate', 'start_date')) ??
-      toDate(fallback?.startDate) ??
-      new Date();
+      toDate(this.pick(item, 'startDate', 'start_date')) ?? toDate(fallback?.startDate) ?? new Date();
     const endDate =
       toDate(this.pick(item, 'endDate', 'end_date')) ??
       toDate(fallback?.endDate) ??
@@ -87,10 +104,9 @@ export class RoomReservationsService {
       startDate,
       endDate,
       reservedByUserId: this.pickString(item, 'reservedByUserId', 'reserved_by_user_id', 'userId'),
-      attendeesCount: Number(
-        this.pick(item, 'attendeesCount', 'attendees_count') ?? fallback?.attendeesCount ?? 0,
-      ),
+      attendeesCount: Number(this.pick(item, 'attendeesCount', 'attendees_count') ?? fallback?.attendeesCount ?? 0),
       status: this.pickStatus(item, fallback?.status),
+      color: this.normalizeColor(this.pickString(item, 'color', 'roomColor', 'room_color')),
       createdAt: toDate(this.pick(item, 'createdAt', 'created_at')) ?? new Date(),
       updatedAt: toDate(this.pick(item, 'updatedAt', 'updated_at')),
     };
@@ -98,10 +114,13 @@ export class RoomReservationsService {
 
   private pickStatus(item: RawEntity, fallback?: ReservationStatus): ReservationStatus {
     const value = String(this.pick(item, 'status') ?? fallback ?? 'RESERVED').toUpperCase();
-    const statuses: ReservationStatus[] = [ReservationStatus.CANCELLED, ReservationStatus.COMPLETED, ReservationStatus.IN_PROGRESS, ReservationStatus.RESERVED];
-    return statuses.includes(value as ReservationStatus)
-      ? (value as ReservationStatus)
-      : ReservationStatus.RESERVED;
+    const statuses: ReservationStatus[] = [
+      ReservationStatus.CANCELLED,
+      ReservationStatus.COMPLETED,
+      ReservationStatus.IN_PROGRESS,
+      ReservationStatus.RESERVED,
+    ];
+    return statuses.includes(value as ReservationStatus) ? (value as ReservationStatus) : ReservationStatus.RESERVED;
   }
 
   private pick(item: RawEntity, ...keys: string[]): unknown {
@@ -124,6 +143,13 @@ export class RoomReservationsService {
     const value = this.pick(item, ...keys);
     if (typeof value === 'boolean') return value;
     if (typeof value === 'number') return value !== 0;
-    return String(value ?? '').toLowerCase() === 'true';
+    const normalized = String(value ?? '').toLowerCase();
+    if (normalized === 'true' || normalized === '1') return true;
+    if (normalized === 'false' || normalized === '0') return false;
+    return false;
+  }
+
+  private normalizeColor(color: string): string {
+    return /^#([0-9a-fA-F]{6})$/.test(color) ? color.toLowerCase() : '#f33a20';
   }
 }

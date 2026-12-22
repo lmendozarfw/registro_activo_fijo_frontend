@@ -8,9 +8,9 @@ import {
   provideCalendar,
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
-import { differenceInMinutes, endOfMonth, format, isBefore, startOfMonth } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { differenceInMinutes, endOfMonth, isBefore, startOfMonth } from 'date-fns';
 import { Router, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
 import { AuthStore } from '../../../auth/stores/auth.store';
@@ -26,14 +26,18 @@ import {
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
   colorForIndex,
-  colorForRoom,
-  formatRange,
   getMonthDays,
   moveViewDate,
   nextBusinessDate,
   normalizeViewDate,
+  roomColorFromHex,
   STATUS_LABELS,
 } from '../../utils/room-reservations.utils';
+import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
+import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
+import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
+import { FixedDecimalPipe } from '../../pipes/fixed-decimal.pipe';
+import { RoomNamePipe } from '../../pipes/room-name.pipe';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
@@ -56,6 +60,7 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './room-reservations.page.html',
   imports: [
+    DatePipe,
     CalendarDatePipe,
     CalendarMonthViewComponent,
     CalendarWeekViewComponent,
@@ -65,6 +70,11 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ButtonDirective,
     FormDialogComponent,
     ReservationDialogComponent,
+    ReservationRangePipe,
+    ReservationStatusLabelPipe,
+    ReservationStatusColorPipe,
+    FixedDecimalPipe,
+    RoomNamePipe,
   ],
   providers: [provideCalendar({ provide: DateAdapter, useFactory: adapterFactory })],
 })
@@ -80,6 +90,7 @@ export class RoomReservationsPage {
   protected readonly detailVisible = signal(false);
   protected readonly selectedReservation = signal<Reservation | null>(null);
   protected readonly hiddenRoomIds = signal<Set<string>>(new Set<string>());
+  protected readonly hiddenStatusIds = signal<Set<ReservationStatus>>(new Set<ReservationStatus>());
 
   protected readonly locale = 'es';
   protected readonly legendStatuses: ReservationStatus[] = [
@@ -105,7 +116,7 @@ export class RoomReservationsPage {
   protected readonly roomsWithColors = computed(() =>
     this.store.rooms().map((room, index) => ({
       room,
-      color: colorForIndex(index),
+      color: room.color ? roomColorFromHex(room.color, index) : colorForIndex(index),
       visible: !this.hiddenRoomIds().has(room.id),
     })),
   );
@@ -120,24 +131,42 @@ export class RoomReservationsPage {
   );
 
   protected readonly visibleReservations = computed(() => {
-    const hidden = this.hiddenRoomIds();
-    return this.store.reservations().filter((reservation) => !hidden.has(reservation.meetingRoomId));
+    const hiddenRooms = this.hiddenRoomIds();
+    const hiddenStatuses = this.hiddenStatusIds();
+    return this.store
+      .reservations()
+      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.status));
   });
 
   protected readonly hiddenRoomsCount = computed(() =>
     this.store.rooms().filter((room) => this.hiddenRoomIds().has(room.id)).length,
   );
 
+  protected readonly hiddenStatusCount = computed(() => this.hiddenStatusIds().size);
+
   protected readonly allRoomsVisible = computed(() => this.hiddenRoomsCount() === 0);
+  protected readonly allStatusesVisible = computed(() => this.hiddenStatusCount() === 0);
+
+  protected readonly statusesWithState = computed(() =>
+    this.legendStatuses.map((status) => ({
+      status,
+      label: STATUS_LABELS[status],
+      color: STATUS_DOT_COLORS[status],
+      visible: !this.hiddenStatusIds().has(status),
+    })),
+  );
 
   protected readonly events = computed<ReservationEvent[]>(() =>
     this.visibleReservations().map((reservation) => {
       const rooms = this.store.rooms();
       const room = rooms.find((item) => item.id === reservation.meetingRoomId) ?? null;
-      const color =
-        reservation.status === 'CANCELLED'
-          ? CANCELLED_COLOR
-          : colorForRoom(rooms, reservation.meetingRoomId);
+      const roomIndex = rooms.findIndex((item) => item.id === reservation.meetingRoomId);
+      const baseColor = reservation.color
+        ? roomColorFromHex(reservation.color, roomIndex < 0 ? 0 : roomIndex)
+        : room?.color
+          ? roomColorFromHex(room.color, roomIndex)
+          : colorForIndex(roomIndex < 0 ? 0 : roomIndex);
+      const color = reservation.status === 'CANCELLED' ? CANCELLED_COLOR : baseColor;
 
       return {
         id: reservation.id,
@@ -155,7 +184,7 @@ export class RoomReservationsPage {
           room,
           roomName: room?.name ?? 'Sala sin asignar',
           color,
-          time: formatRange(reservation.startDate, reservation.endDate),
+          time: '',
         },
       };
     }),
@@ -246,6 +275,19 @@ export class RoomReservationsPage {
     );
   }
 
+  toggleStatus(status: ReservationStatus): void {
+    this.hiddenStatusIds.update((current) => {
+      const next = new Set(current);
+      if (next.has(status)) next.delete(status);
+      else next.add(status);
+      return next;
+    });
+  }
+
+  setAllStatuses(visible: boolean): void {
+    this.hiddenStatusIds.set(visible ? new Set<ReservationStatus>() : new Set(this.legendStatuses));
+  }
+
   openCreate(date?: Date): void {
     this.dialogDate.set(date ?? nextBusinessDate(new Date()));
     this.dialogVisible.set(true);
@@ -264,33 +306,5 @@ export class RoomReservationsPage {
     sourceEvent?.stopPropagation();
     this.selectedReservation.set(event.meta.reservation);
     this.detailVisible.set(true);
-  }
-
-  statusLabel(status: Reservation['status']): string {
-    return STATUS_LABELS[status];
-  }
-
-  statusColor(status: Reservation['status']): string {
-    return STATUS_DOT_COLORS[status];
-  }
-
-  colorForRoom(rooms: MeetingRoom[], roomId: string): RoomColor {
-    return colorForRoom(rooms, roomId);
-  }
-
-  formatRange(start: Date, end: Date): string {
-    return formatRange(start, end);
-  }
-
-  formatDate(value: Date): string {
-    return format(value, "d 'de' MMMM, yyyy", { locale: es });
-  }
-
-  formatHours(value: number): string {
-    return value.toFixed(1);
-  }
-
-  roomName(roomId: string): string {
-    return this.store.rooms().find((room) => room.id === roomId)?.name ?? 'Sala sin asignar';
   }
 }

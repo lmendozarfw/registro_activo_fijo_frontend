@@ -45,8 +45,27 @@ export function colorForIndex(index: number): RoomColor {
   return ROOM_COLORS[Math.abs(index) % ROOM_COLORS.length];
 }
 
+export function roomColorFromHex(hex: string, fallbackIndex = 0): RoomColor {
+  const normalized = hex?.trim().toLowerCase();
+  if (!normalized || !/^#([0-9a-f]{6})$/.test(normalized)) return colorForIndex(fallbackIndex);
+  const value = normalized.slice(1);
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  const mix = (channel: number) => Math.round(channel + (255 - channel) * 0.86);
+  const dark = (channel: number) => Math.max(0, Math.round(channel * 0.62));
+  return {
+    primary: normalized,
+    soft: `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`,
+    text: `rgb(${dark(r)}, ${dark(g)}, ${dark(b)})`,
+    border: normalized,
+  };
+}
+
 export function colorForRoom(rooms: MeetingRoom[], roomId: string): RoomColor {
   const index = rooms.findIndex((room) => room.id === roomId);
+  const room = index >= 0 ? rooms[index] : null;
+  if (room?.color) return roomColorFromHex(room.color, index);
   return colorForIndex(index < 0 ? 0 : index);
 }
 
@@ -182,30 +201,34 @@ export function isSameDate(value: Date | null, comparison: Date): boolean {
 
 export function createDemoRooms(): MeetingRoom[] {
   const base = startOfDay(new Date());
-  const definitions: Array<Pick<MeetingRoom, 'name' | 'description' | 'location' | 'capacity'>> = [
+  const definitions: Array<Pick<MeetingRoom, 'name' | 'description' | 'location' | 'capacity' | 'color'>> = [
     {
       name: 'Sala Ámbar',
       description: 'Ideal para reuniones de equipo y sesiones de trabajo.',
       location: 'Planta 2 · Ala norte',
       capacity: 12,
+      color: '#f59e0b',
     },
     {
       name: 'Sala Océano',
       description: 'Espacio amplio para presentaciones y talleres.',
       location: 'Planta 1 · Recepción',
       capacity: 24,
+      color: '#0ea5e9',
     },
     {
       name: 'Sala Violeta',
       description: 'Sala pequeña para entrevistas y llamadas.',
       location: 'Planta 3 · Centro',
       capacity: 6,
+      color: '#8b5cf6',
     },
     {
       name: 'Sala Esmeralda',
       description: 'Equipada con pantalla y conferencia remota.',
       location: 'Planta 2 · Ala sur',
       capacity: 16,
+      color: '#10b981',
     },
   ];
 
@@ -215,7 +238,6 @@ export function createDemoRooms(): MeetingRoom[] {
     isActive: true,
     allowsReservations: true,
     createdAt: base,
-    status: ReservationStatus.IN_PROGRESS,
     updatedAt: null,
   }));
 }
@@ -262,6 +284,7 @@ export function createDemoReservations(rooms: MeetingRoom[]): Reservation[] {
         reservedByUserId: 'demo-user',
         attendeesCount: Math.min(room.capacity, 4 + ((offset + index) % 6)),
         status,
+        color: room.color,
         createdAt: start,
         updatedAt: null,
       });

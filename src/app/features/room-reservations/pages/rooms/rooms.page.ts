@@ -1,64 +1,98 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import {
-  CalendarDatePipe,
-  CalendarDayViewComponent,
-  CalendarMonthViewComponent,
-  CalendarWeekViewComponent,
-  DateAdapter,
-  provideCalendar,
-} from 'angular-calendar';
-import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
-import { differenceInMinutes, endOfMonth, format, isBefore, startOfMonth } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
-import { AuthStore } from '../../../auth/stores/auth.store';
-import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
-import { ReservationDialogComponent } from '../../components/reservation-dialog/reservation-dialog.component';
-import { RoomReservationsStore } from '../../stores/room-reservations.store';
-import { MEETING_ROOM_STATUS, ReservationStatus, ReservationStatusFilter } from '../../models/room-reservations.model';
-import { SearchInputComponent } from '../../../../shared/components/search-input/search-input.component';
 import { Select } from 'primeng/select';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Table } from 'primeng/table';
-import { DatePipe } from '@angular/common';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
+import { SearchInputComponent } from '../../../../shared/components/search-input/search-input.component';
+import { RoomCardComponent } from '../../components/room-card/room-card.component';
+import { RoomFormDialogComponent } from '../../components/room-form-dialog/room-form-dialog.component';
+import { MeetingRoom, MeetingRoomRequest, RoomStatusFilter } from '../../models/room-reservations.model';
+import { RoomReservationsStore } from '../../stores/room-reservations.store';
+
+type StatusOption = { label: string; value: RoomStatusFilter };
 
 @Component({
   selector: 'app-rooms-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rooms.page.html',
   imports: [
+    ReactiveFormsModule,
     PIcon,
     ButtonDirective,
-    SearchInputComponent,
     Select,
-    Table,
-    DatePipe,
+    SearchInputComponent,
     EmptyStateComponent,
-    ReactiveFormsModule
-],
-  providers: [],
+    RoomCardComponent,
+    RoomFormDialogComponent,
+  ],
 })
 export class RoomsPage {
-  private readonly router = inject(Router);
   protected readonly store = inject(RoomReservationsStore);
-  protected readonly authStore = inject(AuthStore);
 
-  protected readonly statusOptions: { label: string; value: ReservationStatus }[] = MEETING_ROOM_STATUS;
+  protected readonly statusOptions: StatusOption[] = [
+    { label: 'Todas', value: 'ALL' },
+    { label: 'Activas', value: 'ACTIVE' },
+    { label: 'Inactivas', value: 'INACTIVE' },
+  ];
 
-  protected readonly statusControl = new FormControl<ReservationStatusFilter>(ReservationStatusFilter.ALL, {
-    nonNullable: true,
-  });
+  protected readonly statusControl = new FormControl<RoomStatusFilter>('ALL', { nonNullable: true });
 
-  viewItems = computed(() => {
-    return this.store.rooms();
-  });
+  protected readonly rooms = computed(() => this.store.filteredRooms());
+  protected readonly emptyMessage = computed(() =>
+    this.store.search() || this.store.statusFilter() !== 'ALL'
+      ? 'No se encontraron salas con esos filtros'
+      : 'No hay salas registradas',
+  );
+
+  private dialogVisibleState = false;
+  private editingRoomState: MeetingRoom | null = null;
+
   constructor() {
+    void this.store.load();
+    this.statusControl.valueChanges.subscribe((value) => this.store.setStatusFilter(value));
+  }
+
+  protected get formVisible(): boolean {
+    return this.dialogVisibleState;
+  }
+
+  protected set formVisible(value: boolean) {
+    this.dialogVisibleState = value;
+    if (!value) this.editingRoomState = null;
+  }
+
+  protected get selectedRoom(): MeetingRoom | null {
+    return this.editingRoomState;
+  }
+
+  protected onSearch(value: string): void {
+    this.store.setSearch(value);
+  }
+
+  protected reload(): void {
     void this.store.load();
   }
 
-  protected onSearch(search: string): void {
-    // void this.store.setSearch(search);
+  protected openCreate(): void {
+    this.editingRoomState = null;
+    this.dialogVisibleState = true;
+  }
+
+  protected openEdit(room: MeetingRoom): void {
+    this.editingRoomState = room;
+    this.dialogVisibleState = true;
+  }
+
+  protected async saveRoom(payload: MeetingRoomRequest): Promise<void> {
+    const current = this.editingRoomState;
+    const ok = current
+      ? await this.store.updateRoom(current.id, payload)
+      : await this.store.createRoom(payload);
+    if (ok) this.formVisible = false;
+  }
+
+  protected async toggleStatus(room: MeetingRoom): Promise<void> {
+    await this.store.toggleRoomStatus(room);
   }
 }

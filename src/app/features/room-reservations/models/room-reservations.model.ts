@@ -13,6 +13,8 @@ export enum ReservationStatusFilter {
   CANCELLED = 'CANCELLED'
 }
 
+export type RoomStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
 export interface MeetingRoom {
   id: string;
   name: string;
@@ -21,9 +23,19 @@ export interface MeetingRoom {
   capacity: number;
   isActive: boolean;
   allowsReservations: boolean;
-  status: ReservationStatus;
+  color: string;
   createdAt: Date;
   updatedAt: Date | null;
+}
+
+export interface MeetingRoomRequest {
+  name: string;
+  description?: string | null;
+  location: string;
+  capacity: number;
+  active: boolean;
+  allowsReservations: boolean;
+  color: string;
 }
 
 export interface Reservation {
@@ -36,6 +48,7 @@ export interface Reservation {
   reservedByUserId: string;
   attendeesCount: number;
   status: ReservationStatus;
+  color: string;
   createdAt: Date;
   updatedAt: Date | null;
 }

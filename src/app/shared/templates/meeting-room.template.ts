@@ -1,62 +1,44 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
-import { Sidebar } from '@primeicons/angular';
-import { MenuItem } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { MenuModule } from 'primeng/menu';
-import { SidebarModule } from 'primeng/sidebar';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { PIcon } from '@primeicons/angular';
-import { VISITOR_MENU } from '../../core/config/menu.config';
+import { ButtonModule } from 'primeng/button';
 import { AuthStore } from '../../features/auth/stores/auth.store';
 
 @Component({
   selector: 'meeting-room-template',
   templateUrl: './meeting-room.template.html',
-  imports: [
-    SidebarModule,
-    ButtonModule,
-    PIcon,
-    MenuModule,
-    RouterOutlet
-],
+  imports: [ButtonModule, PIcon, RouterOutlet, RouterLink],
 })
 export class MeetingRoomTemplate {
-  protected readonly isMobile = signal(false);
-  protected readonly mobileNavOpen = signal(false);
-  protected readonly sidebarOpen = computed(
-    () => !this.isMobile() || this.mobileNavOpen(),
-  );
-
-  protected readonly menuItems = VISITOR_MENU;
   protected readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
 
-  protected readonly userItems: MenuItem[] = [
-    {
-      label: 'Opciones',
-      items: [
-        {
-          label: 'Cerrar sesión',
-          icon: 'sign-out',
-          command: () => this.logout(),
-        },
-      ],
-    },
-  ];
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
 
-  constructor() {
-    if (typeof window === 'undefined') return;
+  protected readonly isCalendarView = computed(() => (this.currentUrl() ?? '').includes('/reservaciones'));
+  protected readonly pageTitle = computed(() =>
+    this.isCalendarView() ? 'Reserva de salas de juntas' : 'Administración de salas',
+  );
+  protected readonly pageDescription = computed(() =>
+    this.isCalendarView()
+      ? 'Consulta disponibilidad, agenda reuniones y revisa la ocupación de todas las salas. Lunes a sábado.'
+      : 'Crea, edita y administra las salas de juntas disponibles para reservación.',
+  );
+  protected readonly pageBadge = computed(() => (this.isCalendarView() ? 'Calendario' : 'Salas'));
+  protected readonly switchLabel = computed(() => (this.isCalendarView() ? 'Ver salas' : 'Ver calendario'));
+  protected readonly switchIcon = computed(() => (this.isCalendarView() ? 'building' : 'calendar'));
+  protected readonly switchRoute = computed(() => (this.isCalendarView() ? '/salas' : '/salas/reservaciones'));
 
-    const mediaQuery = window.matchMedia('(max-width: 1023px)');
-    this.isMobile.set(mediaQuery.matches);
-    mediaQuery.addEventListener('change', (event) => this.isMobile.set(event.matches));
-  }
-
-  protected closeNav(): void {
-    if (this.isMobile()) this.mobileNavOpen.set(false);
-  }
-
-  private logout(): void {
+  protected logout(): void {
     this.authStore.logout();
     void this.router.navigate(['/']);
   }
