@@ -65,7 +65,6 @@ export class ReservationDialogComponent {
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
-  readonly DEFAULT_COLOR = '#2980b9';
 
   readonly form = this.fb.group({
     mode: this.fb.control<FormMode>('date'),
@@ -155,7 +154,7 @@ export class ReservationDialogComponent {
 
   readonly selectedColor = computed(() => {
     const room = this.selectedRoom();
-    return room ? colorForRoom(this.rooms(), room.id) : this.DEFAULT_COLOR;
+    return room ? colorForRoom(this.rooms(), room.id) : colorForIndex(0);
   });
 
   readonly hasConflict = computed(() => {

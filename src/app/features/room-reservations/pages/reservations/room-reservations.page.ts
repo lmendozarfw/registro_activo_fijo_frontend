@@ -8,26 +8,18 @@ import {
   provideCalendar,
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
-import { differenceInMinutes, endOfMonth, isBefore, startOfMonth } from 'date-fns';
-import { Router } from '@angular/router';
+import { endOfMonth, startOfMonth } from 'date-fns';
 import { DatePipe } from '@angular/common';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
-import { AuthStore } from '../../../auth/stores/auth.store';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
 import { ReservationDialogComponent } from '../../components/reservation-dialog/reservation-dialog.component';
-import {
-  MeetingRoom,
-  Reservation,
-  ReservationEvent,
-  ReservationStatus,
-} from '../../models/room-reservations.model';
+import { Reservation, ReservationEvent, ReservationStatus } from '../../models/room-reservations.model';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
   colorForIndex,
-  getMonthDays,
   moveViewDate,
   nextBusinessDate,
   normalizeViewDate,
@@ -37,7 +29,6 @@ import {
 import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
 import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
 import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
-import { FixedDecimalPipe } from '../../pipes/fixed-decimal.pipe';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
@@ -63,7 +54,6 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ReservationRangePipe,
     ReservationStatusLabelPipe,
     ReservationStatusColorPipe,
-    FixedDecimalPipe,
     ConfirmDialog,
   ],
   providers: [
@@ -72,10 +62,8 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
   ],
 })
 export class RoomReservationsPage {
-  private readonly router = inject(Router);
   private readonly confirmationService = inject(ConfirmationService);
   protected readonly store = inject(RoomReservationsStore);
-  protected readonly authStore = inject(AuthStore);
 
   protected readonly view = signal<CalendarMode>('month');
   protected readonly viewDate = signal(startOfMonth(new Date()));
@@ -111,15 +99,6 @@ export class RoomReservationsPage {
       color: room.color ? roomColorFromHex(room.color, index) : colorForIndex(index),
       visible: !this.hiddenRoomIds().has(room.id),
     })),
-  );
-
-  protected readonly visibleRooms = computed(() => {
-    const hidden = this.hiddenRoomIds();
-    return this.store.rooms().filter((room) => !hidden.has(room.id));
-  });
-
-  protected readonly visibleReservableRooms = computed(() =>
-    this.visibleRooms().filter((room) => room.active && room.allowsReservations),
   );
 
   protected readonly visibleReservations = computed(() => {
@@ -180,45 +159,8 @@ export class RoomReservationsPage {
     }),
   );
 
-  protected readonly periodReservations = computed(() => {
-    const start = startOfMonth(this.viewDate());
-    const end = endOfMonth(this.viewDate());
-    return this.visibleReservations().filter(
-      (reservation) =>
-        !isBefore(reservation.endDate, start) && !isBefore(end, reservation.startDate),
-    );
-  });
-
-  protected readonly reservedHours = computed(() =>
-    this.periodReservations().reduce(
-      (total, reservation) =>
-        total + differenceInMinutes(reservation.endDate, reservation.startDate) / 60,
-      0,
-    ),
-  );
-
-  protected readonly occupancy = computed(() => {
-    const capacity =
-      this.visibleRooms().length * getMonthDays(this.viewDate()).length * (this.dayEndHour - 9);
-    if (!capacity) return 0;
-    return Math.min(100, Math.round((this.reservedHours() / capacity) * 100));
-  });
-
-  protected readonly statusCounts = computed(() => {
-    const items = this.periodReservations();
-    return {
-      active: items.filter((item) => item.status === ReservationStatus.RESERVED).length,
-      completed: items.filter((item) => item.status === ReservationStatus.COMPLETED).length,
-    };
-  });
-
   constructor() {
     void this.store.load();
-  }
-
-  async logout(): Promise<void> {
-    this.authStore.logout();
-    await this.router.navigateByUrl('/');
   }
 
   changeView(view: CalendarMode): void {

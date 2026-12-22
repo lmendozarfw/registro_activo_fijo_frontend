@@ -2,11 +2,9 @@ import {
   addDays,
   addMonths,
   addWeeks,
-  endOfMonth,
   format,
   getDay,
   isBefore,
-  isSameDay,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -100,18 +98,6 @@ export function reservationsOverlap(
   );
 }
 
-export function getMonthDays(viewDate: Date): Date[] {
-  const start = startOfMonth(viewDate);
-  const end = endOfMonth(viewDate);
-  const days: Date[] = [];
-  let current = start;
-  while (!isBefore(end, current)) {
-    if (getDay(current) !== 0) days.push(current);
-    current = addDays(current, 1);
-  }
-  return days;
-}
-
 export function nextBusinessDate(value: Date): Date {
   let result = startOfDay(value);
   if (getDay(result) === 0) result = addDays(result, 1);
@@ -130,6 +116,4 @@ export function moveViewDate(value: Date, view: 'month' | 'week' | 'day', direct
   return nextBusinessDate(addDays(startOfDay(value), direction));
 }
 
-export function isSameDate(value: Date | null, comparison: Date): boolean {
-  return !!value && isSameDay(value, comparison);
-}
+
