@@ -29,6 +29,7 @@ export const ROOM_COLORS: RoomColor[] = [
 export const STATUS_LABELS: Record<ReservationStatus, string> = {
   RESERVED: 'Reservada',
   COMPLETED: 'Completada',
+  CANCELLED: 'Cancelada'
 };
 
 export function colorForIndex(index: number): RoomColor {

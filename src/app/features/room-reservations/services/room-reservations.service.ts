@@ -133,9 +133,7 @@ export class RoomReservationsService {
       endDate,
       createdAt: toDate(dto.createdAt) ?? new Date(),
       updatedAt: toDate(dto.updatedAt),
-      status: isBefore(endDate, new Date())
-        ? ReservationStatus.COMPLETED
-        : ReservationStatus.RESERVED,
+      meetingRoomStatus: dto.meetingRoomStatus
     };
   }
 }

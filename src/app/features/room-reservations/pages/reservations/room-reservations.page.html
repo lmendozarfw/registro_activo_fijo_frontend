@@ -45,49 +45,30 @@
   <div class="rr-legend">
     <span class="mr-1 text-xs font-semibold text-neutral-500 uppercase">Salas</span>
     @for (item of roomsWithColors(); track item.room.id) {
-    <button
-      type="button"
-      class="rr-legend-item rr-legend-toggle"
-      [class.rr-legend-off]="!item.visible"
-      [attr.aria-pressed]="item.visible"
-      [attr.aria-label]="'Filtrar sala ' + item.room.name"
-      (click)="toggleRoom(item.room.id)"
-    >
-      <span class="rr-legend-swatch" [style.background]="item.color.soft" [style.border-color]="item.color.primary"></span>
+    <button type="button" class="rr-legend-item rr-legend-toggle" [class.rr-legend-off]="!item.visible"
+      [attr.aria-pressed]="item.visible" [attr.aria-label]="'Filtrar sala ' + item.room.name"
+      (click)="toggleRoom(item.room.id)">
+      <span class="rr-legend-swatch" [style.background]="item.color.soft"
+        [style.border-color]="item.color.primary"></span>
       <span class="rr-legend-name">{{ item.room.name }}</span>
     </button>
     }
     @if (store.rooms().length) {
-    <button
-      type="button"
-      class="rr-legend-action"
-      [disabled]="allRoomsVisible()"
-      (click)="setAllRooms(true)"
-    >
+    <button type="button" class="rr-legend-action" [disabled]="allRoomsVisible()" (click)="setAllRooms(true)">
       Mostrar todas
     </button>
     }
     <span class="mx-1 h-3 w-px bg-neutral-200"></span>
     <span class="mr-1 text-xs font-semibold text-neutral-500 uppercase">Estatus</span>
     @for (item of statusesWithState(); track item.status) {
-    <button
-      type="button"
-      class="rr-legend-item rr-legend-toggle"
-      [class.rr-legend-off]="!item.visible"
-      [attr.aria-pressed]="item.visible"
-      [attr.aria-label]="'Filtrar estatus ' + item.label"
-      (click)="toggleStatus(item.status)"
-    >
+    <button type="button" class="rr-legend-item rr-legend-toggle" [class.rr-legend-off]="!item.visible"
+      [attr.aria-pressed]="item.visible" [attr.aria-label]="'Filtrar estatus ' + item.label"
+      (click)="toggleStatus(item.status)">
       <span class="rr-legend-dot" [style.background]="item.color"></span>
       <span class="rr-legend-name">{{ item.label }}</span>
     </button>
     }
-    <button
-      type="button"
-      class="rr-legend-action"
-      [disabled]="allStatusesVisible()"
-      (click)="setAllStatuses(true)"
-    >
+    <button type="button" class="rr-legend-action" [disabled]="allStatusesVisible()" (click)="setAllStatuses(true)">
       Mostrar todos
     </button>
   </div>
@@ -151,8 +132,9 @@
     [style.color]="weekEvent.event.meta.color.text" tabindex="0" (click)="openEvent(weekEvent.event, $event)"
     (keydown.enter)="openEvent(weekEvent.event, $event)">
     <div class="rr-week-event-room">
-      <span class="rr-chip-dot" [style.background]="weekEvent.event.meta.reservation.status | reservationStatusColor"
-        [attr.title]="weekEvent.event.meta.reservation.status | reservationStatusLabel"></span>
+      <span class="rr-chip-dot"
+        [style.background]="weekEvent.event.meta.reservation.meetingRoomStatus | reservationStatusColor"
+        [attr.title]="weekEvent.event.meta.reservation.meetingRoomStatus | reservationStatusLabel"></span>
       {{ weekEvent.event.meta.roomName }}
     </div>
     <div class="rr-week-event-title">{{ weekEvent.event.title }}</div>
@@ -169,8 +151,8 @@
   <div class="flex flex-col gap-3 text-sm">
     <div class="flex items-center justify-between gap-3">
       <h3 class="text-base font-semibold text-neutral-900">{{ reservation.title }}</h3>
-      <span [class]="'rr-status-badge rr-status-' + reservation.status.toLowerCase()">
-        {{ reservation.status | reservationStatusLabel }}
+      <span [class]="'rr-status-badge rr-status-' + reservation.meetingRoomStatus.toLowerCase()">
+        {{ reservation.meetingRoomStatus | reservationStatusLabel }}
       </span>
     </div>
     <div class="grid gap-2 rounded-xl bg-neutral-50 p-3">
@@ -199,9 +181,11 @@
   }
 
   <div dialog-footer class="flex justify-end gap-2">
+    @if (selectedReservation()?.meetingRoomStatus === ReservationStatus.RESERVED) {
     <button pButton type="button" severity="danger" text size="small" (click)="askCancelReservation()">
       Cancelar reservación
     </button>
+    }
     <button pButton type="button" text size="small" (click)="detailVisible.set(false)">
       Cerrar
     </button>

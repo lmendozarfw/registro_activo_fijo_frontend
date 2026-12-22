@@ -4,6 +4,7 @@ import { ReservationStatus } from '../models/room-reservations.model';
 const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
   [ReservationStatus.RESERVED]: '#f33a20',
   [ReservationStatus.COMPLETED]: '#2563eb',
+  [ReservationStatus.CANCELLED]: '#ccc'
 };
 
 @Pipe({ name: 'reservationStatusColor', standalone: true })

@@ -35,6 +35,7 @@ type CalendarMode = 'month' | 'week' | 'day';
 const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
   RESERVED: '#f33a20',
   COMPLETED: '#2563eb',
+  CANCELLED: '#ccc'
 };
 
 @Component({
@@ -78,6 +79,7 @@ export class RoomReservationsPage {
   protected readonly legendStatuses: ReservationStatus[] = [
     ReservationStatus.RESERVED,
     ReservationStatus.COMPLETED,
+    ReservationStatus.CANCELLED
   ];
   protected readonly viewOptions: { label: string; value: CalendarMode }[] = [
     { label: 'Mes', value: 'month' },
@@ -106,7 +108,7 @@ export class RoomReservationsPage {
     const hiddenStatuses = this.hiddenStatusIds();
     return this.store
       .reservations()
-      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.status));
+      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.meetingRoomStatus));
   });
 
   protected readonly hiddenRoomsCount = computed(() =>
@@ -147,7 +149,7 @@ export class RoomReservationsPage {
           secondary: color.soft,
           secondaryText: color.text,
         },
-        cssClass: `rr-status-${reservation.status.toLowerCase()}`,
+        cssClass: `rr-status-${reservation.meetingRoomStatus.toLowerCase()}`,
         meta: {
           reservation,
           room,
@@ -253,4 +255,6 @@ export class RoomReservationsPage {
     this.selectedReservation.set(event.meta.reservation);
     this.detailVisible.set(true);
   }
+
+  protected ReservationStatus = ReservationStatus;
 }

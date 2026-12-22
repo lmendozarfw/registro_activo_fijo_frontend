@@ -1,6 +1,7 @@
 export enum ReservationStatus {
   RESERVED = 'RESERVED',
   COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED'
 }
 
 export type RoomStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
@@ -44,6 +45,7 @@ export interface ReservationDto {
   attendeesCount: number;
   createdAt: string;
   updatedAt: string | null;
+  meetingRoomStatus: ReservationStatus;
 }
 
 export interface MeetingRoom extends Omit<MeetingRoomDto, 'createdAt' | 'updatedAt'> {
@@ -72,7 +74,7 @@ export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate
   endDate: Date;
   createdAt: Date;
   updatedAt: Date | null;
-  status: ReservationStatus;
+  meetingRoomStatus: ReservationStatus;
 }
 
 export interface CreateReservationRequest {
