@@ -86,7 +86,6 @@ export class UsersPage implements OnInit {
     }
 
     async openEdit(user: User): Promise<void> {
-        console.log({form: this.form.value});
         this.editingUser = user;
         this.dialogTitle = 'Editar usuario';
         this.permissionsExpanded = false;

@@ -85,12 +85,10 @@ export const BrandStore = signalStore(
                     toast.success('Marca actualizada');
                     var oldBrandIndex = store.brands().findIndex(b => b.id === id);
                     if (oldBrandIndex !== -1) {
-                        console.log('Se va a reemplzar en ', oldBrandIndex);
                         const brands = store.brands();
                         brands[oldBrandIndex] = updatedBrand;
                         patchState(store, {brands});
                     } else {
-                        console.log('Se pediran todos los datos');
                         await this.load();
                     }
                     return true;

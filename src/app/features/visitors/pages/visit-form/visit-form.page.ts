@@ -257,8 +257,6 @@ export class VisitFormPage implements OnInit {
 
   protected async save(): Promise<void> {
     this.submitted.set(true);
-    console.log({form: this.form});
-    console.log('es invalido ?', this.form.invalid);
     if (this.form.errors?.['highRiskWalkInConflict'] || this.form.invalid) {
       this.form.markAllAsTouched();
       return;

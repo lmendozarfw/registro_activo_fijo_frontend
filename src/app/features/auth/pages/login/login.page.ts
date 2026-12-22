@@ -17,7 +17,6 @@ export interface BadgeCredentials {
 }
 
 export function parseBadgeQr(raw: string): BadgeCredentials | null {
-  console.log('parseBadgeQr', raw);
   const text = raw.trim();
   if (!text) return null;
   return toCredentials(raw, raw);

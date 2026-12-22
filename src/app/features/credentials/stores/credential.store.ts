@@ -135,7 +135,6 @@ export const CredentialStore = signalStore(
 
                 try {
                     const auditEvents = await firstValueFrom(service.getAuditEvents(credentialId));
-                    console.log(auditEvents);
                     patchState(store, { auditEvents, auditLoading: false });
                 } catch (error) {
                     const message = resolveErrorMessage(error, 'No se pudieron cargar los movimientos');

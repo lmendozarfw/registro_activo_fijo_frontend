@@ -61,7 +61,6 @@ export class ReservationDialogComponent {
 
   readonly visible = model(false);
   readonly preselectedDate = input<Date | null>(null);
-
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
@@ -169,17 +168,8 @@ export class ReservationDialogComponent {
   });
 
   readonly canSubmit = computed(() => {
-    console.log(this.form);
-    console.log({
-      valid: this.form.valid,
-      validRange: this.isValidRange(),
-      isSunday: !this.isSunday(),
-      selectedRoom: !!this.selectedRoom(),
-      hasConflict: !this.hasConflict(),
-      exceedsCapacity: !this.exceedsCapacity(),
-      saving: !this.saving()
-    });
-    return (this.form.valid &&
+    return (
+      this.form.valid &&
       this.isValidRange() &&
       !this.isSunday() &&
       !!this.selectedRoom() &&
@@ -201,7 +191,14 @@ export class ReservationDialogComponent {
     effect(() => {
       if (!this.visible()) return;
       const date = this.preselectedDate();
-      if (date) this.form.controls.date.setValue(format(date, 'yyyy-MM-dd'));
+      if (date) {
+        const dateObj = new Date(date);
+        const hours = dateObj.getHours();
+        const minutes = dateObj.getMinutes();
+        this.form.controls.date.setValue(format(date, 'yyyy-MM-dd'));
+        this.form.controls.startTime.setValue(`${hours}:${minutes}`);
+        this.form.controls.endTime.setValue(`${hours+1}:${minutes}`);
+      }
     });
 
     effect(() => {
@@ -254,7 +251,27 @@ export class ReservationDialogComponent {
   }
 
   async submit(): Promise<void> {
-    if (!this.canSubmit()) {
+    console.log(this.form);
+    console.log({
+      valid: this.form.valid,
+      validRange: this.isValidRange(),
+      isSunday: !this.isSunday(),
+      selectedRoom: !!this.selectedRoom(),
+      hasConflict: !this.hasConflict(),
+      exceedsCapacity: !this.exceedsCapacity(),
+      saving: !this.saving()
+    });
+    if (
+      !(
+        this.form.valid &&
+        this.isValidRange() &&
+        !this.isSunday() &&
+        !!this.selectedRoom() &&
+        !this.hasConflict() &&
+        !this.exceedsCapacity() &&
+        !this.saving()
+      )
+    ) {
       this.form.markAllAsTouched();
       return;
     }
@@ -269,7 +286,6 @@ export class ReservationDialogComponent {
       reservedByUserId: this.authStore.user()?.id ?? '',
       attendeesCount: value.attendeesCount,
     });
-    console.log({created});
     if (!created) return;
 
     this.visible.set(false);
