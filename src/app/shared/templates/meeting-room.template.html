@@ -1,15 +1,15 @@
 <div class="rr-page min-h-screen bg-neutral-50">
   <header class="sticky top-0 z-100 border-b border-neutral-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-      <a
-        routerLink="/hub"
-        class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900"
-      >
+      @if (!isReadOnlyCalendar()) {
+      <a routerLink="/hub"
+        class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900">
         <svg [pIcon]="'arrow-left'" [size]="15"></svg>
         <span class="hidden sm:inline">Hub</span>
       </a>
 
       <span class="h-7 w-px bg-neutral-200"></span>
+      }
 
       <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
         <svg [pIcon]="'calendar'" [size]="18"></svg>
@@ -23,6 +23,7 @@
       </div>
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
+        @if (!isReadOnlyCalendar()) {
         <a pButton [routerLink]="switchRoute()" severity="secondary" outlined size="small">
           <span class="flex items-center gap-2">
             <svg [pIcon]="switchIcon()" [size]="15"></svg>
@@ -33,18 +34,18 @@
         <span class="hidden text-sm font-medium text-neutral-600 lg:block">
           {{ authStore.user()?.fullName }}
         </span>
-        <button
-          pButton
-          type="button"
-          text
-          size="small"
-          class="text-neutral-600!"
-          aria-label="Cerrar sesión"
-          (click)="logout()"
-        >
+        <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"
+          (click)="logout()">
           <svg [pIcon]="'sign-out'" [size]="16"></svg>
           <span class="hidden sm:inline">Salir</span>
         </button>
+        } @else {
+          <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"
+          (click)="logout()">
+          <svg [pIcon]="'arrow-left'" [size]="16"></svg>
+          <span class="hidden sm:inline">Regresar a SinergyHub</span>
+        </button>
+        }
       </div>
     </div>
   </header>

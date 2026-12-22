@@ -28,7 +28,7 @@
         (click)="refresh()">
         <svg [pIcon]="'refresh'" [size]="15"></svg>
       </button>
-      <button pButton type="button" size="small" (click)="openCreate()">
+      <button pButton type="button" size="small" (click)="openCreate()" *hasPermission="'reserva_sala_juntas.crear'">
         <svg [pIcon]="'plus'" [size]="14"></svg>
         Nueva reservación
       </button>

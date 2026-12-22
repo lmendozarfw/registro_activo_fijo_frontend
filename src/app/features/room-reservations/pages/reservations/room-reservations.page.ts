@@ -30,6 +30,9 @@ import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
 import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
 import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
 import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
+import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
+import { PermissionService } from '../../../configuration/services/permission.service';
+import { PermissionsService } from '../../../../core/services/permissions.service';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
@@ -57,14 +60,16 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ReservationStatusLabelPipe,
     ReservationStatusColorPipe,
     ConfirmDialog,
-    ContextMenuModule
-  ],
+    ContextMenuModule,
+    HasPermissionDirective
+],
   providers: [
     ConfirmationService,
     provideCalendar({ provide: DateAdapter, useFactory: adapterFactory }),
   ],
 })
 export class RoomReservationsPage {
+  private readonly permissionService = inject(PermissionsService);
   private readonly confirmationService = inject(ConfirmationService);
   protected readonly store = inject(RoomReservationsStore);
 
@@ -261,6 +266,9 @@ export class RoomReservationsPage {
   }
 
   onMonthCellContextMenu(event: MouseEvent, date: Date, menu: ContextMenu): void {
+    if (!this.permissionService.hasPermission('reserva_sala_juntas.crear')) {
+      return;
+    }
     this.contextMenuDate.set(date);
     menu.show(event);
   }
