@@ -31,6 +31,13 @@ export interface AvailableTimeSlotDto {
   endDate: string;
 }
 
+export interface ReservationAssistantDto {
+  idReservation: string;
+  idEmployee: string;
+  isRequired: boolean;
+  employeeFullName?: string;
+}
+
 export interface ReservationDto {
   id: string;
   meetingRoomId: string;
@@ -46,6 +53,7 @@ export interface ReservationDto {
   createdAt: string;
   updatedAt: string | null;
   status: ReservationStatus;
+  assistants?: ReservationAssistantDto[];
 }
 
 export interface MeetingRoom extends Omit<MeetingRoomDto, 'createdAt' | 'updatedAt'> {
@@ -69,12 +77,25 @@ export interface AvailableSlot {
   key: string;
 }
 
-export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate' | 'createdAt' | 'updatedAt'> {
+export interface ReservationAssistant {
+  idReservation: string;
+  idEmployee: string;
+  isRequired: boolean;
+  employeeFullName?: string;
+}
+
+export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate' | 'createdAt' | 'updatedAt' | 'assistants'> {
   startDate: Date;
   endDate: Date;
   createdAt: Date;
   updatedAt: Date | null;
   status: ReservationStatus;
+  assistants: ReservationAssistant[];
+}
+
+export interface ReservationAssistantRequest {
+  idEmployee: string;
+  isRequired: boolean;
 }
 
 export interface CreateReservationRequest {
@@ -85,6 +106,7 @@ export interface CreateReservationRequest {
   endDate: string;
   reservedByUserId: string;
   attendeesCount: number;
+  assistants: ReservationAssistantRequest[];
 }
 
 export interface UpdateReservationRequest {
@@ -93,6 +115,7 @@ export interface UpdateReservationRequest {
   startDate: string;
   endDate: string;
   attendeesCount: number;
+  assistants: ReservationAssistantRequest[];
 }
 
 export interface RoomColor {

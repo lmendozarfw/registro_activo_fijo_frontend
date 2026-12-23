@@ -1,7 +1,7 @@
 <app-form-dialog
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
-  header="Nueva reservación"
+  [header]="dialogHeader()"
   width="44rem"
 >
   <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
@@ -53,15 +53,25 @@
         <span class="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
           Asistentes
         </span>
-        <p-inputnumber
-          formControlName="attendeesCount"
-          [min]="1"
-          [showButtons]="true"
-          [useGrouping]="false"
-          inputStyleClass="w-full"
+        <p-multiselect
+          formControlName="assistantIds"
+          [options]="employeeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          display="chip"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Buscar empleado..."
+          placeholder="Selecciona asistentes"
+          [showClear]="true"
+          appendTo="body"
           class="w-full"
           [invalid]="exceedsCapacity()"
         />
+        <span class="text-xs text-neutral-500">
+          {{ attendeesCount() }} seleccionado(s)
+          @if (selectedRoom()) { · capacidad {{ selectedRoom()?.capacity }} }
+        </span>
         @if (exceedsCapacity()) {
           <span class="text-xs text-brand-700">
             La sala seleccionada admite {{ selectedRoom()?.capacity }} personas.
@@ -155,13 +165,13 @@
           <span
             class="rounded-full bg-white px-2 py-1 text-xs font-semibold text-neutral-600 shadow-card"
           >
-            {{ availableRooms().length }}
+            {{ availableRoomOptions().length }}
           </span>
         </div>
 
-        @if (availableRooms().length) {
+        @if (availableRoomOptions().length) {
           <div class="grid max-h-44 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-            @for (room of availableRooms(); track room.id) {
+            @for (room of availableRoomOptions(); track room.id) {
               <button
                 type="button"
                 (click)="selectRoom(room.id)"

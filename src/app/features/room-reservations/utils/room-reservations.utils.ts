@@ -90,9 +90,11 @@ export function reservationsOverlap(
   end: Date,
   reservations: Reservation[],
   roomId: string,
+  excludeReservationId?: string,
 ): boolean {
   return reservations.some(
     (reservation) =>
+      reservation.id !== excludeReservationId &&
       reservation.meetingRoomId === roomId &&
       isBefore(start, reservation.endDate) &&
       isBefore(reservation.startDate, end),

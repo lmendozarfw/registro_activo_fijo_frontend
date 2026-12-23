@@ -15,13 +15,15 @@ import { catchError, of, switchMap } from 'rxjs';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { AuthStore } from '../../../auth/stores/auth.store';
+import { EmployeeService } from '../../../employees/services/employee.service';
+import { Employee } from '../../../employees/models/employee.model';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
-import { AvailableSlot, MeetingRoom } from '../../models/room-reservations.model';
+import { AvailableSlot, MeetingRoom, Reservation, ReservationAssistantRequest } from '../../models/room-reservations.model';
 import { RoomReservationsService } from '../../services/room-reservations.service';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
@@ -45,8 +47,8 @@ type FormMode = 'date' | 'room';
     PIcon,
     ButtonDirective,
     DatePickerModule,
-    InputNumberModule,
     InputText,
+    MultiSelectModule,
     SelectModule,
     TextareaModule,
     FormDialogComponent,
@@ -57,10 +59,12 @@ export class ReservationDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(RoomReservationsStore);
   private readonly service = inject(RoomReservationsService);
+  private readonly employeeService = inject(EmployeeService);
   private readonly authStore = inject(AuthStore);
 
   readonly visible = model(false);
   readonly preselectedDate = input<Date | null>(null);
+  readonly reservation = input<Reservation | null>(null);
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
@@ -77,9 +81,7 @@ export class ReservationDialogComponent {
       validators: [Validators.required, Validators.maxLength(120)],
     }),
     description: this.fb.control(''),
-    attendeesCount: this.fb.control(1, {
-      validators: [Validators.required, Validators.min(1)],
-    }),
+    assistantIds: this.fb.control<string[]>([]),
   });
 
   private readonly value = toSignal(this.form.valueChanges, {
@@ -89,6 +91,16 @@ export class ReservationDialogComponent {
   readonly rooms = this.store.rooms;
   readonly reservableRooms = this.store.reservableRooms;
   readonly saving = this.store.saving;
+  readonly isEdit = computed(() => !!this.reservation());
+  readonly dialogHeader = computed(() => (this.isEdit() ? 'Editar reservaciǏn' : 'Nueva reservaciǏn'));
+
+  readonly employees = toSignal(this.employeeService.getActive(), { initialValue: [] as Employee[] });
+  readonly employeeOptions = computed(() =>
+    this.employees().map((employee) => ({
+      label: this.employeeName(employee),
+      value: employee.id,
+    })),
+  );
 
   readonly roomOptions = computed(() =>
     this.reservableRooms().map((room) => ({
@@ -128,6 +140,13 @@ export class ReservationDialogComponent {
     { initialValue: [] as MeetingRoom[] },
   );
 
+  readonly availableRoomOptions = computed(() => {
+    const rooms = this.availableRooms();
+    const selected = this.selectedRoom();
+    if (!selected || rooms.some((room) => room.id === selected.id)) return rooms;
+    return [selected, ...rooms];
+  });
+
   readonly availableSlots = toSignal(
     toObservable(
       computed(() => ({
@@ -159,12 +178,20 @@ export class ReservationDialogComponent {
   readonly hasConflict = computed(() => {
     const room = this.selectedRoom();
     if (!room || !this.isValidRange()) return false;
-    return reservationsOverlap(this.start(), this.end(), this.store.reservations(), room.id);
+    return reservationsOverlap(
+      this.start(),
+      this.end(),
+      this.store.reservations(),
+      room.id,
+      this.reservation()?.id,
+    );
   });
+
+  readonly attendeesCount = computed(() => (this.value().assistantIds ?? []).length);
 
   readonly exceedsCapacity = computed(() => {
     const room = this.selectedRoom();
-    return !!room && (this.value().attendeesCount ?? 0) > room.capacity;
+    return !!room && this.attendeesCount() > room.capacity;
   });
 
   readonly canSubmit = computed(() => {
@@ -190,21 +217,41 @@ export class ReservationDialogComponent {
 
     effect(() => {
       if (!this.visible()) return;
-      const date = this.preselectedDate();
-      if (date) {
-        const dateObj = new Date(date);
-        const hours = dateObj.getHours();
-        const minutes = dateObj.getMinutes();
-        this.form.controls.date.setValue(format(date, 'yyyy-MM-dd'));
-        this.form.controls.startTime.setValue(`${hours}:${minutes}`);
-        this.form.controls.endTime.setValue(`${hours+1}:${minutes}`);
+      const reservation = this.reservation();
+      if (reservation) {
+        this.form.reset({
+          mode: 'date',
+          date: format(reservation.startDate, 'yyyy-MM-dd'),
+          startTime: format(reservation.startDate, 'HH:mm'),
+          endTime: format(reservation.endDate, 'HH:mm'),
+          roomId: reservation.meetingRoomId,
+          title: reservation.title,
+          description: reservation.description ?? '',
+          assistantIds: reservation.assistants.map((a) => a.idEmployee),
+        });
+        return;
       }
+
+      const date = this.preselectedDate() ?? nextBusinessDate(new Date());
+      const dateObj = new Date(date);
+      const hours = this.preselectedDate() ? dateObj.getHours() : 9;
+      const minutes = this.preselectedDate() ? dateObj.getMinutes() : 0;
+      this.form.reset({
+        mode: 'date',
+        date: format(date, 'yyyy-MM-dd'),
+        startTime: this.padTime(hours, minutes),
+        endTime: this.padTime(hours + 1, minutes),
+        roomId: '',
+        title: '',
+        description: '',
+        assistantIds: [],
+      });
     });
 
     effect(() => {
       if (this.value().mode !== 'date') return;
       const roomId = this.value().roomId;
-      if (roomId && !this.availableRooms().some((room) => room.id === roomId)) {
+      if (roomId && !this.availableRoomOptions().some((room) => room.id === roomId)) {
         this.form.controls.roomId.setValue('', { emitEvent: false });
       }
     });
@@ -251,53 +298,54 @@ export class ReservationDialogComponent {
   }
 
   async submit(): Promise<void> {
-    console.log(this.form);
-    console.log({
-      valid: this.form.valid,
-      validRange: this.isValidRange(),
-      isSunday: !this.isSunday(),
-      selectedRoom: !!this.selectedRoom(),
-      hasConflict: !this.hasConflict(),
-      exceedsCapacity: !this.exceedsCapacity(),
-      saving: !this.saving()
-    });
-    if (
-      !(
-        this.form.valid &&
-        this.isValidRange() &&
-        !this.isSunday() &&
-        !!this.selectedRoom() &&
-        !this.hasConflict() &&
-        !this.exceedsCapacity() &&
-        !this.saving()
-      )
-    ) {
+    if (!this.canSubmit()) {
       this.form.markAllAsTouched();
       return;
     }
 
     const value = this.form.getRawValue();
-    const created = await this.store.createReservation({
-      meetingRoomId: value.roomId,
+    const reservation = this.reservation();
+    const assistants = this.buildAssistants();
+    const payloadBase = {
       title: value.title.trim(),
       description: value.description.trim() || null,
       startDate: this.start().toISOString(),
       endDate: this.end().toISOString(),
-      reservedByUserId: this.authStore.user()?.id ?? '',
-      attendeesCount: value.attendeesCount,
-    });
-    if (!created) return;
+      attendeesCount: assistants.length,
+      assistants,
+    };
 
+    const ok = reservation
+      ? await this.store.updateReservation(reservation.id, payloadBase)
+      : await this.store.createReservation({
+          ...payloadBase,
+          meetingRoomId: value.roomId,
+          reservedByUserId: this.authStore.user()?.id ?? '',
+        });
+
+    if (!ok) return;
     this.visible.set(false);
+    if (!reservation) this.resetForm();
+  }
+
+  private buildAssistants(): ReservationAssistantRequest[] {
+    return (this.form.controls.assistantIds.value ?? []).map((idEmployee) => ({
+      idEmployee,
+      isRequired: true,
+    }));
+  }
+
+  private resetForm(): void {
+    const date = nextBusinessDate(new Date());
     this.form.reset({
-      mode: value.mode,
-      date: format(nextBusinessDate(new Date()), 'yyyy-MM-dd'),
+      mode: 'date',
+      date: format(date, 'yyyy-MM-dd'),
       startTime: '09:00',
       endTime: '10:00',
       roomId: '',
       title: '',
       description: '',
-      attendeesCount: 1,
+      assistantIds: [],
     });
   }
 
@@ -311,5 +359,15 @@ export class ReservationDialogComponent {
     const hour = Math.floor(normalized / 60);
     const minute = normalized % 60;
     return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+
+  private padTime(hour: number, minute: number): string {
+    return `${String(Math.min(hour, 23)).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+
+  private employeeName(employee: Employee): string {
+    return [employee.firstName, employee.paternalSurname, employee.maternalSurname]
+      .filter(Boolean)
+      .join(' ');
   }
 }

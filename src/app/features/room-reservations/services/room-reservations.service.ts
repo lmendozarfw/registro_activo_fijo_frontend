@@ -133,7 +133,13 @@ export class RoomReservationsService {
       endDate,
       createdAt: toDate(dto.createdAt) ?? new Date(),
       updatedAt: toDate(dto.updatedAt),
-      status: dto.status
+      status: dto.status,
+      assistants: (dto.assistants ?? []).map((assistant) => ({
+        idReservation: assistant.idReservation,
+        idEmployee: assistant.idEmployee,
+        isRequired: assistant.isRequired,
+        employeeFullName: assistant.employeeFullName,
+      })),
     };
   }
 }

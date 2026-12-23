@@ -77,6 +77,7 @@ export class RoomReservationsPage {
   protected readonly viewDate = signal(startOfMonth(new Date()));
   protected readonly dialogVisible = signal(false);
   protected readonly dialogDate = signal<Date | null>(null);
+  protected readonly editingReservation = signal<Reservation | null>(null);
   protected readonly contextMenuDate = signal<Date | null>(null);
   protected readonly detailVisible = signal(false);
   protected readonly selectedReservation = signal<Reservation | null>(null);
@@ -256,7 +257,17 @@ export class RoomReservationsPage {
   }
 
   openCreate(date?: Date): void {
+    this.editingReservation.set(null);
     this.dialogDate.set(date ?? nextBusinessDate(new Date()));
+    this.dialogVisible.set(true);
+  }
+
+  openEdit(): void {
+    const reservation = this.selectedReservation();
+    if (!reservation) return;
+    this.detailVisible.set(false);
+    this.editingReservation.set(reservation);
+    this.dialogDate.set(reservation.startDate);
     this.dialogVisible.set(true);
   }
 
