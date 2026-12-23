@@ -189,7 +189,7 @@ export class RoomReservationsPage {
 
   changeView(view: CalendarMode): void {
     this.view.set(view);
-    this.viewDate.set(normalizeViewDate(this.viewDate(), view));
+    this.viewDate.set(normalizeViewDate(new Date(), view));
     this.syncReservationRange();
   }
 
