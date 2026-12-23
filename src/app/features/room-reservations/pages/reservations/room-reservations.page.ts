@@ -33,6 +33,7 @@ import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
 import { PermissionService } from '../../../configuration/services/permission.service';
 import { PermissionsService } from '../../../../core/services/permissions.service';
+import { AuthStore } from '../../../auth/stores/auth.store';
 
 type CalendarMode = 'month' | 'week' | 'day';
 
@@ -72,6 +73,7 @@ export class RoomReservationsPage {
   private readonly permissionService = inject(PermissionsService);
   private readonly confirmationService = inject(ConfirmationService);
   protected readonly store = inject(RoomReservationsStore);
+  protected readonly authStore = inject(AuthStore);
 
   protected readonly view = signal<CalendarMode>('month');
   protected readonly viewDate = signal(startOfMonth(new Date()));

@@ -1,78 +1,100 @@
 <header
   class="sticky top-0 z-50 bg-gradient-to-r from-brand-50/80 via-white to-white shadow-sm shadow-brand-900/5 backdrop-blur-xl">
-  <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center gap-2 sm:gap-3">
-      <span class="inline-flex items-center px-2 py-1">
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+    <a routerLink="/" class="flex min-w-0 shrink items-center gap-2 sm:gap-3" aria-label="Inicio">
+      <span class="inline-flex items-center py-1">
         <img src="assets/images/raudal-logo-r.png" alt="Raudal Footwear" class="h-5 w-auto sm:h-6" />
       </span>
-      <span class="h-6 w-px bg-white/30" aria-hidden="true"></span>
-      <span class="inline-flex items-center px-2 py-1">
+      <span class="hidden h-6 w-px bg-neutral-200 sm:block" aria-hidden="true"></span>
+      <span class="hidden items-center py-1 sm:inline-flex">
         <img src="assets/images/Riverlain_Ergonomic_SF-r.png" alt="Riverlain Ergonomic Safety Footwear"
           class="h-5 w-auto sm:h-6" />
       </span>
-    </div>
-    <nav class="ml-auto hidden items-center gap-1 lg:flex">
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-0.5 xl:flex">
       <a href="#soluciones"
-        class="group relative rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
           class="relative z-10">Soluciones</span>
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
       <a href="#noticias"
-        class="group relative rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
           class="relative z-10">Noticias</span>
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
       <a href="#menu"
-        class="group relative rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
           class="relative z-10">Menú semanal</span>
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
+      <a routerLink="/calendario-salas-juntas"
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+          class="relative z-10">Calendario de salas</span>
+        <span
+          class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
+      </a>
       <a href="#sharepoint"
-        class="group relative rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
-          class="relative z-10">Sharepoint corporativo</span>
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+          class="relative z-10">SharePoint</span>
+        <span
+          class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
+      </a>
+      <a href="#herramientas"
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+          class="relative z-10">Herramientas</span>
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
       <a href="#nosotros"
-        class="group relative rounded-full px-4 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
           class="relative z-10">Nosotros</span>
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
     </nav>
 
-    <a href="#acceso"
-      class="relative ml-auto hidden items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:from-brand-700 hover:to-brand-600 active:scale-[0.99] sm:inline-flex lg:ml-3">
-      <span class="relative flex items-center gap-2">
-        <svg [pIcon]="'sign-in'" [size]="15"></svg>
-        Iniciar sesión
-      </span>
-    </a>
+    <div class="ml-auto flex items-center gap-2 xl:ml-3">
+      <a href="#acceso"
+        class="relative hidden items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-3 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:from-brand-700 hover:to-brand-600 active:scale-[0.99] sm:inline-flex sm:px-4">
+        <span class="relative flex items-center gap-2">
+          <svg [pIcon]="'sign-in'" [size]="15"></svg>
+          <span class="hidden md:inline">Iniciar sesión</span>
+          <span class="md:hidden">Acceder</span>
+        </span>
+      </a>
 
-    <button type="button"
-      class="ml-auto flex size-10 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 sm:hidden"
-      (click)="toggleMenu()" [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
-      [attr.aria-expanded]="menuOpen()">
-      <svg [pIcon]="menuOpen() ? 'times' : 'bars'" [size]="18"></svg>
-    </button>
+      <button type="button"
+        class="inline-flex size-10 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 xl:hidden"
+        (click)="toggleMenu()" [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        [attr.aria-expanded]="menuOpen()">
+        <svg [pIcon]="menuOpen() ? 'times' : 'bars'" [size]="18"></svg>
+      </button>
+    </div>
   </div>
 
   @if (menuOpen()) {
-  <nav class="border-t border-neutral-100 bg-white px-4 py-3 sm:hidden">
-    <div class="flex flex-col gap-1">
+  <nav class="border-t border-neutral-100 bg-white/95 px-4 py-3 backdrop-blur-xl xl:hidden">
+    <div class="mx-auto flex max-w-7xl flex-col gap-1">
       <a href="#soluciones" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Soluciones</a>
       <a href="#noticias" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Noticias</a>
       <a href="#menu" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Menú semanal</a>
+      <a routerLink="/calendario-salas-juntas" (click)="menuOpen.set(false)"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Calendario de salas</a>
+      <a href="#sharepoint" (click)="menuOpen.set(false)"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">SharePoint</a>
+      <a href="#herramientas" (click)="menuOpen.set(false)"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Herramientas</a>
       <a href="#nosotros" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Nosotros</a>
       <a href="#acceso" (click)="menuOpen.set(false)"
-        class="mt-1 flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 py-2.5 text-sm font-semibold text-white">
+        class="mt-1 flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 py-2.5 text-sm font-semibold text-white sm:hidden">
         <svg [pIcon]="'sign-in'" [size]="15"></svg>
         Iniciar sesión
       </a>
@@ -620,6 +642,7 @@
           <a href="#soluciones" class="transition hover:text-brand-400">Soluciones</a>
           <a href="#noticias" class="transition hover:text-brand-400">Noticias</a>
           <a href="#menu" class="transition hover:text-brand-400">Menú semanal</a>
+          <a routerLink="/calendario-salas-juntas" class="transition hover:text-brand-400">Calendario de salas</a>
           <a href="#nosotros" class="transition hover:text-brand-400">Nosotros</a>
         </div>
       </div>

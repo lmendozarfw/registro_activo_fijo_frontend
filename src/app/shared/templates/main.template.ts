@@ -122,7 +122,10 @@ export class MainTemplate {
   userItems: MenuItem[] = [
     {
       label: 'Opciones',
-      items: [{ label: 'Cerrar sesión', icon: 'sign-out', command: () => this.logout() }],
+      items: [
+        { label: 'Cerrar sesión', icon: 'sign-out', command: () => this.logout() },
+        { label: 'Regresar al hub', icon: 'th-large', command: () => this.goToHub() }
+      ],
     },
   ];
 
@@ -146,5 +149,9 @@ export class MainTemplate {
   private logout(): void {
     this.authStore.logout();
     void this.router.navigate(['/']);
+  }
+
+  private goToHub(): void {
+    void this.router.navigate(['/', 'hub']);
   }
 }

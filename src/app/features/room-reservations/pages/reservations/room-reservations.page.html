@@ -194,10 +194,7 @@
   }
 
   <div dialog-footer class="flex justify-end gap-2">
-    @if (selectedReservation()?.status === ReservationStatus.RESERVED) {
-    <button pButton type="button" text size="small" (click)="openEdit()">
-      Editar
-    </button>
+    @if (selectedReservation()?.status === ReservationStatus.RESERVED && authStore.isAuthenticated()) {
     <button pButton type="button" severity="danger" text size="small" (click)="askCancelReservation()">
       Cancelar reservación
     </button>
