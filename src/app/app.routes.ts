@@ -29,7 +29,7 @@ export const routes: Routes = [
   {
     path: 'reservaciones',
     canActivate: [authGuard, permissionGuard],
-    data: { permission: SOLUTION_PERMISSIONS.salas },
+    data: { permission: SOLUTION_PERMISSIONS.salas.acceso, resourceKind: 'room' },
     loadComponent: () =>
       import('./features/room-reservations/pages/reservations/room-reservations.page').then(
         (p) => p.RoomReservationsPage,
@@ -44,7 +44,7 @@ export const routes: Routes = [
       {
         path: '',
         canActivate: [authGuard, permissionGuard],
-        data: { permission: SOLUTION_PERMISSIONS.salas.gestionarSalas },
+        data: { permission: SOLUTION_PERMISSIONS.salas.gestionarSalas, resourceKind: 'room' },
         loadComponent: () =>
           import('./features/room-reservations/pages/rooms/rooms.page').then(
             (p) => p.RoomsPage,
@@ -53,7 +53,25 @@ export const routes: Routes = [
       {
         path: 'reservaciones',
         canActivate: [authGuard, permissionGuard],
-        data: { permission: SOLUTION_PERMISSIONS.salas.acceso },
+        data: { permission: SOLUTION_PERMISSIONS.salas.acceso, resourceKind: 'room' },
+        loadComponent: () =>
+          import('./features/room-reservations/pages/reservations/room-reservations.page').then(
+            (p) => p.RoomReservationsPage,
+          ),
+      },
+      {
+        path: 'kioscos',
+        canActivate: [authGuard, permissionGuard],
+        data: { permission: SOLUTION_PERMISSIONS.salas.gestionarSalas, resourceKind: 'kiosk' },
+        loadComponent: () =>
+          import('./features/room-reservations/pages/kiosks/multimedia-kiosks.page').then(
+            (p) => p.MultimediaKiosksPage,
+          ),
+      },
+      {
+        path: 'kioscos/reservaciones',
+        canActivate: [authGuard, permissionGuard],
+        data: { permission: SOLUTION_PERMISSIONS.salas.acceso, resourceKind: 'kiosk' },
         loadComponent: () =>
           import('./features/room-reservations/pages/reservations/room-reservations.page').then(
             (p) => p.RoomReservationsPage,
@@ -67,6 +85,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        data: { resourceKind: 'room' },
         loadComponent: () =>
           import('./features/room-reservations/pages/reservations/room-reservations.page').then(
             (p) => p.RoomReservationsPage,

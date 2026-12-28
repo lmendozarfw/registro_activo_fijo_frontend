@@ -1,10 +1,12 @@
 export enum ReservationStatus {
   RESERVED = 'RESERVED',
+  IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED'
 }
 
 export type RoomStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+export type ResourceKind = 'room' | 'kiosk';
 
 export interface MeetingRoomDto {
   id: string;
@@ -40,9 +42,12 @@ export interface ReservationAssistantDto {
 
 export interface ReservationDto {
   id: string;
-  meetingRoomId: string;
-  meetingRoomName: string;
-  meetingRoomColor: string;
+  meetingRoomId: string | null;
+  meetingRoomName: string | null;
+  meetingRoomColor?: string | null;
+  multimediaKioskId?: string | null;
+  multimediaKioskName?: string | null;
+  multimediaKioskColor?: string | null;
   title: string;
   description: string | null;
   startDate: string;
@@ -53,7 +58,7 @@ export interface ReservationDto {
   createdAt: string;
   updatedAt: string | null;
   status: ReservationStatus;
-  assistants?: ReservationAssistantDto[];
+  assistants?: ReservationAssistantDto[] | null;
 }
 
 export interface MeetingRoom extends Omit<MeetingRoomDto, 'createdAt' | 'updatedAt'> {
@@ -84,7 +89,11 @@ export interface ReservationAssistant {
   employeeFullName?: string;
 }
 
-export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate' | 'createdAt' | 'updatedAt' | 'assistants'> {
+export interface Reservation extends Omit<ReservationDto, 'startDate' | 'endDate' | 'createdAt' | 'updatedAt' | 'assistants' | 'meetingRoomColor' | 'multimediaKioskId' | 'multimediaKioskName' | 'multimediaKioskColor'> {
+  meetingRoomColor: string | null;
+  multimediaKioskId: string | null;
+  multimediaKioskName: string | null;
+  multimediaKioskColor: string | null;
   startDate: Date;
   endDate: Date;
   createdAt: Date;
@@ -106,7 +115,7 @@ export interface CreateReservationRequest {
   endDate: string;
   reservedByUserId: string;
   attendeesCount: number;
-  assistants: ReservationAssistantRequest[];
+  assistants?: ReservationAssistantRequest[];
 }
 
 export interface UpdateReservationRequest {
@@ -115,7 +124,56 @@ export interface UpdateReservationRequest {
   startDate: string;
   endDate: string;
   attendeesCount: number;
-  assistants: ReservationAssistantRequest[];
+  assistants?: ReservationAssistantRequest[];
+}
+
+export interface MultimediaKioskDto {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  allowsReservations: boolean;
+  createdAt: string;
+  updatedAt: string | null;
+  active: boolean;
+}
+
+export interface MultimediaKiosk extends Omit<MultimediaKioskDto, 'createdAt' | 'updatedAt'> {
+  createdAt: Date;
+  updatedAt: Date | null;
+}
+
+export interface MultimediaKioskRequest {
+  name: string;
+  description?: string | null;
+  active: boolean;
+  allowsReservations: boolean;
+  color: string;
+}
+
+export interface MultimediaKioskSelectorDto {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface CreateKioskReservationRequest {
+  multimediaKioskId: string;
+  title: string;
+  description?: string | null;
+  startDate: string;
+  endDate: string;
+  reservedByUserId: string;
+  attendeesCount: number;
+  assistants?: ReservationAssistantRequest[];
+}
+
+export interface UpdateKioskReservationRequest {
+  title: string;
+  description?: string | null;
+  startDate: string;
+  endDate: string;
+  attendeesCount: number;
 }
 
 export interface RoomColor {
@@ -127,8 +185,9 @@ export interface RoomColor {
 
 export interface ReservationEventMeta {
   reservation: Reservation;
-  room: MeetingRoom | null;
+  resource: MeetingRoom | MultimediaKiosk | null;
   roomName: string;
+  resourceKind: ResourceKind;
   color: RoomColor;
   time: string;
 }

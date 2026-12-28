@@ -2,8 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  effect,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -11,10 +11,11 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { format, getDay, isBefore, startOfToday } from 'date-fns';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonDirective } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
@@ -23,9 +24,17 @@ import { AuthStore } from '../../../auth/stores/auth.store';
 import { EmployeeService } from '../../../employees/services/employee.service';
 import { Employee } from '../../../employees/models/employee.model';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
-import { AvailableSlot, MeetingRoom, Reservation, ReservationAssistantRequest } from '../../models/room-reservations.model';
+import {
+  AvailableSlot,
+  MultimediaKiosk,
+  Reservation,
+  ReservationAssistantRequest,
+  ResourceKind,
+} from '../../models/room-reservations.model';
 import { RoomReservationsService } from '../../services/room-reservations.service';
+import { MultimediaKiosksService } from '../../services/multimedia-kiosks.service';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
+import { MultimediaKiosksStore } from '../../stores/multimedia-kiosks.store';
 import {
   colorForIndex,
   colorForRoom,
@@ -36,7 +45,16 @@ import {
   reservationsOverlap,
 } from '../../utils/room-reservations.utils';
 
-type FormMode = 'date' | 'room';
+type FormMode = 'date' | 'resource';
+
+interface SelectableResource {
+  id: string;
+  name: string;
+  color: string;
+  description: string | null;
+  location?: string;
+  capacity?: number;
+}
 
 @Component({
   selector: 'app-reservation-dialog',
@@ -47,6 +65,7 @@ type FormMode = 'date' | 'room';
     PIcon,
     ButtonDirective,
     DatePickerModule,
+    InputNumberModule,
     InputText,
     MultiSelectModule,
     SelectModule,
@@ -57,14 +76,17 @@ type FormMode = 'date' | 'room';
 export class ReservationDialogComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly destroyRef = inject(DestroyRef);
-  private readonly store = inject(RoomReservationsStore);
-  private readonly service = inject(RoomReservationsService);
+  private readonly roomStore = inject(RoomReservationsStore);
+  private readonly kioskStore = inject(MultimediaKiosksStore);
+  private readonly roomService = inject(RoomReservationsService);
+  private readonly kioskService = inject(MultimediaKiosksService);
   private readonly employeeService = inject(EmployeeService);
   private readonly authStore = inject(AuthStore);
 
   readonly visible = model(false);
   readonly preselectedDate = input<Date | null>(null);
   readonly reservation = input<Reservation | null>(null);
+  readonly resourceKind = input<ResourceKind>('room');
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
@@ -76,133 +98,217 @@ export class ReservationDialogComponent {
     }),
     startTime: this.fb.control('09:00', { validators: [Validators.required] }),
     endTime: this.fb.control('10:00', { validators: [Validators.required] }),
-    roomId: this.fb.control(''),
+    resourceId: this.fb.control('', { validators: [Validators.required] }),
     title: this.fb.control('', {
-      validators: [Validators.required, Validators.maxLength(120)],
+      validators: [Validators.required, Validators.maxLength(200)],
     }),
-    description: this.fb.control(''),
+    description: this.fb.control('', { validators: [Validators.maxLength(500)] }),
+    attendeesCount: this.fb.control(1, { validators: [Validators.required, Validators.min(1)] }),
     assistantIds: this.fb.control<string[]>([]),
   });
 
-  private readonly value = toSignal(this.form.valueChanges, {
+  protected readonly value = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
 
-  readonly rooms = this.store.rooms;
-  readonly reservableRooms = this.store.reservableRooms;
-  readonly saving = this.store.saving;
-  readonly isEdit = computed(() => !!this.reservation());
-  readonly dialogHeader = computed(() => (this.isEdit() ? 'Editar reservaciǏn' : 'Nueva reservaciǏn'));
+  protected readonly saving = computed(() =>
+    this.isKiosk() ? this.kioskStore.saving() : this.roomStore.saving(),
+  );
+  protected readonly isKiosk = computed(() => this.resourceKind() === 'kiosk');
+  protected readonly isEdit = computed(() => !!this.reservation());
+  protected readonly titleMaxLength = computed(() => (this.isKiosk() ? 200 : 120));
+  protected readonly dialogHeader = computed(() =>
+    this.isEdit() ? 'Editar reservación' : 'Nueva reservación',
+  );
 
-  readonly employees = toSignal(this.employeeService.getActive(), { initialValue: [] as Employee[] });
-  readonly employeeOptions = computed(() =>
+  protected readonly employees = toSignal(
+    toObservable(computed(() => this.visible() && this.authStore.isAuthenticated())).pipe(
+      distinctUntilChanged(),
+      switchMap((shouldLoad) =>
+        shouldLoad
+          ? this.employeeService.getActive().pipe(catchError(() => of<Employee[]>([])))
+          : of<Employee[]>([]),
+      ),
+    ),
+    { initialValue: [] as Employee[] },
+  );
+
+  protected readonly employeeOptions = computed(() =>
     this.employees().map((employee) => ({
       label: this.employeeName(employee),
       value: employee.id,
     })),
   );
 
-  readonly roomOptions = computed(() =>
-    this.reservableRooms().map((room) => ({
-      label: `${room.name} · ${room.location}`,
-      value: room.id,
-    })),
-  );
+  protected readonly resourceOptions = computed(() => {
+    const items = this.isKiosk()
+      ? this.kioskStore.reservableKiosks().map((kiosk) => ({ label: kiosk.name, value: kiosk.id }))
+      : this.roomStore.reservableRooms().map((room) => ({
+          label: `${room.name} · ${room.location}`,
+          value: room.id,
+        }));
+    return items;
+  });
 
-  readonly start = computed(() => {
+  protected readonly start = computed(() => {
     const value = this.value();
     return combineDateTime(value.date ?? '', value.startTime ?? '');
   });
 
-  readonly end = computed(() => {
+  protected readonly end = computed(() => {
     const value = this.value();
     return combineDateTime(value.date ?? '', value.endTime ?? '');
   });
 
-  readonly isValidRange = computed(() => isBefore(this.start(), this.end()));
+  protected readonly isValidRange = computed(() => isBefore(this.start(), this.end()));
 
-  readonly isSunday = computed(() => getDay(this.start()) === 0);
+  protected readonly isSunday = computed(() => getDay(this.start()) === 0);
 
-  readonly availableRooms = toSignal(
+  private readonly availableItems = toSignal(
     toObservable(
       computed(() => ({
+        kind: this.resourceKind(),
         start: this.start(),
         end: this.end(),
-        enabled: this.visible() && this.isValidRange() && !this.isSunday(),
+        enabled:
+          this.visible() &&
+          this.authStore.isAuthenticated() &&
+          this.isValidRange() &&
+          !this.isSunday(),
       })),
     ).pipe(
-      switchMap(({ start, end, enabled }) =>
-        enabled
-          ? this.service.getAvailableRooms(start, end).pipe(catchError(() => of<MeetingRoom[]>([])))
-          : of<MeetingRoom[]>([]),
-      ),
+      debounceTime(200),
+      switchMap(({ kind, start, end, enabled }) => {
+        if (!enabled) return of<SelectableResource[]>([]);
+        if (kind === 'kiosk') {
+          return this.kioskService.getAvailableKiosks(start, end).pipe(
+            map((items) => items.map((kiosk) => this.toSelectableKiosk(kiosk))),
+            catchError(() => of<SelectableResource[]>([])),
+          );
+        }
+        return this.roomService.getAvailableRooms(start, end).pipe(
+          map((items) =>
+            items.map((room) => ({
+              id: room.id,
+              name: room.name,
+              color: room.color,
+              description: room.description,
+              location: room.location,
+              capacity: room.capacity,
+            })),
+          ),
+          catchError(() => of<SelectableResource[]>([])),
+        );
+      }),
     ),
-    { initialValue: [] as MeetingRoom[] },
+    { initialValue: [] as SelectableResource[] },
   );
 
-  readonly availableRoomOptions = computed(() => {
-    const rooms = this.availableRooms();
-    const selected = this.selectedRoom();
-    if (!selected || rooms.some((room) => room.id === selected.id)) return rooms;
-    return [selected, ...rooms];
+  protected readonly availableResourceOptions = computed(() => {
+    const items = this.availableItems();
+    const selected = this.selectedResourceCard();
+    if (!selected || items.some((item) => item.id === selected.id)) return items;
+    return [selected, ...items];
   });
 
-  readonly availableSlots = toSignal(
+  protected readonly availableSlots = toSignal(
     toObservable(
       computed(() => ({
-        roomId: this.value().roomId ?? '',
+        kind: this.resourceKind(),
+        resourceId: this.value().resourceId ?? '',
         date: this.value().date ?? '',
-        enabled: this.visible() && this.value().mode === 'room' && !!this.value().roomId,
+        enabled:
+          this.visible() &&
+          this.authStore.isAuthenticated() &&
+          this.value().mode === 'resource' &&
+          !!this.value().resourceId &&
+          !!this.value().date,
       })),
     ).pipe(
-      switchMap(({ roomId, date, enabled }) =>
-        enabled
-          ? this.service
-            .getAvailableTimeSlots(roomId, date)
-            .pipe(catchError(() => of<AvailableSlot[]>([])))
-          : of<AvailableSlot[]>([]),
-      ),
+      debounceTime(150),
+      switchMap(({ kind, resourceId, date, enabled }) => {
+        if (!enabled) return of<AvailableSlot[]>([]);
+        const request = kind === 'kiosk'
+          ? this.kioskService.getAvailableTimeSlots(resourceId, date)
+          : this.roomService.getAvailableTimeSlots(resourceId, date);
+        return request.pipe(catchError(() => of<AvailableSlot[]>([])));
+      }),
     ),
     { initialValue: [] as AvailableSlot[] },
   );
 
-  readonly selectedRoom = computed(
-    () => this.rooms().find((room) => room.id === this.value().roomId) ?? null,
-  );
+  protected readonly selectedResourceCard = computed<SelectableResource | null>(() => {
+    const resourceId = this.value().resourceId;
+    if (!resourceId) return null;
 
-  readonly selectedColor = computed(() => {
-    const room = this.selectedRoom();
-    return room ? colorForRoom(this.rooms(), room.id) : colorForIndex(0);
+    if (this.isKiosk()) {
+      const kiosk = this.kioskStore.kiosks().find((item) => item.id === resourceId);
+      return kiosk ? this.toSelectableKiosk(kiosk) : null;
+    }
+
+    const room = this.roomStore.rooms().find((item) => item.id === resourceId);
+    return room
+      ? {
+          id: room.id,
+          name: room.name,
+          color: room.color,
+          description: room.description,
+          location: room.location,
+          capacity: room.capacity,
+        }
+      : null;
   });
 
-  readonly hasConflict = computed(() => {
-    const room = this.selectedRoom();
-    if (!room || !this.isValidRange()) return false;
+  protected readonly selectedRoom = computed(() =>
+    this.isKiosk()
+      ? null
+      : this.roomStore.rooms().find((room) => room.id === this.value().resourceId) ?? null,
+  );
+
+  protected readonly selectedColor = computed(() => {
+    const card = this.selectedResourceCard();
+    return card?.color ? this.hexColor(card.color, colorForIndex(0).primary) : colorForIndex(0).primary;
+  });
+
+  protected readonly hasConflict = computed(() => {
+    const resourceId = this.value().resourceId;
+    if (!resourceId || !this.isValidRange()) return false;
     return reservationsOverlap(
       this.start(),
       this.end(),
-      this.store.reservations(),
-      room.id,
+      this.isKiosk() ? this.kioskStore.reservations() : this.roomStore.reservations(),
+      resourceId,
       this.reservation()?.id,
+      this.resourceKind(),
     );
   });
 
-  readonly attendeesCount = computed(() => (this.value().assistantIds ?? []).length);
-
-  readonly exceedsCapacity = computed(() => {
-    const room = this.selectedRoom();
-    return !!room && this.attendeesCount() > room.capacity;
+  protected readonly attendeesCount = computed(() => {
+    const count = Number(this.value().attendeesCount ?? 1);
+    return Number.isFinite(count) && count > 0 ? count : 1;
   });
 
-  readonly canSubmit = computed(() => {
+  protected readonly selectedAssistantsCount = computed(
+    () => (this.value().assistantIds ?? []).length,
+  );
+
+  protected readonly exceedsCapacity = computed(() => {
+    if (this.isKiosk()) return false;
+    const room = this.selectedRoom();
+    if (!room) return false;
+    return this.attendeesCount() > room.capacity || this.selectedAssistantsCount() > room.capacity;
+  });
+
+  protected readonly canSubmit = computed(() => {
     return (
       this.form.valid &&
       this.isValidRange() &&
       !this.isSunday() &&
-      !!this.selectedRoom() &&
+      !!this.selectedResourceCard() &&
       !this.hasConflict() &&
       !this.exceedsCapacity() &&
-      !this.saving())
+      !this.saving()
+    );
   });
 
   constructor() {
@@ -217,16 +323,21 @@ export class ReservationDialogComponent {
 
     effect(() => {
       if (!this.visible()) return;
+      const maxTitle = this.titleMaxLength();
+      this.form.controls.title.setValidators([Validators.required, Validators.maxLength(maxTitle)]);
+      this.form.controls.title.updateValueAndValidity({ emitEvent: false });
+
       const reservation = this.reservation();
       if (reservation) {
         this.form.reset({
-          mode: 'date',
+          mode: 'resource',
           date: format(reservation.startDate, 'yyyy-MM-dd'),
           startTime: format(reservation.startDate, 'HH:mm'),
           endTime: format(reservation.endDate, 'HH:mm'),
-          roomId: reservation.meetingRoomId,
+          resourceId: reservation.meetingRoomId ?? reservation.multimediaKioskId ?? '',
           title: reservation.title,
           description: reservation.description ?? '',
+          attendeesCount: reservation.attendeesCount > 0 ? reservation.attendeesCount : 1,
           assistantIds: reservation.assistants.map((a) => a.idEmployee),
         });
         return;
@@ -241,31 +352,26 @@ export class ReservationDialogComponent {
         date: format(date, 'yyyy-MM-dd'),
         startTime: this.padTime(hours, minutes),
         endTime: this.padTime(hours + 1, minutes),
-        roomId: '',
+        resourceId: '',
         title: '',
         description: '',
+        attendeesCount: 1,
         assistantIds: [],
       });
     });
-
-    effect(() => {
-      if (this.value().mode !== 'date') return;
-      const roomId = this.value().roomId;
-      if (roomId && !this.availableRoomOptions().some((room) => room.id === roomId)) {
-        this.form.controls.roomId.setValue('', { emitEvent: false });
-      }
-    });
   }
 
-  setMode(mode: FormMode): void {
+  protected setMode(mode: FormMode): void {
+    if (this.isEdit()) return;
     this.form.controls.mode.setValue(mode);
   }
 
-  selectRoom(roomId: string): void {
-    this.form.controls.roomId.setValue(roomId);
+  protected selectResource(resourceId: string): void {
+    if (this.isEdit()) return;
+    this.form.controls.resourceId.setValue(resourceId);
   }
 
-  selectSlot(slot: { start: Date; end: Date }): void {
+  protected selectSlot(slot: { start: Date; end: Date }): void {
     this.form.patchValue({
       date: format(slot.start, 'yyyy-MM-dd'),
       startTime: format(slot.start, 'HH:mm'),
@@ -273,31 +379,29 @@ export class ReservationDialogComponent {
     });
   }
 
-  colorForRoom(roomId: string): string {
-    return colorForRoom(this.rooms(), roomId).primary;
+  protected resourceDotColor(resourceId: string, color: string, index = 0): string {
+    if (color) return this.hexColor(color, '#f33a20');
+    if (this.isKiosk()) return colorForIndex(index).primary;
+    return colorForRoom(this.roomStore.rooms(), resourceId).primary;
   }
 
-  colorForIndex(index: number): string {
-    return colorForIndex(index).primary;
-  }
-
-  formatSlotDate(value: Date): string {
+  protected formatSlotDate(value: Date): string {
     return formatSlotDate(value);
   }
 
-  formatRange(start: Date, end: Date): string {
+  protected formatRange(start: Date, end: Date): string {
     return formatRange(start, end);
   }
 
-  time(value: Date): string {
+  protected time(value: Date): string {
     return format(value, 'HH:mm');
   }
 
-  timeDate(value: Date): string {
+  protected timeDate(value: Date): string {
     return format(value, 'yyyy-MM-dd');
   }
 
-  async submit(): Promise<void> {
+  protected async submit(): Promise<void> {
     if (!this.canSubmit()) {
       this.form.markAllAsTouched();
       return;
@@ -311,17 +415,29 @@ export class ReservationDialogComponent {
       description: value.description.trim() || null,
       startDate: this.start().toISOString(),
       endDate: this.end().toISOString(),
-      attendeesCount: assistants.length,
-      assistants,
+      attendeesCount: Math.max(1, Math.floor(value.attendeesCount || 1)),
     };
 
-    const ok = reservation
-      ? await this.store.updateReservation(reservation.id, payloadBase)
-      : await this.store.createReservation({
-          ...payloadBase,
-          meetingRoomId: value.roomId,
-          reservedByUserId: this.authStore.user()?.id ?? '',
-        });
+    let ok: boolean;
+    if (reservation) {
+      ok = this.isKiosk()
+        ? await this.kioskStore.updateReservation(reservation.id, payloadBase)
+        : await this.roomStore.updateReservation(reservation.id, { ...payloadBase, assistants });
+    } else if (this.isKiosk()) {
+      ok = await this.kioskStore.createReservation({
+        ...payloadBase,
+        multimediaKioskId: value.resourceId,
+        reservedByUserId: this.authStore.user()?.id ?? '',
+        assistants,
+      });
+    } else {
+      ok = await this.roomStore.createReservation({
+        ...payloadBase,
+        meetingRoomId: value.resourceId,
+        reservedByUserId: this.authStore.user()?.id ?? '',
+        assistants,
+      });
+    }
 
     if (!ok) return;
     this.visible.set(false);
@@ -329,10 +445,8 @@ export class ReservationDialogComponent {
   }
 
   private buildAssistants(): ReservationAssistantRequest[] {
-    return (this.form.controls.assistantIds.value ?? []).map((idEmployee) => ({
-      idEmployee,
-      isRequired: true,
-    }));
+    const uniqueIds = Array.from(new Set(this.form.controls.assistantIds.value ?? []));
+    return uniqueIds.map((idEmployee) => ({ idEmployee, isRequired: true }));
   }
 
   private resetForm(): void {
@@ -342,11 +456,26 @@ export class ReservationDialogComponent {
       date: format(date, 'yyyy-MM-dd'),
       startTime: '09:00',
       endTime: '10:00',
-      roomId: '',
+      resourceId: '',
       title: '',
       description: '',
+      attendeesCount: 1,
       assistantIds: [],
     });
+  }
+
+  private toSelectableKiosk(kiosk: MultimediaKiosk): SelectableResource {
+    return {
+      id: kiosk.id,
+      name: kiosk.name,
+      color: kiosk.color,
+      description: kiosk.description,
+    };
+  }
+
+  private hexColor(value: string, fallback: string): string {
+    const normalized = value?.trim();
+    return /^#[0-9a-fA-F]{6}$/.test(normalized) ? normalized : fallback;
   }
 
   private toMinutes(value: string): number {

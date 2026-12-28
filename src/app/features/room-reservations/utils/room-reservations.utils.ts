@@ -12,8 +12,12 @@ import {
 import { es } from 'date-fns/locale';
 import {
   MeetingRoom,
+  MultimediaKiosk,
+  MultimediaKioskDto,
   Reservation,
+  ReservationDto,
   ReservationStatus,
+  ResourceKind,
   RoomColor,
 } from '../models/room-reservations.model';
 
@@ -28,8 +32,16 @@ export const ROOM_COLORS: RoomColor[] = [
 
 export const STATUS_LABELS: Record<ReservationStatus, string> = {
   RESERVED: 'Reservada',
+  IN_PROGRESS: 'En curso',
   COMPLETED: 'Completada',
   CANCELLED: 'Cancelada'
+};
+
+export const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
+  RESERVED: '#f33a20',
+  IN_PROGRESS: '#059669',
+  COMPLETED: '#2563eb',
+  CANCELLED: '#9ca3af',
 };
 
 export function colorForIndex(index: number): RoomColor {
@@ -89,16 +101,63 @@ export function reservationsOverlap(
   start: Date,
   end: Date,
   reservations: Reservation[],
-  roomId: string,
+  resourceId: string,
   excludeReservationId?: string,
+  resourceKind?: ResourceKind,
 ): boolean {
-  return reservations.some(
-    (reservation) =>
-      reservation.id !== excludeReservationId &&
-      reservation.meetingRoomId === roomId &&
-      isBefore(start, reservation.endDate) &&
-      isBefore(reservation.startDate, end),
-  );
+  if (!resourceId || !isBefore(start, end)) return false;
+
+  return reservations.some((reservation) => {
+    if (reservation.id === excludeReservationId) return false;
+    if (reservation.status === ReservationStatus.CANCELLED) return false;
+
+    const sameResource = resourceKind === 'kiosk'
+      ? reservation.multimediaKioskId === resourceId
+      : resourceKind === 'room'
+        ? reservation.meetingRoomId === resourceId
+        : reservation.meetingRoomId === resourceId || reservation.multimediaKioskId === resourceId;
+
+    return sameResource && isBefore(start, reservation.endDate) && isBefore(reservation.startDate, end);
+  });
+}
+
+export function isKioskReservation(reservation: Pick<ReservationDto, 'multimediaKioskId' | 'meetingRoomId'>): boolean {
+  return reservation.multimediaKioskId != null || reservation.meetingRoomId == null;
+}
+
+export function toMultimediaKiosk(dto: MultimediaKioskDto): MultimediaKiosk {
+  return {
+    ...dto,
+    description: dto.description || null,
+    createdAt: toDate(dto.createdAt) ?? new Date(),
+    updatedAt: toDate(dto.updatedAt),
+  };
+}
+
+export function toReservation(dto: ReservationDto): Reservation {
+  const startDate = toDate(dto.startDate) ?? new Date();
+  const endDate = toDate(dto.endDate) ?? new Date();
+  return {
+    ...dto,
+    meetingRoomId: dto.meetingRoomId ?? null,
+    meetingRoomName: dto.meetingRoomName ?? null,
+    meetingRoomColor: dto.meetingRoomColor ?? null,
+    multimediaKioskId: dto.multimediaKioskId ?? null,
+    multimediaKioskName: dto.multimediaKioskName ?? null,
+    multimediaKioskColor: dto.multimediaKioskColor ?? null,
+    description: dto.description || null,
+    startDate,
+    endDate,
+    createdAt: toDate(dto.createdAt) ?? new Date(),
+    updatedAt: toDate(dto.updatedAt),
+    status: dto.status,
+    assistants: (dto.assistants ?? []).map((assistant) => ({
+      idReservation: assistant.idReservation,
+      idEmployee: assistant.idEmployee,
+      isRequired: assistant.isRequired,
+      employeeFullName: assistant.employeeFullName,
+    })),
+  };
 }
 
 export function nextBusinessDate(value: Date): Date {

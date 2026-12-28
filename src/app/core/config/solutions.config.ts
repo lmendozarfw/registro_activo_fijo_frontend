@@ -52,7 +52,7 @@ export const SOLUTIONS: SolutionConfig[] = [
   {
     code: 'salas',
     name: 'Reserva de sala de juntas',
-    description: 'Consulta disponibilidad y agenda tus reuniones sin conflictos de horario.',
+    description: 'Consulta disponibilidad y agenda salas de juntas y kioscos multimedia sin conflictos.',
     icon: 'calendar',
     permission: SOLUTION_PERMISSIONS.salas.acceso,
     route: '/salas/reservaciones',

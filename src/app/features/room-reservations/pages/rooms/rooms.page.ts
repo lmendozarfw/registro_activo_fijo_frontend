@@ -54,7 +54,7 @@ export class RoomsPage {
   private editingRoomState: MeetingRoom | null = null;
 
   constructor() {
-    void this.store.load();
+    void this.store.loadRooms();
     this.statusControl.valueChanges.subscribe((value) => this.store.setStatusFilter(value));
   }
 
@@ -76,7 +76,7 @@ export class RoomsPage {
   }
 
   protected reload(): void {
-    void this.store.load();
+    void this.store.loadRooms();
   }
 
   protected openCreate(): void {

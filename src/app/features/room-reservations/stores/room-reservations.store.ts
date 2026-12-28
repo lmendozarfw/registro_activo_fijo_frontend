@@ -10,7 +10,6 @@ import {
   MeetingRoom,
   MeetingRoomRequest,
   Reservation,
-  ReservationStatus,
   RoomStatusFilter,
   UpdateReservationRequest,
 } from '../models/room-reservations.model';
@@ -121,7 +120,9 @@ export const RoomReservationsStore = signalStore(
 
       const fetchReservations = async (): Promise<Reservation[]> => {
         const { startDate, endDate } = store.range();
-        return firstValueFrom(service.getReservations(startDate, endDate));
+        const items = await firstValueFrom(service.getReservations(startDate, endDate));
+        console.log({items});
+        return items;
       };
 
       return {
@@ -201,8 +202,19 @@ export const RoomReservationsStore = signalStore(
 
         async updateReservation(id: string, data: UpdateReservationRequest): Promise<boolean> {
           return runMutation('No se pudo actualizar la reservación', async () => {
+            const previous = store.reservations().find((item) => item.id === id);
             const updated = await firstValueFrom(service.updateReservation(id, data));
-            patchReservation(id, updated);
+            const assistants = data.assistants
+              ? data.assistants.map((assistant) => ({
+                  idReservation: id,
+                  idEmployee: assistant.idEmployee,
+                  isRequired: assistant.isRequired,
+                  employeeFullName: previous?.assistants.find(
+                    (item) => item.idEmployee === assistant.idEmployee,
+                  )?.employeeFullName,
+                }))
+              : (previous?.assistants ?? []);
+            patchReservation(id, { ...updated, assistants });
             toast.success('Reservación actualizada');
           });
         },
@@ -210,11 +222,8 @@ export const RoomReservationsStore = signalStore(
         async cancelReservation(id: string): Promise<boolean> {
           return runMutation('No se pudo cancelar la reservación', async () => {
             await firstValueFrom(service.cancelReservation(id));
-            const reservation = store.reservations().find(i => i.id === id);
-            if (!reservation) return;
-            reservation.status = ReservationStatus.CANCELLED;
             patchState(store, {
-              reservations: [...store.reservations(), reservation]
+              reservations: store.reservations().filter((item) => item.id !== id),
             });
             toast.success('Reservación cancelada');
           });

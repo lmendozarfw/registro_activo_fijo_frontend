@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import {
   CalendarDatePipe,
   CalendarDayViewComponent,
@@ -9,39 +11,34 @@ import {
 } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { endOfMonth, startOfMonth } from 'date-fns';
-import { DatePipe } from '@angular/common';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ConfirmationService, MenuItem } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
+import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { FormDialogComponent } from '../../../../shared/components/form-dialog/form-dialog.component';
+import { SOLUTION_PERMISSIONS } from '../../../../core/config/solutions.config';
+import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
+import { PermissionsService } from '../../../../core/services/permissions.service';
+import { AuthStore } from '../../../auth/stores/auth.store';
 import { ReservationDialogComponent } from '../../components/reservation-dialog/reservation-dialog.component';
-import { Reservation, ReservationEvent, ReservationStatus } from '../../models/room-reservations.model';
+import { Reservation, ReservationEvent, ReservationStatus, ResourceKind } from '../../models/room-reservations.model';
+import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
+import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
+import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
+import { MultimediaKiosksStore } from '../../stores/multimedia-kiosks.store';
 import { RoomReservationsStore } from '../../stores/room-reservations.store';
 import {
+  STATUS_DOT_COLORS,
+  STATUS_LABELS,
   colorForIndex,
   moveViewDate,
   nextBusinessDate,
   normalizeViewDate,
   roomColorFromHex,
-  STATUS_LABELS,
 } from '../../utils/room-reservations.utils';
-import { ReservationRangePipe } from '../../pipes/reservation-range.pipe';
-import { ReservationStatusLabelPipe } from '../../pipes/reservation-status-label.pipe';
-import { ReservationStatusColorPipe } from '../../pipes/reservation-status-color.pipe';
-import { ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
-import { HasPermissionDirective } from '../../../../core/directives/has-permission.directive';
-import { PermissionService } from '../../../configuration/services/permission.service';
-import { PermissionsService } from '../../../../core/services/permissions.service';
-import { AuthStore } from '../../../auth/stores/auth.store';
 
 type CalendarMode = 'month' | 'week' | 'day';
-
-const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
-  RESERVED: '#f33a20',
-  COMPLETED: '#2563eb',
-  CANCELLED: '#ccc'
-};
 
 @Component({
   selector: 'app-room-reservations-page',
@@ -62,17 +59,19 @@ const STATUS_DOT_COLORS: Record<ReservationStatus, string> = {
     ReservationStatusColorPipe,
     ConfirmDialog,
     ContextMenuModule,
-    HasPermissionDirective
-],
+    HasPermissionDirective,
+  ],
   providers: [
     ConfirmationService,
     provideCalendar({ provide: DateAdapter, useFactory: adapterFactory }),
   ],
 })
-export class RoomReservationsPage {
-  private readonly permissionService = inject(PermissionsService);
+export class RoomReservationsPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly permissions = inject(PermissionsService);
   private readonly confirmationService = inject(ConfirmationService);
-  protected readonly store = inject(RoomReservationsStore);
+  private readonly roomStore = inject(RoomReservationsStore);
+  private readonly kioskStore = inject(MultimediaKiosksStore);
   protected readonly authStore = inject(AuthStore);
 
   protected readonly view = signal<CalendarMode>('month');
@@ -83,14 +82,14 @@ export class RoomReservationsPage {
   protected readonly contextMenuDate = signal<Date | null>(null);
   protected readonly detailVisible = signal(false);
   protected readonly selectedReservation = signal<Reservation | null>(null);
-  protected readonly hiddenRoomIds = signal<Set<string>>(new Set<string>());
+  protected readonly hiddenResourceIds = signal<Set<string>>(new Set<string>());
   protected readonly hiddenStatusIds = signal<Set<ReservationStatus>>(new Set<ReservationStatus>());
 
   protected readonly locale = 'es';
   protected readonly legendStatuses: ReservationStatus[] = [
     ReservationStatus.RESERVED,
+    ReservationStatus.IN_PROGRESS,
     ReservationStatus.COMPLETED,
-    ReservationStatus.CANCELLED
   ];
   protected readonly viewOptions: { label: string; value: CalendarMode }[] = [
     { label: 'Mes', value: 'month' },
@@ -105,6 +104,8 @@ export class RoomReservationsPage {
   protected readonly dayEndHour = 19;
   protected readonly hourSegments = 2;
   protected readonly hourSegmentHeight = 30;
+  protected readonly createPermission = SOLUTION_PERMISSIONS.salas.crear;
+  protected readonly ReservationStatus = ReservationStatus;
 
   protected readonly contextMenuItems: MenuItem[] = [
     {
@@ -117,30 +118,50 @@ export class RoomReservationsPage {
     },
   ];
 
+  protected readonly rooms = computed(() => this.roomStore.rooms());
+
+  protected readonly kiosks = computed(() => this.kioskStore.kiosks());
+
+  protected readonly resources = computed(() => [...this.rooms(), ...this.kiosks()]);
+
+  protected readonly loadingRooms = computed(() => this.roomStore.loading());
+
+  protected readonly loadingKiosks = computed(() => this.kioskStore.loading());
+
   protected readonly roomsWithColors = computed(() =>
-    this.store.rooms().map((room, index) => ({
-      room,
-      color: room.color ? roomColorFromHex(room.color, index) : colorForIndex(index),
-      visible: !this.hiddenRoomIds().has(room.id),
+    this.rooms().map((resource, index) => ({
+      resource,
+      color: resource.color ? roomColorFromHex(resource.color, index) : colorForIndex(index),
+      visible: !this.hiddenResourceIds().has(resource.id),
+    })),
+  );
+
+  protected readonly kiosksWithColors = computed(() =>
+    this.rooms().map((resource, index) => ({
+      resource,
+      color: resource.color ? roomColorFromHex(resource.color, index) : colorForIndex(index),
+      visible: !this.hiddenResourceIds().has(resource.id),
     })),
   );
 
   protected readonly visibleReservations = computed(() => {
-    const hiddenRooms = this.hiddenRoomIds();
+    const hiddenResources = this.hiddenResourceIds();
     const hiddenStatuses = this.hiddenStatusIds();
-    return this.store
-      .reservations()
-      .filter((reservation) => !hiddenRooms.has(reservation.meetingRoomId) && !hiddenStatuses.has(reservation.status));
+    const source = this.roomStore.reservations(); // luego cambiar a su propio store para evitar confusiones
+    console.log({ source })
+    return source.filter((reservation) => {
+      if (reservation.status === ReservationStatus.CANCELLED) return false;
+      const resourceId = reservation.meetingRoomId ? reservation.meetingRoomId! : reservation.multimediaKioskId!;
+      return !hiddenResources.has(resourceId) && !hiddenStatuses.has(reservation.status);
+    });
   });
 
-  protected readonly hiddenRoomsCount = computed(() =>
-    this.store.rooms().filter((room) => this.hiddenRoomIds().has(room.id)).length,
-  );
+  protected readonly allResourcesVisible = computed(() => {
+    const resources = [...this.rooms(), ...this.kiosks()];
+    return resources.every((resource) => !this.hiddenResourceIds().has(resource.id));
+  });
 
-  protected readonly hiddenStatusCount = computed(() => this.hiddenStatusIds().size);
-
-  protected readonly allRoomsVisible = computed(() => this.hiddenRoomsCount() === 0);
-  protected readonly allStatusesVisible = computed(() => this.hiddenStatusCount() === 0);
+  protected readonly allStatusesVisible = computed(() => this.hiddenStatusIds().size === 0);
 
   protected readonly statusesWithState = computed(() =>
     this.legendStatuses.map((status) => ({
@@ -153,13 +174,17 @@ export class RoomReservationsPage {
 
   protected readonly events = computed<ReservationEvent[]>(() =>
     this.visibleReservations().map((reservation) => {
-      const rooms = this.store.rooms();
-      const room = rooms.find((item) => item.id === reservation.meetingRoomId) ?? null;
-      const roomIndex = rooms.findIndex((item) => item.id === reservation.meetingRoomId);
-      const color = roomColorFromHex(
-        reservation.meetingRoomColor || room?.color || '',
-        roomIndex < 0 ? 0 : roomIndex,
-      );
+      const resourceId = reservation.meetingRoomId ? reservation.meetingRoomId : reservation.multimediaKioskId;
+      const resources = [...this.rooms(), ...this.kiosks()];
+      const resource = resources.find((item) => item.id === resourceId) ?? null;
+      const resourceIndex = resources.findIndex((item) => item.id === resourceId);
+      const hexColor = reservation.meetingRoomColor
+        ?
+        reservation.meetingRoomColor || resource?.color || ''
+        : reservation.multimediaKioskColor || resource?.color || '';
+      const color = roomColorFromHex(hexColor, resourceIndex < 0 ? 0 : resourceIndex);
+      const name = reservation.meetingRoomName
+        ? reservation.meetingRoomName || resource?.name || 'Sala sin asignar' : reservation.multimediaKioskName || resource?.name || 'Kiosco sin asignar';
 
       return {
         id: reservation.id,
@@ -174,8 +199,9 @@ export class RoomReservationsPage {
         cssClass: `rr-status-${reservation.status.toLowerCase()}`,
         meta: {
           reservation,
-          room,
-          roomName: reservation.meetingRoomName || room?.name || 'Sala sin asignar',
+          resource,
+          roomName: name,
+          resourceKind: reservation.meetingRoomId ? 'room' : 'kiosk',
           color,
           time: '',
         },
@@ -184,7 +210,10 @@ export class RoomReservationsPage {
   );
 
   constructor() {
-    void this.store.load();
+  }
+
+  ngOnInit(): void {
+    this.roomStore.load();
   }
 
   changeView(view: CalendarMode): void {
@@ -203,14 +232,15 @@ export class RoomReservationsPage {
     this.syncReservationRange();
   }
 
-  refresh(): void {
+  async refresh(): Promise<void> {
     this.syncReservationRange();
-    void this.store.loadRooms();
+    this.kioskStore.loadKiosks();
+    this.roomStore.loadRooms();
   }
 
   askCancelReservation(): void {
     const reservation = this.selectedReservation();
-    if (!reservation) return;
+    if (!reservation || reservation.status !== ReservationStatus.RESERVED) return;
 
     this.confirmationService.confirm({
       header: 'Cancelar reservación',
@@ -219,29 +249,39 @@ export class RoomReservationsPage {
       acceptLabel: 'Sí, cancelar',
       rejectLabel: 'Volver',
       accept: () => {
-        void this.store.cancelReservation(reservation.id).then((ok) => {
-          if (ok) this.detailVisible.set(false);
-        });
+        // const request = this.isKiosk
+        //   ? this.kioskStore.cancelReservation(reservation.id)
+        //   : this.roomStore.cancelReservation(reservation.id);
+        // void request.then((ok) => {
+        //   if (ok) this.detailVisible.set(false);
+        // });
       },
     });
   }
 
   private syncReservationRange(): void {
-    this.store.setReservationRange(startOfMonth(this.viewDate()), endOfMonth(this.viewDate()));
+    // const startDate = startOfMonth(this.viewDate());
+    // const endDate = endOfMonth(this.viewDate());
+    // if (this.isKiosk) {
+    //   this.kioskStore.setReservationRange(startDate, endDate);
+    // } else {
+    //   this.roomStore.setReservationRange(startDate, endDate);
+    // }
   }
 
-  toggleRoom(roomId: string): void {
-    this.hiddenRoomIds.update((current) => {
+  toggleResource(resourceId: string): void {
+    this.hiddenResourceIds.update((current) => {
       const next = new Set(current);
-      if (next.has(roomId)) next.delete(roomId);
-      else next.add(roomId);
+      if (next.has(resourceId)) next.delete(resourceId);
+      else next.add(resourceId);
       return next;
     });
   }
 
-  setAllRooms(visible: boolean): void {
-    this.hiddenRoomIds.set(
-      visible ? new Set<string>() : new Set(this.store.rooms().map((room) => room.id)),
+  setAllResources(visible: boolean): void {
+    const resources = [...this.rooms(), ...this.kiosks()];
+    this.hiddenResourceIds.set(
+      visible ? new Set<string>() : new Set(resources.map((resource) => resource.id)),
     );
   }
 
@@ -259,6 +299,7 @@ export class RoomReservationsPage {
   }
 
   openCreate(date?: Date): void {
+    if (!this.canCreateReservation()) return;
     this.editingReservation.set(null);
     this.dialogDate.set(date ?? nextBusinessDate(new Date()));
     this.dialogVisible.set(true);
@@ -266,7 +307,7 @@ export class RoomReservationsPage {
 
   openEdit(): void {
     const reservation = this.selectedReservation();
-    if (!reservation) return;
+    if (!reservation || !this.canCreateReservation()) return;
     this.detailVisible.set(false);
     this.editingReservation.set(reservation);
     this.dialogDate.set(reservation.startDate);
@@ -279,9 +320,7 @@ export class RoomReservationsPage {
   }
 
   onMonthCellContextMenu(event: MouseEvent, date: Date, menu: ContextMenu): void {
-    if (!this.permissionService.hasPermission('reserva_sala_juntas.crear')) {
-      return;
-    }
+    if (!this.canCreateReservation()) return;
     this.contextMenuDate.set(date);
     menu.show(event);
   }
@@ -296,5 +335,19 @@ export class RoomReservationsPage {
     this.detailVisible.set(true);
   }
 
-  protected ReservationStatus = ReservationStatus;
+  resourceName(reservation: Reservation): string {
+    return reservation.meetingRoomName
+      ? reservation.meetingRoomName || 'Sala sin asignar'
+      : reservation.multimediaKioskName || 'Kiosco multimedia';
+  }
+
+  canCreateReservation(): boolean {
+    return this.permissions.hasPermission(this.createPermission);
+  }
+
+  canEditSelected(reservation: Reservation | null): boolean {
+    if (!reservation || reservation.status !== ReservationStatus.RESERVED) return false;
+    if (!this.authStore.isAuthenticated()) return false;
+    return reservation.reservedByUserId === this.authStore.user()?.id || this.canCreateReservation();
+  }
 }

@@ -1,6 +1,6 @@
 <div class="meeting-room-template min-h-screen">
   <header class="sticky top-0 z-100 border-b border-neutral-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
       @if (!isReadOnlyCalendar()) {
       <a routerLink="/hub"
         class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900">
@@ -12,26 +12,33 @@
       }
 
       <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-        <svg [pIcon]="'calendar'" [size]="18"></svg>
+        <svg [pIcon]="headerIcon()" [size]="18"></svg>
       </span>
 
       <div class="min-w-0 flex-1 sm:flex-none">
         <div class="flex items-center gap-2">
           <p class="truncate text-sm font-bold text-neutral-900">{{ pageTitle() }}</p>
         </div>
-        <p class="truncate text-xs text-neutral-500">{{ pageDescription() }}</p>
+        <p class="hidden truncate text-xs text-neutral-500 sm:block">{{ pageDescription() }}</p>
       </div>
+
+      @if (!isReadOnlyCalendar()) {
+      <nav class="order-4 flex w-full flex-wrap items-center gap-1 border-t border-neutral-100 pt-2 lg:order-none lg:w-auto lg:border-0 lg:pt-0">
+        @for (item of navItems(); track item.route) {
+        <a [routerLink]="item.route" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive #rla="routerLinkActive"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition"
+          [class.bg-brand-50]="rla.isActive" [class.text-brand-700]="rla.isActive"
+          [class.text-neutral-600]="!rla.isActive" [class.hover:bg-neutral-100]="!rla.isActive">
+          <svg [pIcon]="item.icon" [size]="14"></svg>
+          <span>{{ item.label }}</span>
+        </a>
+        }
+      </nav>
+      }
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
         @if (!isReadOnlyCalendar()) {
-        <a pButton [routerLink]="switchRoute()" severity="secondary" outlined size="small">
-          <span class="flex items-center gap-2">
-            <svg [pIcon]="switchIcon()" [size]="15"></svg>
-            <span class="hidden sm:inline">{{ switchLabel() }}</span>
-          </span>
-        </a>
-
-        <span class="hidden text-sm font-medium text-neutral-600 lg:block">
+        <span class="hidden text-sm font-medium text-neutral-600 xl:block">
           {{ authStore.user()?.fullName }}
         </span>
         <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"
@@ -40,7 +47,7 @@
           <span class="hidden sm:inline">Salir</span>
         </button>
         } @else {
-          <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"
+        <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"
           (click)="logout()">
           <svg [pIcon]="'arrow-left'" [size]="16"></svg>
           <span class="hidden sm:inline">Regresar a SinergyHub</span>

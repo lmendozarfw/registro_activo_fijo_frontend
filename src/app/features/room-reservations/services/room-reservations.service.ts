@@ -1,6 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { isBefore } from 'date-fns';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { unwrapId } from '../../../core/utils/id.utils';
@@ -14,10 +13,9 @@ import {
   MeetingRoomSelectorDto,
   Reservation,
   ReservationDto,
-  ReservationStatus,
   UpdateReservationRequest,
 } from '../models/room-reservations.model';
-import { toDate } from '../utils/room-reservations.utils';
+import { toDate, toReservation } from '../utils/room-reservations.utils';
 
 @Injectable({ providedIn: 'root' })
 export class RoomReservationsService {
@@ -87,19 +85,24 @@ export class RoomReservationsService {
       .get<ReservationDto[]>(`${this.endpoint}/reservations`, {
         params: this.params({ startDate: startDate.toISOString(), endDate: endDate.toISOString() }),
       })
-      .pipe(map((reservations) => reservations.map(this.toReservation)));
+      .pipe(
+        map((reservations) =>
+          reservations.map(toReservation),
+        ),
+      );
   }
 
   createReservation(data: CreateReservationRequest): Observable<string> {
+    const body = data.assistants?.length ? data : { ...data, assistants: undefined };
     return this.http
-      .post(`${this.endpoint}/reservations`, data, { responseType: 'text' })
+      .post(`${this.endpoint}/reservations`, body, { responseType: 'text' })
       .pipe(map(unwrapId));
   }
 
   updateReservation(id: string, data: UpdateReservationRequest): Observable<Reservation> {
     return this.http
       .put<ReservationDto>(`${this.endpoint}/reservations/${id}`, data)
-      .pipe(map(this.toReservation));
+      .pipe(map(toReservation));
   }
 
   cancelReservation(id: string): Observable<void> {
@@ -120,26 +123,6 @@ export class RoomReservationsService {
       description: dto.description || null,
       createdAt: toDate(dto.createdAt) ?? new Date(),
       updatedAt: toDate(dto.updatedAt),
-    };
-  }
-
-  private toReservation(dto: ReservationDto): Reservation {
-    const startDate = toDate(dto.startDate) ?? new Date();
-    const endDate = toDate(dto.endDate) ?? new Date();
-    return {
-      ...dto,
-      description: dto.description || null,
-      startDate,
-      endDate,
-      createdAt: toDate(dto.createdAt) ?? new Date(),
-      updatedAt: toDate(dto.updatedAt),
-      status: dto.status,
-      assistants: (dto.assistants ?? []).map((assistant) => ({
-        idReservation: assistant.idReservation,
-        idEmployee: assistant.idEmployee,
-        isRequired: assistant.isRequired,
-        employeeFullName: assistant.employeeFullName,
-      })),
     };
   }
 }
