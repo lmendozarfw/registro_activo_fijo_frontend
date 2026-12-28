@@ -21,6 +21,7 @@
         <ng-template #header>
             <tr>
                 <th>Nombre</th>
+                <th>Departamento</th>
                 <th style="width: 200px">Fecha de creación</th>
                 <th style="width: 200px">Fecha de modificación</th>
                 <th style="width: 150px">Acciones</th>
@@ -29,6 +30,7 @@
         <ng-template #body let-job>
             <tr>
                 <td>{{ job.name }}</td>
+                <td>{{ job.departmentName || 'Sin departamento' }}</td>
                 <td>{{ formatDate(job.createdAt) }}</td>
                 <td>{{ formatDate(job.updatedAt) }}</td>
                 <td>
@@ -61,6 +63,11 @@
                 @if (form.controls.name.invalid && form.controls.name.touched) {
                 <span class="text-xs text-rose-600">El nombre es requerido</span>
                 }
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <app-form-label required>Departamento</app-form-label>
+                <p-select formControlName="departmentId" [options]="departmentStore.departments()" optionLabel="name"
+                    optionValue="id" [filter]="true" appendTo="body" placeholder="Selecciona el departamento" class="w-full" />
             </div>
         </form>
 

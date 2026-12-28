@@ -234,6 +234,91 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'permisos',
+    canActivate: [authGuard, permissionGuard],
+    data: { permission: SOLUTION_PERMISSIONS.permisos },
+    loadComponent: () => import('./shared/templates/leave.template').then((t) => t.LeaveTemplate),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'solicitud',
+      },
+      {
+        path: 'grupal',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-group/leave-group.page').then((p) => p.LeaveGroupPage),
+      },
+      {
+        path: 'operadores',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-operator/leave-operator.page').then((p) => p.LeaveOperatorPage),
+      },
+      {
+        path: 'historial',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-history/leave-history.page').then((p) => p.LeaveHistoryPage),
+      },
+      {
+        path: 'autorizacion',
+        data: { scope: 'approve' },
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-inbox/leave-inbox.page').then((p) => p.LeaveInboxPage),
+      },
+      {
+        path: 'seguimiento',
+        data: { scope: 'follow' },
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-inbox/leave-inbox.page').then((p) => p.LeaveInboxPage),
+      },
+      {
+        path: 'emergencia',
+        data: { scope: 'emergency' },
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-inbox/leave-inbox.page').then((p) => p.LeaveInboxPage),
+      },
+      {
+        path: 'rh',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-hr/leave-hr.page').then((p) => p.LeaveHrPage),
+      },
+      {
+        path: 'vigilancia',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-gate/leave-gate.page').then((p) => p.LeaveGatePage),
+      },
+      {
+        path: 'motivos',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-reasons/leave-reasons.page').then((p) => p.LeaveReasonsPage),
+      },
+      {
+        path: 'solicitud',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-request/leave-request.page').then(
+            (p) => p.LeaveRequestPage,
+          ),
+      },
+      {
+        path: 'solicitudes',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/leaves/pages/my-leaves/my-leaves.page').then((p) => p.MyLeavesPage),
+      },
+      {
+        path: 'solicitudes/:id',
+        loadComponent: () =>
+          import('./features/leaves/pages/leave-detail/leave-detail.page').then(
+            (p) => p.LeaveDetailPage,
+          ),
+      },
+      {
+        path: '**',
+        redirectTo: 'solicitud',
+      },
+    ],
+  },
+  {
     path: 'app',
     canActivate: [authGuard, permissionGuard],
     data: { permission: SOLUTION_PERMISSIONS.activoFijo },

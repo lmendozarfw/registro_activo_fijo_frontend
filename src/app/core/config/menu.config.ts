@@ -3,6 +3,7 @@ export interface MenuItem {
   label: string;
   icon?: string;
   route?: string;
+  permission?: string;
   children?: MenuItem[];
 }
 
@@ -100,6 +101,86 @@ export const COMUNICACION_MENU: MenuItem[] = [
     label: 'Menú semanal',
     icon: 'calendar',
     route: '/comunicacion/menu',
+  },
+];
+
+export const PERMISOS_MENU: MenuItem[] = [
+  {
+    key: 'solicitud-permiso',
+    label: 'Solicitud de permiso',
+    icon: 'file-edit',
+    route: '/permisos/solicitud',
+    permission: 'solicitud_permisos.acceso',
+  },
+  {
+    key: 'permiso-grupal',
+    label: 'Permiso grupal',
+    icon: 'users',
+    route: '/permisos/grupal',
+    permission: 'solicitud_permisos.solicitar_grupal',
+  },
+  {
+    key: 'permiso-operador',
+    label: 'Permiso operadores',
+    icon: 'user',
+    route: '/permisos/operadores',
+    permission: 'solicitud_permisos.solicitar_operador',
+  },
+  {
+    key: 'mis-solicitudes',
+    label: 'Mis solicitudes',
+    icon: 'history',
+    route: '/permisos/solicitudes',
+    permission: 'solicitud_permisos.acceso',
+  },
+  {
+    key: 'historial',
+    label: 'Historial',
+    icon: 'list',
+    route: '/permisos/historial',
+    permission: 'solicitud_permisos.historial',
+  },
+  {
+    key: 'autorizacion',
+    label: 'Autorización',
+    icon: 'check-circle',
+    route: '/permisos/autorizacion',
+    permission: 'solicitud_permisos.autorizar_supervisor|solicitud_permisos.autorizar_gerente|solicitud_permisos.autorizar_director',
+  },
+  {
+    key: 'rh-solicitud',
+    label: 'Permiso para personal',
+    icon: 'file-edit',
+    route: '/permisos/rh',
+    permission: 'solicitud_permisos.rh_solicitar',
+  },
+  {
+    key: 'rh-seguimiento',
+    label: 'Seguimiento RH',
+    icon: 'eye',
+    route: '/permisos/seguimiento',
+    permission: 'solicitud_permisos.rh_seguimiento',
+  },
+  {
+    key: 'rh-emergencia',
+    label: 'Autorización emergencia',
+    icon: 'exclamation-triangle',
+    route: '/permisos/emergencia',
+    permission: 'solicitud_permisos.rh_emergencia',
+  },
+  {
+    key: 'vigilancia',
+    label: 'Entradas y salidas',
+    icon: 'id-card',
+    route: '/permisos/vigilancia',
+    permission: 'solicitud_permisos.vigilancia',
+  },
+  {
+    key: 'motivos',
+    label: 'Motivos de permiso',
+    icon: 'cog',
+    route: '/permisos/motivos',
+    permission: 'solicitud_permisos.catalogo_motivos',
   },
 ];
 

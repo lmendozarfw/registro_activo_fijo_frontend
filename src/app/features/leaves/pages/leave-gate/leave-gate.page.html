@@ -1,0 +1,161 @@
+<div class="flex flex-col gap-4">
+  <app-header-page-section title="Entradas y salidas"
+    description="Permisos ya autorizados. Registra la salida, el regreso o un retardo." [hasAction]="false" />
+
+  <!-- Barra de búsqueda -->
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <div class="flex items-center gap-2 text-sm text-neutral-600">
+      <span class="rounded-full bg-neutral-100 px-3 py-1 font-medium text-neutral-700">
+        {{ items().length }} permiso{{ items().length === 1 ? '' : 's' }}
+      </span>
+      <span>{{ date | date: 'EEEE d MMMM' }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <p-datepicker [(ngModel)]="date" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" (onSelect)="load()" />
+      <button pButton type="button" severity="secondary" icon="pi pi-refresh" label="Actualizar" [loading]="loading()"
+        (click)="load()"></button>
+    </div>
+  </div>
+
+  <!-- Skeleton de carga -->
+  @if (loading() && !items().length) {
+  @for (n of skeletons; track n) {
+  <div class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <p-skeleton width="40%" height="1.25rem" styleClass="mb-3" />
+    <p-skeleton width="25%" height="1rem" styleClass="mb-5" />
+    <p-skeleton height="3rem" styleClass="mb-2" />
+    <p-skeleton height="3rem" />
+  </div>
+  }
+  }
+
+  <!-- Permisos -->
+  @for (item of items(); track item.id; let i = $index) {
+  <section
+    class="rise overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+    [style.animation-delay.ms]="i * 70">
+
+    <!-- Encabezado -->
+    <header class="flex flex-wrap items-start justify-between gap-3 p-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">{{ item.folio }}</p>
+        <h2 class="mt-1 text-base font-semibold text-neutral-900">{{ item.reasonName }}</h2>
+        <p class="mt-1 text-sm text-neutral-600">
+          {{ item.departmentName }} · {{ formatTime(item.departureTime) }} – {{ formatTime(item.returnTime) }}
+        </p>
+      </div>
+      <div class="w-40">
+        <div class="flex justify-between text-xs text-neutral-500">
+          <span>Regresaron</span>
+          <span>{{ progress(item) }}%</span>
+        </div>
+        <div class="mt-1 h-2 overflow-hidden rounded-full bg-neutral-100">
+          <div class="h-full rounded-full bg-green-500 transition-all duration-700 ease-out"
+            [style.width.%]="progress(item)"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Empleados -->
+    <ul class="flex flex-col divide-y divide-neutral-100 border-t border-neutral-100">
+      @for (member of item.members; track member.employeeId) {
+      @let st = status(item, member.employeeId);
+      <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-neutral-50">
+        <div class="flex items-center gap-3">
+          <div
+            class="relative flex size-10 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-700">
+            {{ initials(member.employeeName) }}
+            <span
+              class="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white transition-colors duration-300"
+              [class.bg-neutral-300]="st === 'pending'" [class.bg-amber-500]="st === 'out'"
+              [class.bg-green-500]="st === 'back'" [class.pulse-dot]="st === 'out'"></span>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-neutral-900">{{ member.employeeName }}</p>
+            <div class="mt-0.5 flex items-center gap-1.5 text-xs">
+              @switch (st) {
+              @case ('pending') {
+              <span class="pop text-neutral-500">Sin movimientos</span>
+              }
+              @case ('out') {
+              <span class="pop font-medium text-amber-600">Fuera de planta</span>
+              }
+              @case ('back') {
+              <span class="pop font-medium text-green-600">Ya regresó</span>
+              }
+              }
+              @if (hasTardiness(item, member.employeeId)) {
+              <span class="pop rounded-full bg-red-50 px-2 py-0.5 font-medium text-red-600">Retardo</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button pButton type="button" icon="pi pi-sign-out" class="transition-transform active:scale-95"
+            [disabled]="st !== 'pending'" [loading]="isBusy(item.id, member.employeeId, 'Exit')"
+            (click)="move(item.id, member.employeeId, 'Exit')">
+            <span class="flex items-center gap-2">
+              <svg [pIcon]="'sign-out'" [size]="16"></svg>
+              Salida
+            </span>
+          </button>
+          <button pButton type="button" severity="secondary" icon="pi pi-sign-in"
+            class="transition-transform active:scale-95" [disabled]="st !== 'out'"
+            [loading]="isBusy(item.id, member.employeeId, 'Entry')" (click)="move(item.id, member.employeeId, 'Entry')">
+            <span class="flex items-center gap-2">
+              <svg [pIcon]="'sign-in'" [size]="16"></svg>
+              Entrada
+            </span>
+          </button>
+          <button pButton type="button" severity="warn" [outlined]="true" class="transition-transform active:scale-95"
+            aria-label="Registrar retardo" [disabled]="hasTardiness(item, member.employeeId)"
+            [loading]="isBusy(item.id, member.employeeId, 'Tardiness')"
+            (click)="move(item.id, member.employeeId, 'Tardiness')">
+            <span class="flex items-center gap-2">
+              <svg [pIcon]="'clock'" [size]="16"></svg>
+              Retardo
+            </span>
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+
+    <!-- Bitácora colapsable -->
+    @if (item.movements.length) {
+    <div class="border-t border-neutral-100 bg-neutral-50/60">
+      <button type="button"
+        class="flex w-full items-center justify-between px-5 py-2.5 text-xs font-medium text-neutral-600 hover:text-neutral-900"
+        (click)="toggleLog(item.id)">
+        Bitácora ({{ item.movements.length }})
+        <i class="pi pi-chevron-down transition-transform duration-300"
+          [class]="isLogOpen(item.id) ? 'rotate-180' : ''"></i>
+      </button>
+      <div class="grid transition-[grid-template-rows] duration-300 ease-out"
+        [class]="isLogOpen(item.id) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
+        <ol class="overflow-hidden px-5">
+          @for (movement of item.movements; track movement.id) {
+          <li class="relative border-l-2 border-neutral-200 pb-3 pl-4 text-xs text-neutral-600 last:pb-4">
+            <span class="absolute -left-[5px] top-1 size-2 rounded-full bg-brand-700"></span>
+            <span class="font-medium text-neutral-800">{{ movement.employeeName }}</span>
+            · {{ movement.type }} · {{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}
+          </li>
+          }
+        </ol>
+      </div>
+    </div>
+    }
+  </section>
+  } @empty {
+  @if (!loading()) {
+  <div
+    class="rise flex flex-col items-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center">
+    <i class="pi pi-inbox text-3xl text-neutral-300"></i>
+    <p class="text-sm font-medium text-neutral-700">Sin permisos autorizados</p>
+    <p class="text-xs text-neutral-500">No hay permisos para esta fecha. Prueba con otro día.</p>
+  </div>
+  }
+  }
+</div>
