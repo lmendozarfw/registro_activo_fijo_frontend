@@ -38,6 +38,20 @@ import { ParticlesCanvasComponent } from '../../../shared/components/particles/p
     AnimateOnScrollDirective,
     ParticlesCanvasComponent
 ],
+styles: [`
+  
+  
+.footer-wave {
+  display: block;
+  width: 100%;
+  height: 100px;
+}
+
+footer {
+  background: #080808;
+}
+
+  `]
 })
 export class LandingPage implements OnInit {
   protected readonly authStore = inject(AuthStore);
