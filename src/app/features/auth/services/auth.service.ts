@@ -34,6 +34,7 @@ export class AuthService {
     }
 
     refreshToken(refreshToken: string): Observable<ILoginResponse> {
+        console.log("Se lanzara refresh token")
         return this.api
             .post<IRefreshTokenRequest, IRefreshTokenResponse>('Auth/refresh-token', { refreshToken })
             .pipe(map((response) => {

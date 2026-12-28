@@ -14,7 +14,8 @@ import { safeReturnUrl } from '../../../core/utils/navigation.utils';
 import { AuthStore } from '../../auth/stores/auth.store';
 import { PublicNewsCardComponent } from '../../news/components/public-news-card/public-news-card.component';
 import { PublicNewsStore } from '../../news/stores/public-news.store';
-import { SharePointAccessSectionComponent } from '../../sharepoint/components/sharepoint-access-section/sharepoint-access-section.component';
+import { SharePointAccessCardComponent } from '../../sharepoint/components/sharepoint-access-card/sharepoint-access-card.component';
+import { PublicSharePointAccessStore } from '../../sharepoint/stores/sharepoint-access.store';
 import { PublicWeeklyMenuStore } from '../../weekly-menu/stores/public-weekly-menu.store';
 import { formatWeeklyMenuPeriod } from '../../weekly-menu/utils/weekly-menu.utils';
 import { AnimateOnScrollDirective } from '../../../core/directives/animate-on-scroll.directive';
@@ -33,7 +34,7 @@ import { ParticlesCanvasComponent } from '../../../shared/components/particles/p
     FormLabelComponent,
     QrScannerComponent,
     PublicNewsCardComponent,
-    SharePointAccessSectionComponent,
+    SharePointAccessCardComponent,
     AnimateOnScrollDirective,
     ParticlesCanvasComponent
 ],
@@ -42,6 +43,7 @@ export class LandingPage implements OnInit {
   protected readonly authStore = inject(AuthStore);
   protected readonly publicNews = inject(PublicNewsStore);
   protected readonly publicWeeklyMenu = inject(PublicWeeklyMenuStore);
+  protected readonly sharepointStore = inject(PublicSharePointAccessStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly permissions = inject(PermissionsService);
@@ -97,6 +99,7 @@ export class LandingPage implements OnInit {
   ngOnInit(): void {
     void this.publicNews.loadFeatured(3);
     void this.publicWeeklyMenu.loadCurrent();
+    void this.sharepointStore.load();
   }
 
   get userError(): string | null {

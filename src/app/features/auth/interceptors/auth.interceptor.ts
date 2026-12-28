@@ -84,6 +84,8 @@ function getRefreshRequest(
   if (!refreshRequest$) {
     refreshRequest$ = authService.refreshToken(refreshToken).pipe(
       tap((session) => {
+        console.log("sigue en el interceptor");
+        console.log({session});
         authStore.setTokens({
           accessToken: session.accessToken ?? '',
           refreshToken: session.refreshToken ?? '',
@@ -94,6 +96,7 @@ function getRefreshRequest(
         }
       }),
       map((session) => {
+        console.log("Entra al map con la sesion ", session);
         if (!session.accessToken) {
           throw new Error('La respuesta de refresh no contiene access token');
         }
@@ -115,6 +118,7 @@ function expireSession(
   router: Router,
   error: unknown = new Error('Sesión expirada'),
 ): Observable<never> {
+  console.log("Se expira la sesion");
   const returnUrl = router.url;
   authStore.logout();
   void router.navigate(['/'], {

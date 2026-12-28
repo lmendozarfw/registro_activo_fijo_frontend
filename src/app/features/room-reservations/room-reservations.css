@@ -288,6 +288,7 @@
   flex-direction: column;
   gap: 0.18rem;
   overflow: hidden;
+  width: 100%;
 }
 
 .rr-month-chip {
