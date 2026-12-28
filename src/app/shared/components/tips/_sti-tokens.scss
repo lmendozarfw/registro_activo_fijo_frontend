@@ -1,0 +1,114 @@
+@use 'sass:list';
+
+// acento, fondo suave, tinta sobre fondo suave
+$categories: (
+  sabias: (#c98a12, #fbf2de, #7a5208),
+  seguridad: (#d2453b, #fceae8, #8f241c),
+  recomendacion: (#14937f, #e2f3ef, #0b5d50),
+  tutorial: (#2f6feb, #e7eefd, #1a47a8),
+);
+
+@mixin base-tokens {
+  --sti-ink: #0f1724;
+  --sti-ink-2: #172234;
+  --sti-ink-line: #25324a;
+  --sti-ink-mute: #8592aa;
+  --sti-ink-text: #e6eaf2;
+  --sti-paper: #fafaf7;
+  --sti-paper-2: #f0f1ec;
+  --sti-line: #e0e2db;
+  --sti-text: #1c2433;
+  --sti-text-mute: #5b6577;
+  --sti-brand: #2f6feb;
+  --sti-ok: #1f9d6b;
+  --sti-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --sti-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+// Se aplica sobre el elemento que lleva [data-cat]. Categorías desconocidas usan el acento por defecto.
+@mixin category-vars {
+  --acc: #2f6feb;
+  --acc-soft: #e7eefd;
+  --acc-ink: #1a47a8;
+  @each $name, $c in $categories {
+    &[data-cat='#{$name}'] {
+      --acc: #{list.nth($c, 1)};
+      --acc-soft: #{list.nth($c, 2)};
+      --acc-ink: #{list.nth($c, 3)};
+    }
+  }
+}
+
+@mixin tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 7px;
+  border-radius: 6px;
+  font-family: var(--sti-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  background: var(--acc-soft);
+  color: var(--acc-ink);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--acc);
+  }
+}
+
+@mixin btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-family: var(--sti-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--sti-ink);
+  color: #fff;
+
+  &:hover {
+    background: var(--sti-ink-2);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}
+
+@mixin icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--sti-ink-mute);
+
+  &:hover {
+    background: var(--sti-ink-2);
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}

@@ -59,7 +59,7 @@ type CalendarMode = 'month' | 'week' | 'day';
     ReservationStatusColorPipe,
     ConfirmDialog,
     ContextMenuModule,
-    HasPermissionDirective,
+    HasPermissionDirective
   ],
   providers: [
     ConfirmationService,
@@ -109,8 +109,16 @@ export class RoomReservationsPage implements OnInit {
 
   protected readonly contextMenuItems: MenuItem[] = [
     {
-      label: 'Reservar este día',
-      icon: 'pi pi-calendar-plus',
+      label: 'Reservar sala este día',
+      icon: 'trash',
+      command: () => {
+        const date = this.contextMenuDate();
+        if (date) this.openCreate(date);
+      },
+    },
+    {
+      label: 'Reservar kiosco este día',
+      icon: 'desktop',
       command: () => {
         const date = this.contextMenuDate();
         if (date) this.openCreate(date);

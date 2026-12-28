@@ -1,0 +1,37 @@
+<div
+  class="toast"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  [class.show]="sti.toastVisible()"
+  [attr.data-cat]="post()?.category"
+  [attr.inert]="sti.toastVisible() ? null : ''"
+  (mouseenter)="onEnter()"
+  (mouseleave)="hovered.set(false)"
+  (focusin)="onEnter()"
+  (focusout)="hovered.set(false)"
+>
+  @if (post(); as p) {
+    <div class="toast-head">
+      <span class="pr" aria-hidden="true">&gt;_</span><b>sistemas</b><span>te informa</span>
+      <span class="spacer"></span>
+      <button type="button" class="icon-btn" aria-label="Descartar aviso" (click)="sti.dismissToast()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="toast-body">
+      <p class="toast-title">{{ p.title }}</p>
+      <p class="toast-excerpt">{{ p.excerpt }}</p>
+      <div class="toast-foot">
+        <div class="toast-meta">
+          <span class="tag">{{ p.categoryLabel }}</span>
+          <time [attr.datetime]="p.publishedAt">{{ ago() }}</time>
+        </div>
+        <button type="button" class="btn-primary" (click)="sti.open()">
+          Leer más
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>

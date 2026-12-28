@@ -1,0 +1,37 @@
+@if (post(); as p) {
+  <div #term class="term" role="dialog" aria-modal="true" aria-labelledby="sti-term-title">
+    <header class="term-head">
+      <div class="titlebar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="tabname">~/comunicados/<b>{{ p.slug }}</b></span>
+        <button #closeBtn type="button" class="term-close" aria-label="Cerrar comunicado" (click)="sti.close()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="head-main">
+        <div class="cmd" aria-hidden="true">
+          <span class="u">sistemas&#64;intranet</span>:~$ <span class="c">cat {{ p.slug }}</span><span class="caret"></span>
+        </div>
+        <div class="head-row">
+          <span class="tag">{{ p.categoryLabel }}</span>
+          <span><time [attr.datetime]="p.publishedAt">{{ date() }}</time> · {{ p.readingMinutes }} min</span>
+        </div>
+        <h1 id="sti-term-title" class="term-title">{{ p.title }}</h1>
+      </div>
+    </header>
+
+    <div #body class="term-body" tabindex="0" aria-label="Contenido del comunicado">
+      <div class="rt-wrap">
+        <!-- Angular sanitiza este HTML: elimina scripts, estilos en línea y atributos no permitidos. -->
+        <article class="rt" [innerHTML]="p.html"></article>
+
+        <sti-rating
+          [postId]="p.id"
+          [rating]="rating()"
+          (rated)="sti.rate(p.id, $event)"
+          (cleared)="sti.clearRating(p.id)"
+        />
+      </div>
+    </div>
+  </div>
+}

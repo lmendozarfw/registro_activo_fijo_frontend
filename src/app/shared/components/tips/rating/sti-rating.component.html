@@ -1,0 +1,70 @@
+<section class="rate" aria-labelledby="sti-rate-title">
+  <p class="rate-cmd" aria-hidden="true"><span class="p">$</span> sti feedback --id={{ postId() }}</p>
+  <h2 id="sti-rate-title">¿Qué tan útil te fue este consejo?</h2>
+  <p class="rate-sub">Tu respuesta es anónima y ayuda a Sistemas a mejorar los próximos comunicados.</p>
+
+  @if (rating(); as r) {
+    <pre class="done" ngPreserveWhitespaces><span class="ok">[OK]</span> feedback registrado
+<span class="k">utilidad</span>  <span class="v">[{{ meter(r.value) }}] {{ r.value }}/5 · {{ levels[r.value - 1].label }}</span>
+<span class="k">nota    </span>  {{ r.comment || '—' }}
+<span class="k">gracias por ayudarnos a mejorar.</span></pre>
+    <button #redoBtn type="button" class="rate-redo" (click)="redo()">Cambiar mi calificación</button>
+  } @else {
+    <fieldset class="scale" (mouseleave)="hover.set(null)">
+      <legend class="sr-only">Nivel de utilidad, de 1 a 5</legend>
+      @for (lvl of levels; track lvl.value) {
+        <div
+          class="opt"
+          [class.fill]="lvl.value <= filled()"
+          [class.sel]="lvl.value === pending()"
+          (mouseenter)="hover.set(lvl.value)"
+        >
+          <input
+            #radio
+            type="radio"
+            [name]="'sti-util-' + postId()"
+            [id]="'sti-u' + lvl.value"
+            [value]="lvl.value"
+            [checked]="lvl.value === pending()"
+            (change)="select(lvl.value)"
+          />
+          <label [attr.for]="'sti-u' + lvl.value">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="n">{{ lvl.value }}</span>
+            <span class="l">{{ lvl.label }}</span>
+          </label>
+        </div>
+      }
+    </fieldset>
+
+    <p class="meter" aria-live="polite">
+      @if (pending(); as v) {
+        [{{ meter(v) }}] <b>{{ v }}/5 · {{ pendingLabel() }}</b>
+      } @else {
+        Selecciona un nivel del 1 al 5.
+      }
+    </p>
+
+    @if (pending()) {
+      <div class="comment">
+        <label for="sti-comment">¿Algo que agregar? (opcional)</label>
+        <div class="comment-row">
+          <div class="comment-input">
+            <span class="p" aria-hidden="true">&gt;</span>
+            <input
+              id="sti-comment"
+              type="text"
+              maxlength="280"
+              autocomplete="off"
+              placeholder="Escribe un comentario…"
+              [value]="comment()"
+              (input)="onCommentInput($event)"
+              (keydown)="onCommentKeydown($event)"
+            />
+          </div>
+          <button type="button" class="btn-primary" (click)="submit()">Enviar</button>
+        </div>
+      </div>
+    }
+  }
+</section>
