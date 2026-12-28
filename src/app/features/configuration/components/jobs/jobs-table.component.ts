@@ -2,10 +2,12 @@ import { Component, OnInit, inject } from "@angular/core";
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormDialogComponent } from "../../../../shared/components/form-dialog/form-dialog.component";
 import { FormLabelComponent } from "../../../../shared/components/form-label/form-label.component";
+import { DepartmentStore } from "../../stores/department.store";
 import { JobStore } from "../../stores/job.store";
 import { Job, JobRequest } from "../../models/job.model";
 import { EmptyStateComponent } from "../../../../shared/components/empty-state/empty-state.component";
@@ -16,11 +18,12 @@ import { Pencil, Plus, Trash } from '@primeicons/angular';
     selector: "app-jobs-table",
     templateUrl: "./jobs-table.component.html",
     styles: [],
-    imports: [TableModule, ButtonModule, InputText, TooltipModule, ReactiveFormsModule,
+    imports: [TableModule, ButtonModule, InputText, SelectModule, TooltipModule, ReactiveFormsModule,
         FormDialogComponent, FormLabelComponent, EmptyStateComponent, SearchInputComponent, Pencil, Plus, Trash]
 })
 export class JobsTableComponent implements OnInit {
     protected readonly store = inject(JobStore);
+    protected readonly departmentStore = inject(DepartmentStore);
 
     dialogVisible = false;
     dialogTitle = 'Nuevo puesto de trabajo';
@@ -30,10 +33,12 @@ export class JobsTableComponent implements OnInit {
 
     form = new FormGroup({
         name: new FormControl('', { nonNullable: true, validators: Validators.required }),
+        departmentId: new FormControl('', { nonNullable: true, validators: Validators.required }),
     });
 
     ngOnInit(): void {
         this.store.loadActive();
+        this.departmentStore.loadActive();
     }
 
     protected async onSearch(search?: string): Promise<void> {
@@ -43,14 +48,14 @@ export class JobsTableComponent implements OnInit {
     openCreate(): void {
         this.editingJob = null;
         this.dialogTitle = 'Nuevo puesto de trabajo';
-        this.form.reset({ name: '' });
+        this.form.reset({ name: '', departmentId: '' });
         this.dialogVisible = true;
     }
 
     openEdit(job: Job): void {
         this.editingJob = job;
         this.dialogTitle = 'Editar puesto de trabajo';
-        this.form.reset({ name: job.name });
+        this.form.reset({ name: job.name, departmentId: job.departmentId ?? '' });
         this.dialogVisible = true;
     }
 
@@ -60,7 +65,10 @@ export class JobsTableComponent implements OnInit {
             return;
         }
 
-        const payload: JobRequest = { name: this.form.controls.name.value.trim() };
+        const payload: JobRequest = {
+            name: this.form.controls.name.value.trim(),
+            departmentId: this.form.controls.departmentId.value,
+        };
 
         const success = this.editingJob
             ? await this.store.update(this.editingJob.id, payload)

@@ -1,0 +1,131 @@
+<div class="flex flex-col gap-4">
+  <app-header-page-section title="Detalle de la solicitud"
+    description="Revisa el permiso y el avance de su autorización." [hasAction]="false" />
+  <div>
+    <button pButton type="button" severity="secondary" (click)="back()"><span class="flex items-center gap-2">
+        <svg [pIcon]="'arrow-left'" [size]="16"></svg>
+        Volver
+      </span></button>
+  </div>
+
+  @if (store.loading() && !store.detail()) {
+  <div class="h-48 animate-pulse rounded-lg bg-neutral-100"></div>
+  } @else if (store.detail(); as detail) {
+  <section class="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="text-base font-semibold text-neutral-900">{{ detail.folio }}</h2>
+      <app-leave-status-tag [status]="detail.status" />
+    </div>
+
+    <dl class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div>
+        <dt class="text-xs text-neutral-500">Empleado</dt>
+        <dd class="text-sm text-neutral-900">{{ detail.employeeName }} · {{ detail.employeeNumber }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-neutral-500">Departamento</dt>
+        <dd class="text-sm text-neutral-900">{{ detail.departmentName }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-neutral-500">Motivo</dt>
+        <dd class="text-sm text-neutral-900">{{ detail.reasonName }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-neutral-500">Tipo</dt>
+        <dd class="text-sm text-neutral-900">{{ leaveKindLabel(detail.kind) }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-neutral-500">Fecha</dt>
+        <dd class="text-sm text-neutral-900">{{ formatDate(detail.permissionDate) }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-neutral-500">Horario</dt>
+        <dd class="text-sm text-neutral-900">
+          {{ formatTime(detail.departureTime) }} – {{ formatTime(detail.returnTime) }}
+        </dd>
+      </div>
+      <div class="md:col-span-2">
+        <dt class="text-xs text-neutral-500">Descripción</dt>
+        <dd class="text-sm text-neutral-900">{{ detail.justification }}</dd>
+      </div>
+      @if (detail.denialComment) {
+      <div class="md:col-span-2">
+        <dt class="text-xs text-neutral-500">Motivo del rechazo</dt>
+        <dd class="text-sm text-rose-700">{{ detail.denialComment }}</dd>
+      </div>
+      }
+    </dl>
+
+    <p class="text-sm text-neutral-600">
+      @switch (detail.status) {
+      @case ('Approved') { La solicitud fue aprobada y quedó registrada. }
+      @case ('Denied') { La solicitud fue denegada. }
+      @case ('PendingManager') { En espera de autorización del gerente de área. }
+      @case ('PendingDirector') { En espera de autorización de dirección. }
+      @case ('PendingHumanResources') { En espera de que Recursos Humanos marque la solicitud como enterado. }
+      @default { En espera de que tu supervisor y, después, tu gerente autoricen la solicitud. }
+      }
+    </p>
+
+    @if (detail.isGroup) {
+    <div>
+      <h3 class="text-sm font-semibold text-neutral-800">Empleados</h3>
+      <ul class="mt-2 flex flex-col gap-1">
+        @for (member of detail.members; track member.employeeId) {
+        <li class="text-sm text-neutral-700">
+          @if (canDecide()) {
+          <label class="flex items-center gap-2">
+            <input type="checkbox" [checked]="kept().includes(member.employeeId)"
+              (change)="toggleMember(member.employeeId, $any($event.target).checked)" />
+            {{ member.employeeName }}
+          </label>
+          } @else {
+          {{ member.employeeName }} {{ member.included ? '' : '(retirado)' }}
+          }
+        </li>
+        }
+      </ul>
+    </div>
+    }
+
+    @if (canDecide() || canEmergency()) {
+    <div class="flex flex-col gap-3 border-t border-neutral-100 pt-4">
+      <textarea pTextarea rows="3" [ngModel]="comment()" (ngModelChange)="comment.set($event)"
+        placeholder="Comentario. Es obligatorio si rechazas."></textarea>
+      <div class="flex flex-wrap gap-2">
+        @if (canDecide()) {
+        <button pButton type="button" [loading]="store.saving()" (click)="decide(true)">
+          {{ detail.status === 'PendingHumanResources' ? 'Marcar enterado' : 'Aceptar' }}
+        </button>
+        <button pButton type="button" severity="danger" [loading]="store.saving()"
+          (click)="decide(false)">Rechazar</button>
+        }
+        @if (canEmergency()) {
+        <button pButton type="button" severity="warn" [loading]="store.saving()" (click)="decide(true, true)">Autorizar
+          emergencia</button>
+        }
+      </div>
+    </div>
+    }
+
+    @if (detail.decisions.length) {
+    <div>
+      <h3 class="text-sm font-semibold text-neutral-800">Autorizaciones</h3>
+      <ul class="mt-2 flex flex-col gap-2">
+        @for (decision of detail.decisions; track decision.decidedAt) {
+        <li class="rounded-md bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+          {{ decision.decidedByName }} · {{ decision.decidedAt | date: 'dd/MM/yyyy HH:mm' }}
+          @if (decision.comment) { · {{ decision.comment }} }
+        </li>
+        }
+      </ul>
+    </div>
+    }
+  </section>
+  } @else {
+  <section class="rounded-lg bg-white px-4 py-12 text-center">
+    <h2 class="text-base font-semibold text-neutral-800">Solicitud no encontrada</h2>
+    <button pButton type="button" class="mt-4" severity="secondary" (click)="back()">Volver al listado</button>
+  </section>
+  }
+</div>

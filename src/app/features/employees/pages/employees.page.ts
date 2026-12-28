@@ -12,6 +12,7 @@ import { SearchInputComponent } from "../../../shared/components/search-input/se
 import { PageHeaderService } from "../../../core/services/page-header.service";
 import { EmployeeStore } from "../stores/employee.store";
 import { Employee, EmployeeRequest } from "../models/employee.model";
+import { Job } from "../../configuration/models/job.model";
 import { JobStore } from "../../configuration/stores/job.store";
 import { DepartmentStore } from "../../configuration/stores/department.store";
 import { Pencil, Trash, PIcon } from '@primeicons/angular';
@@ -52,6 +53,20 @@ export class EmployeesPage implements OnInit {
         this.store.loadActive();
         this.jobStore.loadActive();
         this.departmentStore.loadActive();
+    }
+
+    protected onDepartmentChange(): void {
+        const jobId = this.form.controls.jobId.value;
+        if (jobId && !this.jobsForDepartment().some((job) => job.id === jobId)) {
+            this.form.controls.jobId.setValue('');
+        }
+    }
+
+    protected jobsForDepartment(): Job[] {
+        const departmentId = this.form.controls.departmentId.value;
+        const jobs = this.jobStore.jobs();
+        if (!departmentId) return jobs;
+        return jobs.filter((job) => !job.departmentId || job.departmentId === departmentId);
     }
 
     protected fullName(employee: Employee): string {

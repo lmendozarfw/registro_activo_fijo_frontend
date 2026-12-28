@@ -69,14 +69,13 @@ export const SOLUTIONS: SolutionConfig[] = [
     description: 'Gestiona permisos, vacaciones y ausencias de forma rápida y ordenada.',
     icon: 'file-edit',
     permission: SOLUTION_PERMISSIONS.permisos,
-    route: '/soluciones/permisos',
+    route: '/permisos/solicitud',
     theme: {
       tone: 'bg-neutral-100 text-neutral-700',
       gradient: 'from-neutral-950 via-neutral-800 to-neutral-600',
       accentText: 'text-neutral-300',
       accentSoft: 'bg-neutral-500/10 border-neutral-400/20',
     },
-    preview: true,
   },
   {
     code: 'activo-fijo',
