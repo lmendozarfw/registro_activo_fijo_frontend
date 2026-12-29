@@ -105,6 +105,7 @@ export class ReservationDialogComponent {
     title: this.fb.control('', {
       validators: [Validators.required, Validators.maxLength(200)],
     }),
+    location: this.fb.control('', {validators: [Validators.required]}),
     description: this.fb.control('', { validators: [Validators.maxLength(500)] }),
     attendeesCount: this.fb.control(1, { validators: [Validators.required, Validators.min(1)] }),
     assistantIds: this.fb.control<string[]>([]),
@@ -359,6 +360,7 @@ export class ReservationDialogComponent {
           endTime: format(reservation.endDate, 'HH:mm'),
           resourceId: reservation.meetingRoomId ?? reservation.multimediaKioskId ?? '',
           title: reservation.title,
+          location: reservation.location,
           description: reservation.description ?? '',
           attendeesCount: reservation.attendeesCount > 0 ? reservation.attendeesCount : 1,
           assistantIds: reservation.assistants.map((a) => a.idEmployee),
@@ -378,10 +380,12 @@ export class ReservationDialogComponent {
         endTime: this.padTime(hours + 1, minutes),
         resourceId: '',
         title: '',
+        location: '',
         description: '',
         attendeesCount: 1,
         assistantIds: [],
       });
+      this.form.controls.location.enable();
     });
   }
 
@@ -390,9 +394,27 @@ export class ReservationDialogComponent {
     this.form.controls.mode.setValue(mode);
   }
 
-  protected selectResource(resourceId: string): void {
+  protected selectResource(resourceId: string, data: any): void {
     if (this.isEdit()) return;
     this.form.controls.resourceId.setValue(resourceId);
+    console.log({data});
+    if (data.hasOwnProperty('location')) {
+      this.form.controls.location.setValue(data['location']);
+      this.form.controls.location.disable();
+    }
+  }
+
+  protected autoSelectLocation() {
+    if (this.isKiosk()) return;
+    const resourceId = this.form.controls.resourceId.value;
+    if (!resourceId) return;
+    const room = this.roomStore.reservableRooms().find(rr => rr.id === resourceId);
+    if (!room) return;
+    if (room.location) {
+      this.form.controls.location.setValue(room.location);
+      this.form.controls.location.disable();
+    }
+    console.log({resourceId});
   }
 
   protected selectSlot(slot: { start: Date; end: Date }): void {
@@ -432,10 +454,12 @@ export class ReservationDialogComponent {
     }
 
     const value = this.form.getRawValue();
+    console.log({value});
     const reservation = this.reservation();
     const assistants = this.buildAssistants();
     const payloadBase = {
       title: value.title.trim(),
+      location: value.location.trim(),
       description: value.description.trim() || null,
       startDate: this.start().toISOString(),
       endDate: this.end().toISOString(),
@@ -483,10 +507,12 @@ export class ReservationDialogComponent {
       endTime: '10:00',
       resourceId: '',
       title: '',
+      location: '',
       description: '',
       attendeesCount: 1,
       assistantIds: [],
     });
+    this.form.controls.location.enable();
   }
 
   protected readonly endMinTime = computed(() => {

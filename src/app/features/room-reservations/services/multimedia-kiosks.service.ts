@@ -97,6 +97,7 @@ export class MultimediaKiosksService {
     const body: Record<string, unknown> = {
       multimediaKioskId: data.multimediaKioskId,
       title: data.title,
+      location: data.location,
       description: data.description ?? null,
       startDate: data.startDate,
       endDate: data.endDate,

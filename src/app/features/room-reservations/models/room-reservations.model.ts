@@ -49,6 +49,7 @@ export interface ReservationDto {
   multimediaKioskName?: string | null;
   multimediaKioskColor?: string | null;
   title: string;
+  location: string;
   description: string | null;
   startDate: string;
   endDate: string;
@@ -160,6 +161,7 @@ export interface MultimediaKioskSelectorDto {
 export interface CreateKioskReservationRequest {
   multimediaKioskId: string;
   title: string;
+  location: string;
   description?: string | null;
   startDate: string;
   endDate: string;
