@@ -45,6 +45,11 @@
   .prompt-host { color: #7cc7ff; }
   .prompt-sign { color: var(--acc); font-weight: 700; }
   .prompt-cmd-text { color: #eef2f7; }
+
+  .prompt-sign {
+    margin-right: 4px;
+    margin-left: 2px;
+  }
 }
 
 h2 {
