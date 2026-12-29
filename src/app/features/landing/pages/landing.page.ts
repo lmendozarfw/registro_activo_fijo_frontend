@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PIcon } from '@primeicons/angular/p-icon';
@@ -20,7 +20,11 @@ import { PublicWeeklyMenuStore } from '../../weekly-menu/stores/public-weekly-me
 import { formatWeeklyMenuPeriod } from '../../weekly-menu/utils/weekly-menu.utils';
 import { AnimateOnScrollDirective } from '../../../core/directives/animate-on-scroll.directive';
 import { ParticlesCanvasComponent } from '../../../shared/components/particles/particles-canvas.component';
-import { SistemasTeInformaService, STI_MOCK_POSTS } from '../../../shared/components/tips';
+import { SistemasTeInformaService } from '../../../shared/components/tips';
+import { HubConnectionBuilder } from '@microsoft/signalr';
+import { environment } from '../../../../environments/environment';
+import { TipDetailDto } from '../../tips-admin/models/tip-admin.model';
+import { TipsAdminStore } from '../../tips-admin/stores/tips-admin.store';
 
 @Component({
   selector: 'app-landing-page',
@@ -38,8 +42,8 @@ import { SistemasTeInformaService, STI_MOCK_POSTS } from '../../../shared/compon
     SharePointAccessCardComponent,
     AnimateOnScrollDirective,
     ParticlesCanvasComponent
-],
-styles: [`
+  ],
+  styles: [`
   
   
 .footer-wave {
@@ -54,7 +58,7 @@ footer {
 
   `]
 })
-export class LandingPage implements OnInit {
+export class LandingPage implements OnInit, OnDestroy {
   protected readonly authStore = inject(AuthStore);
   protected readonly publicNews = inject(PublicNewsStore);
   protected readonly publicWeeklyMenu = inject(PublicWeeklyMenuStore);
@@ -65,6 +69,7 @@ export class LandingPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly qrScanner = viewChild(QrScannerComponent);
   private readonly sti = inject(SistemasTeInformaService);
+  private readonly tipStore = inject(TipsAdminStore);
 
   readonly menuOpen = signal(false);
   readonly loginMode = signal<'manual' | 'qr'>('manual');
@@ -112,13 +117,28 @@ export class LandingPage implements OnInit {
       : null;
   });
 
+  private readonly connection = new HubConnectionBuilder()
+    .withUrl(`${environment.apiUrl}/hubs/tips`)
+    .withAutomaticReconnect()
+    .build();
+
+  constructor() {
+    this.connection.on('PublishedTip', (tip: TipDetailDto) => {
+      this.tipStore.addClientTip(tip);
+      this.sti.showTip(tip);
+    });
+
+    void this.connection.start();
+  }
+
   ngOnInit(): void {
     void this.publicNews.loadFeatured(3);
     void this.publicWeeklyMenu.loadCurrent();
     void this.sharepointStore.load();
+  }
 
-    this.sti.setPosts(STI_MOCK_POSTS);
-    setTimeout(() => this.sti.notify(0), 3000);
+  ngOnDestroy(): void {
+    void this.connection.stop();
   }
 
   get userError(): string | null {

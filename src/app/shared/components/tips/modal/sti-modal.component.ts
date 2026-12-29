@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { StiRatingComponent } from '../rating/sti-rating.component';
-import { stiFormatDate } from '../sti.models';
+import { stiCategory, stiCommand, stiFormatDate, stiTypeLabel } from '../sti.models';
 import { SistemasTeInformaService } from '../sti.service';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), textarea, [tabindex="0"]';
@@ -21,7 +21,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), texta
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.open]': 'sti.modalOpen()',
-    '[attr.data-cat]': 'post()?.category',
+    '[attr.data-cat]': 'category()',
     '[attr.aria-hidden]': 'sti.modalOpen() ? null : "true"',
     '(mousedown)': 'onBackdrop($event)',
     '(document:keydown)': 'onKeydown($event)',
@@ -32,15 +32,24 @@ export class StiModalComponent {
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly post = this.sti.current;
+  protected readonly tip = this.sti.tip;
   protected readonly date = computed(() => {
-    const p = this.post();
-    return p ? stiFormatDate(p.publishedAt) : '';
+    const tip = this.tip();
+    return tip ? stiFormatDate(tip.publicationDate) : '';
   });
-  protected readonly rating = computed(() => {
-    const p = this.post();
-    return p ? this.sti.ratings()[p.id] ?? null : null;
+  protected readonly category = computed(() => {
+    const tip = this.tip();
+    return tip ? stiCategory(tip.type) : '';
   });
+  protected readonly typeLabel = computed(() => {
+    const tip = this.tip();
+    return tip ? stiTypeLabel(tip.type) : '';
+  });
+  protected readonly command = computed(() => {
+    const tip = this.tip();
+    return tip ? stiCommand(tip) : '';
+  });
+  protected readonly ratings = computed(() => this.tip()?.ratings ?? []);
 
   private readonly term = viewChild<ElementRef<HTMLElement>>('term');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
@@ -55,7 +64,7 @@ export class StiModalComponent {
     });
 
     effect(() => {
-      this.post();
+      this.tip();
       untracked(() => setTimeout(() => this.scrollToTop()));
     });
 

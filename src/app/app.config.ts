@@ -15,7 +15,6 @@ import { MessageService } from 'primeng/api';
 import { provideEchartsCore } from 'ngx-echarts';
 import { authInterceptor } from './features/auth/interceptors/auth.interceptor';
 import { AuthStore } from './features/auth/stores/auth.store';
-import { provideSistemasTeInforma } from './shared/components/tips';
 
 registerLocaleData(localeEs);
 
@@ -72,6 +71,5 @@ export const appConfig: ApplicationConfig = {
         'eyJpZCI6IjhjY2MwMWZjLTAxMzgtNGYxZC1iMDlkLTQ2MGYyN2Q0ZTk0NSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3ODI4NTMzODQsImV4cCI6MTgxNDM4OTM4NH0.5X1GwjVS-s0_fDC5XCzABHltbeIeRXqYFiQyrIuL6CK2mdQe8bA_c6CF6xQtxxwFzjztmAW_RlHBw-8IRxf7CA',
     }),
     MessageService,
-    provideSistemasTeInforma(),
   ],
 };

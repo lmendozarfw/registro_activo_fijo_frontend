@@ -1,4 +1,4 @@
-@if (post(); as p) {
+@if (tip(); as p) {
   <div #term class="terminal" role="dialog" aria-modal="true" aria-labelledby="sti-term-title">
     <header class="terminal-head">
       <div class="titlebar">
@@ -18,31 +18,25 @@
           <span class="prompt-user">sistemas</span><span class="prompt-at">@</span><span class="prompt-host">raudal</span>
           <span class="prompt-path">:~/consejos</span>
           <span class="prompt-sign">$</span>
-          <span class="prompt-cmd">cat {{ p.slug }}</span>
+          <span class="prompt-cmd">{{ command() }}</span>
           <span class="cursor"></span>
         </p>
         <div class="meta">
-          <span class="tag">{{ p.categoryLabel }}</span>
+          <span class="tag">{{ typeLabel() }}</span>
           <span class="meta-text">
-            <time [attr.datetime]="p.publishedAt">{{ date() }}</time>
-            <span aria-hidden="true">·</span>
-            {{ p.readingMinutes }} min de lectura
+            <time [attr.datetime]="p.publicationDate">{{ date() }}</time>
           </span>
         </div>
         <h1 id="sti-term-title" class="title">{{ p.title }}</h1>
+        <p class="resume">{{ p.resume }}</p>
       </div>
     </header>
 
     <div #body class="terminal-body" tabindex="0" aria-label="Contenido del comunicado">
       <div class="content-wrap">
-        <article class="content" [innerHTML]="p.html"></article>
+        <article class="content" [innerHTML]="p.message"></article>
 
-        <sti-rating
-          [postId]="p.id"
-          [rating]="rating()"
-          (rated)="sti.rate(p.id, $event)"
-          (cleared)="sti.clearRating(p.id)"
-        />
+        <sti-rating [ratings]="ratings()" />
       </div>
     </div>
   </div>

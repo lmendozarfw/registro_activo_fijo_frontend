@@ -1,29 +1,30 @@
-import { InjectionToken, Provider } from '@angular/core';
+import { TipTypeEnum } from '../../../features/tips-admin/enums';
+import { tipTypeLabel } from '../../../features/tips-admin/utils/tip.utils';
 
-/**
- * Categorías conocidas. Cualquier otro valor se acepta y usa el acento por defecto,
- * así el módulo de administración puede crear categorías nuevas sin tocar el código.
- */
-export type StiKnownCategory = 'sabias' | 'seguridad' | 'recomendacion' | 'tutorial';
-
-export interface StiPost {
-  id: string;
-  category: StiKnownCategory | (string & {});
-  categoryLabel: string;
-  /** Nombre de "archivo" que se muestra en la barra de la terminal, p. ej. `atajos-windows.md`. */
-  slug: string;
-  title: string;
-  excerpt: string;
-  /** Fecha ISO 8601. */
-  publishedAt: string;
-  readingMinutes: number;
-  /** HTML enriquecido generado por el editor del módulo interno. */
-  html: string;
+export interface StiTipRating {
+  id?: string;
+  tipId: string;
+  anonymousUserId: string;
+  rating: number;
+  message?: string | null;
+  gradingDate: string;
+  updatedAt: string;
 }
 
-export interface StiRating {
-  value: number;
-  comment: string;
+export interface StiTip {
+  id?: string;
+  type: TipTypeEnum | (string & {});
+  title: string;
+  resume: string;
+  message: string;
+  publicationDate: string;
+  isPublished?: boolean;
+  active: boolean;
+  showOnLandingPage: boolean;
+  sendViaEmail: boolean;
+  ratings: StiTipRating[];
+  averageRating?: number;
+  ratingsCount?: number;
 }
 
 export interface StiLevel {
@@ -39,30 +40,56 @@ export const STI_LEVELS: readonly StiLevel[] = [
   { value: 5, label: 'Imprescindible' },
 ];
 
-export interface StiConfig {
-  /** GET que devuelve `StiPost[]`. */
-  postsUrl?: string;
-  /** POST que recibe `{ postId, value, comment }`. */
-  feedbackUrl?: string;
-  /** Milisegundos que el toast permanece visible. Por defecto 14000. */
-  toastDuration?: number;
+const CATEGORY_BY_TYPE: Record<string, string> = {
+  [TipTypeEnum.DID_YOU_KNOW]: 'sabias',
+  [TipTypeEnum.SECURITY]: 'seguridad',
+  [TipTypeEnum.RECOMMENDATION]: 'recomendacion',
+  [TipTypeEnum.TUTORIAL]: 'tutorial',
+};
+
+export function stiTypeLabel(type: StiTip['type']): string {
+  return tipTypeLabel(type as TipTypeEnum);
 }
 
-export const STI_CONFIG = new InjectionToken<StiConfig>('STI_CONFIG');
+export function stiCategory(type: StiTip['type']): string {
+  return CATEGORY_BY_TYPE[type] ?? '';
+}
 
-export function provideSistemasTeInforma(config: StiConfig = {}): Provider {
-  return { provide: STI_CONFIG, useValue: config };
+export function stiCommand(tip: StiTip): string {
+  const suffix = tip.id ? `-${tip.id.slice(0, 8)}` : '';
+  return `cat consejo${suffix}.md`;
+}
+
+export function stiRatingSummary(ratings: readonly StiTipRating[] = []): {
+  average: number;
+  count: number;
+} {
+  const count = ratings.length;
+  return {
+    average: count
+      ? ratings.reduce((sum, item) => sum + Number(item.rating), 0) / count
+      : 0,
+    count,
+  };
+}
+
+export function stiLevelLabel(value: number): string {
+  const index = Math.max(1, Math.min(STI_LEVELS.length, Math.round(value))) - 1;
+  return STI_LEVELS[index].label;
 }
 
 export function stiMeter(value: number): string {
-  return '█'.repeat(value) + '░'.repeat(STI_LEVELS.length - value);
+  const filled = Math.max(0, Math.min(STI_LEVELS.length, Math.round(value)));
+  return '█'.repeat(filled) + '░'.repeat(STI_LEVELS.length - filled);
 }
 
 const relativeFormatter = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
 const dateFormatter = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function stiRelativeTime(iso: string, now = Date.now()): string {
-  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  const date = new Date(iso).getTime();
+  if (Number.isNaN(date)) return '';
+  const seconds = Math.round((date - now) / 1000);
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['year', 31536000], ['month', 2592000], ['week', 604800],
     ['day', 86400], ['hour', 3600], ['minute', 60],
@@ -74,5 +101,7 @@ export function stiRelativeTime(iso: string, now = Date.now()): string {
 }
 
 export function stiFormatDate(iso: string): string {
-  return dateFormatter.format(new Date(iso)).replace('.', '');
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return dateFormatter.format(date).replace('.', '');
 }

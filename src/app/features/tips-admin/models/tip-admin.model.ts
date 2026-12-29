@@ -1,22 +1,43 @@
-export type TipAudience = 'landing' | 'landing_and_email';
+import { TipTypeEnum } from '../enums';
 
-export interface TipAdminDto {
+export interface TipListDto {
   id: string;
   title: string;
-  excerpt: string;
-  category: string;
-  categoryLabel: string;
-  slug: string;
-  content: string;
-  publishAt: string;
-  expiresAt: string | null;
-  audience: TipAudience;
-  sendEmail: boolean;
+  resume: string;
+  type: TipTypeEnum;
+  publicationDate: string;
   active: boolean;
-  createdAt: string;
+  showOnLandingPage: boolean;
+  sendViaEmail: boolean;
+  averageRating: number;
+  ratingsCount: number;
 }
 
-export interface TipAdminListQuery {
+export interface TipRatingDto {
+  id: string;
+  tipId: string;
+  anonymousUserId: string;
+  rating: number;
+  message?: string;
+  gradingDate: string;
+  updatedAt: string;
+}
+
+export interface TipDetailDto extends TipListDto {
+  message: string;
+  ratings: TipRatingDto[];
+}
+
+export type TipTypeFilter = TipTypeEnum | 'All';
+
+export type TipActiveFilter = 'All' | 'Active' | 'Inactive';
+
+export type TipLandingFilter = 'All' | 'true' | 'false';
+
+export interface TipListQuery {
+  type?: TipTypeEnum;
+  active?: boolean;
+  showOnLandingPage?: boolean;
   search?: string;
   skip: number;
   take: number;
@@ -24,13 +45,10 @@ export interface TipAdminListQuery {
 
 export interface SaveTipRequest {
   title: string;
-  excerpt: string;
-  category: string;
-  categoryLabel: string;
-  content: string;
-  publishAt: string;
-  expiresAt: string | null;
-  audience: TipAudience;
-  sendEmail: boolean;
-  active: boolean;
+  resume: string;
+  type: TipTypeEnum;
+  message: string;
+  publicationDate: string;
+  showOnLandingPage: boolean;
+  sendViaEmail: boolean;
 }

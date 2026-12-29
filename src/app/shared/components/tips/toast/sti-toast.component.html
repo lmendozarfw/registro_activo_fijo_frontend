@@ -4,14 +4,14 @@
   aria-live="polite"
   aria-atomic="true"
   [class.show]="sti.toastVisible()"
-  [attr.data-cat]="post()?.category"
+  [attr.data-cat]="category()"
   [attr.inert]="sti.toastVisible() ? null : ''"
   (mouseenter)="onEnter()"
   (mouseleave)="hovered.set(false)"
   (focusin)="onEnter()"
   (focusout)="hovered.set(false)"
 >
-  @if (post(); as p) {
+  @if (tip(); as p) {
     <div class="toast-head">
       <div class="window-dots" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -29,16 +29,16 @@
         <span class="prompt-user">sistemas</span><span class="prompt-at">@</span><span class="prompt-host">raudal</span>
         <span class="prompt-path">:~</span>
         <span class="prompt-sign">$</span>
-        <span class="prompt-cmd">cat {{ p.slug }}</span>
+        <span class="prompt-cmd">{{ command() }}</span>
         <span class="cursor"></span>
       </p>
       <p class="toast-title">{{ p.title }}</p>
-      <p class="toast-excerpt">{{ p.excerpt }}</p>
+      <p class="toast-excerpt">{{ p.resume }}</p>
 
       <div class="toast-foot">
         <div class="toast-meta">
-          <span class="tag">{{ p.categoryLabel }}</span>
-          <time [attr.datetime]="p.publishedAt">{{ ago() }}</time>
+          <span class="tag">{{ typeLabel() }}</span>
+          <time [attr.datetime]="p.publicationDate">{{ ago() }}</time>
         </div>
         <button type="button" class="read-btn" (click)="sti.open()">
           Leer más

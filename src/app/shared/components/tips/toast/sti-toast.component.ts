@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { stiRelativeTime } from '../sti.models';
+import { stiCategory, stiCommand, stiRelativeTime, stiTypeLabel } from '../sti.models';
 import { SistemasTeInformaService } from '../sti.service';
 
 @Component({
@@ -15,10 +15,22 @@ export class StiToastComponent {
   /** Tiempo que permanece visible tras dejar de pasar el cursor por encima. */
   readonly resumeDelay = input(6000);
 
-  protected readonly post = this.sti.current;
+  protected readonly tip = this.sti.tip;
   protected readonly ago = computed(() => {
-    const p = this.post();
-    return p ? stiRelativeTime(p.publishedAt) : '';
+    const tip = this.tip();
+    return tip ? stiRelativeTime(tip.publicationDate) : '';
+  });
+  protected readonly category = computed(() => {
+    const tip = this.tip();
+    return tip ? stiCategory(tip.type) : '';
+  });
+  protected readonly typeLabel = computed(() => {
+    const tip = this.tip();
+    return tip ? stiTypeLabel(tip.type) : '';
+  });
+  protected readonly command = computed(() => {
+    const tip = this.tip();
+    return tip ? stiCommand(tip) : '';
   });
 
   protected readonly hovered = signal(false);
@@ -26,7 +38,7 @@ export class StiToastComponent {
 
   constructor() {
     effect(() => {
-      this.post();
+      this.tip();
       untracked(() => this.interacted.set(false));
     });
 

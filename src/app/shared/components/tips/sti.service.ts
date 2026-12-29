@@ -1,83 +1,98 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { STI_CONFIG, StiPost, StiRating } from './sti.models';
+import { Injectable, OnDestroy, computed, signal } from '@angular/core';
+import { StiTip } from './sti.models';
+
+const TOAST_TRANSITION_MS = 280;
 
 @Injectable({ providedIn: 'root' })
-export class SistemasTeInformaService {
-  private readonly http = inject(HttpClient, { optional: true });
-  private readonly config = inject(STI_CONFIG, { optional: true }) ?? {};
-
-  readonly posts = signal<StiPost[]>([]);
-  readonly currentIndex = signal(0);
-  readonly current = computed<StiPost | null>(() => this.posts()[this.currentIndex()] ?? null);
-  readonly hasPrev = computed(() => this.currentIndex() > 0);
-  readonly hasNext = computed(() => this.currentIndex() < this.posts().length - 1);
-
+export class SistemasTeInformaService implements OnDestroy {
+  readonly tip = signal<StiTip | null>(null);
   readonly toastVisible = signal(false);
   readonly modalOpen = signal(false);
-  readonly ratings = signal<Record<string, StiRating>>({});
 
-  readonly toastDuration = this.config.toastDuration ?? 14000;
+  readonly toastDuration = 14000;
 
-  setPosts(posts: StiPost[]): void {
-    this.posts.set(posts);
-    this.currentIndex.set(0);
+  private readonly queue = signal<StiTip[]>([]);
+  readonly pendingCount = computed(() => this.queue().length);
+
+  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
+  private revealFrame: number | null = null;
+  private presenting = false;
+
+  showTip(tip: StiTip): void {
+    this.queue.update((items) => [...items, tip]);
+    this.pump();
   }
 
-  /** Carga los comunicados desde `postsUrl` y muestra el toast del más reciente. */
-  load(): void {
-    if (!this.http || !this.config.postsUrl) return;
-    this.http.get<StiPost[]>(this.config.postsUrl).subscribe({
-      next: (posts) => {
-        this.setPosts(posts);
-        if (posts.length) this.notify(0);
-      },
-      error: (err) => console.error('[sti] No se pudieron cargar los comunicados', err),
-    });
-  }
-
-  notify(index = 0): void {
-    if (!this.posts()[index]) return;
-    this.currentIndex.set(index);
-    this.toastVisible.set(false);
-    if (typeof requestAnimationFrame === 'undefined') {
-      this.toastVisible.set(true);
+  notify(): void {
+    if (this.toastVisible() || this.modalOpen() || this.transitionTimer || this.presenting || !this.tip()) {
       return;
     }
-    requestAnimationFrame(() => requestAnimationFrame(() => this.toastVisible.set(true)));
+    this.reveal();
   }
 
   dismissToast(): void {
+    if (!this.toastVisible()) return;
+    this.presenting = false;
     this.toastVisible.set(false);
+    this.scheduleNext();
   }
 
-  open(index = this.currentIndex()): void {
-    this.currentIndex.set(index);
+  open(): void {
+    this.presenting = false;
     this.toastVisible.set(false);
     this.modalOpen.set(true);
   }
 
   close(): void {
     this.modalOpen.set(false);
+    this.scheduleNext();
   }
 
-  prev(): void {
-    if (this.hasPrev()) this.currentIndex.update((i) => i - 1);
+  ngOnDestroy(): void {
+    if (this.transitionTimer !== null) clearTimeout(this.transitionTimer);
+    if (this.revealFrame !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.revealFrame);
+    }
   }
 
-  next(): void {
-    if (this.hasNext()) this.currentIndex.update((i) => i + 1);
+  private pump(): void {
+    if (
+      this.toastVisible() ||
+      this.modalOpen() ||
+      this.transitionTimer ||
+      this.presenting ||
+      this.queue().length === 0
+    ) {
+      return;
+    }
+    const [next, ...rest] = this.queue();
+    this.queue.set(rest);
+    this.tip.set(next);
+    this.presenting = true;
+    this.reveal();
   }
 
-  rate(postId: string, rating: StiRating): void {
-    this.ratings.update((all) => ({ ...all, [postId]: rating }));
-    if (!this.http || !this.config.feedbackUrl) return;
-    this.http.post(this.config.feedbackUrl, { postId, ...rating }).subscribe({
-      error: (err) => console.error('[sti] No se pudo registrar la calificación', err),
+  private reveal(): void {
+    this.toastVisible.set(false);
+    if (typeof requestAnimationFrame === 'undefined') {
+      this.presenting = false;
+      this.toastVisible.set(true);
+      return;
+    }
+    this.revealFrame = requestAnimationFrame(() => {
+      this.revealFrame = requestAnimationFrame(() => {
+        this.revealFrame = null;
+        this.presenting = false;
+        if (!this.modalOpen()) this.toastVisible.set(true);
+      });
     });
   }
 
-  clearRating(postId: string): void {
-    this.ratings.update(({ [postId]: _removed, ...rest }) => rest);
+  private scheduleNext(): void {
+    if (this.transitionTimer !== null || this.modalOpen() || this.queue().length === 0) return;
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
+      this.pump();
+    }, TOAST_TRANSITION_MS);
   }
 }
