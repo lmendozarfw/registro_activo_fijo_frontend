@@ -1,29 +1,41 @@
 @if (post(); as p) {
-  <div #term class="term" role="dialog" aria-modal="true" aria-labelledby="sti-term-title">
-    <header class="term-head">
+  <div #term class="terminal" role="dialog" aria-modal="true" aria-labelledby="sti-term-title">
+    <header class="terminal-head">
       <div class="titlebar">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="tabname">~/comunicados/<b>{{ p.slug }}</b></span>
-        <button #closeBtn type="button" class="term-close" aria-label="Cerrar comunicado" (click)="sti.close()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        <div class="window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="window-title">Sistemas te informa</p>
+        <button #closeBtn type="button" class="close-btn" aria-label="Cerrar comunicado" (click)="sti.close()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
         </button>
       </div>
+
       <div class="head-main">
-        <div class="cmd" aria-hidden="true">
-          <span class="u">sistemas&#64;intranet</span>:~$ <span class="c">cat {{ p.slug }}</span><span class="caret"></span>
-        </div>
-        <div class="head-row">
+        <p class="prompt" aria-hidden="true">
+          <span class="prompt-user">sistemas</span><span class="prompt-at">@</span><span class="prompt-host">raudal</span>
+          <span class="prompt-path">:~/consejos</span>
+          <span class="prompt-sign">$</span>
+          <span class="prompt-cmd">cat {{ p.slug }}</span>
+          <span class="cursor"></span>
+        </p>
+        <div class="meta">
           <span class="tag">{{ p.categoryLabel }}</span>
-          <span><time [attr.datetime]="p.publishedAt">{{ date() }}</time> · {{ p.readingMinutes }} min</span>
+          <span class="meta-text">
+            <time [attr.datetime]="p.publishedAt">{{ date() }}</time>
+            <span aria-hidden="true">·</span>
+            {{ p.readingMinutes }} min de lectura
+          </span>
         </div>
-        <h1 id="sti-term-title" class="term-title">{{ p.title }}</h1>
+        <h1 id="sti-term-title" class="title">{{ p.title }}</h1>
       </div>
     </header>
 
-    <div #body class="term-body" tabindex="0" aria-label="Contenido del comunicado">
-      <div class="rt-wrap">
-        <!-- Angular sanitiza este HTML: elimina scripts, estilos en línea y atributos no permitidos. -->
-        <article class="rt" [innerHTML]="p.html"></article>
+    <div #body class="terminal-body" tabindex="0" aria-label="Contenido del comunicado">
+      <div class="content-wrap">
+        <article class="content" [innerHTML]="p.html"></article>
 
         <sti-rating
           [postId]="p.id"

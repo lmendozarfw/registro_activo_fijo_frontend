@@ -1,7 +1,12 @@
 <section class="rate" aria-labelledby="sti-rate-title">
-  <p class="rate-cmd" aria-hidden="true"><span class="p">$</span> sti feedback --id={{ postId() }}</p>
-  <h2 id="sti-rate-title">¿Qué tan útil te fue este consejo?</h2>
-  <p class="rate-sub">Tu respuesta es anónima y ayuda a Sistemas a mejorar los próximos comunicados.</p>
+  <p class="rate-cmd" aria-hidden="true">
+    <span class="prompt-user">sistemas</span><span class="prompt-at">@</span><span class="prompt-host">raudal</span>
+    <span class="prompt-path">:~/consejos</span>
+    <span class="prompt-sign">$</span>
+    <span class="prompt-cmd-text">feedback --post {{ postId() }}</span>
+  </p>
+  <h2 id="sti-rate-title">¿Te fue útil este consejo?</h2>
+  <p class="rate-sub">Tu respuesta ayuda a que el área de sistemas comparta mejores tips.</p>
 
   @if (rating(); as r) {
     <pre class="done" ngPreserveWhitespaces><span class="ok">[OK]</span> feedback registrado

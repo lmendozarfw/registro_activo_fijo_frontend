@@ -1,35 +1,36 @@
 @use 'sass:list';
 
-// acento, fondo suave, tinta sobre fondo suave
 $categories: (
-  sabias: (#c98a12, #fbf2de, #7a5208),
-  seguridad: (#d2453b, #fceae8, #8f241c),
-  recomendacion: (#14937f, #e2f3ef, #0b5d50),
-  tutorial: (#2f6feb, #e7eefd, #1a47a8),
+  sabias: (#f2c94c, #3a3218, #f7d97a),
+  seguridad: (#ff6b6b, #3a1f22, #ff9a9a),
+  recomendacion: (#4fd1a5, #18352d, #8be3c5),
+  tutorial: (#6ea8ff, #1d2d45, #a9c8ff),
 );
 
 @mixin base-tokens {
-  --sti-ink: #0f1724;
-  --sti-ink-2: #172234;
-  --sti-ink-line: #25324a;
-  --sti-ink-mute: #8592aa;
-  --sti-ink-text: #e6eaf2;
-  --sti-paper: #fafaf7;
-  --sti-paper-2: #f0f1ec;
-  --sti-line: #e0e2db;
-  --sti-text: #1c2433;
-  --sti-text-mute: #5b6577;
-  --sti-brand: #2f6feb;
-  --sti-ok: #1f9d6b;
-  --sti-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --sti-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sti-bg: #14161c;
+  --sti-bg-elevated: #1b1e26;
+  --sti-bg-soft: #20242e;
+  --sti-line: #2d3340;
+  --sti-text: #e7e9ee;
+  --sti-text-mute: #9aa3b2;
+  --sti-accent: #7cc7ff;
+  --sti-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --sti-paper: #1b1e26;
+  --sti-paper-2: #14171e;
+  --sti-ink: #0f1117;
+  --sti-ink-2: #1a1f29;
+  --sti-ink-line: #2d3340;
+  --sti-ink-mute: #8f98a8;
+  --sti-ink-text: #e7e9ee;
+  --sti-brand: #7cc7ff;
 }
 
-// Se aplica sobre el elemento que lleva [data-cat]. Categorías desconocidas usan el acento por defecto.
 @mixin category-vars {
-  --acc: #2f6feb;
-  --acc-soft: #e7eefd;
-  --acc-ink: #1a47a8;
+  --acc: #7cc7ff;
+  --acc-soft: #1d2d45;
+  --acc-ink: #a9c8ff;
   @each $name, $c in $categories {
     &[data-cat='#{$name}'] {
       --acc: #{list.nth($c, 1)};
@@ -39,74 +40,7 @@ $categories: (
   }
 }
 
-@mixin tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px 3px 7px;
-  border-radius: 6px;
-  font-family: var(--sti-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-  background: var(--acc-soft);
-  color: var(--acc-ink);
-  white-space: nowrap;
-
-  &::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 2px;
-    background: var(--acc);
-  }
-}
-
-@mixin btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-family: var(--sti-mono);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  background: var(--sti-ink);
-  color: #fff;
-
-  &:hover {
-    background: var(--sti-ink-2);
-  }
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  &:focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
-  }
-}
-
-@mixin icon-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  border: 0;
-  background: transparent;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--sti-ink-mute);
-
-  &:hover {
-    background: var(--sti-ink-2);
-    color: #fff;
-  }
+@mixin focus-ring {
   &:focus-visible {
     outline: 2px solid var(--acc);
     outline-offset: 2px;

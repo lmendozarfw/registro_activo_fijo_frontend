@@ -13,23 +13,36 @@
 >
   @if (post(); as p) {
     <div class="toast-head">
-      <span class="pr" aria-hidden="true">&gt;_</span><b>sistemas</b><span>te informa</span>
-      <span class="spacer"></span>
-      <button type="button" class="icon-btn" aria-label="Descartar aviso" (click)="sti.dismissToast()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      <div class="window-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="window-title">Sistemas te informa</p>
+      <button type="button" class="close-btn" aria-label="Descartar aviso" (click)="sti.dismissToast()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
+
     <div class="toast-body">
+      <p class="prompt" aria-hidden="true">
+        <span class="prompt-user">sistemas</span><span class="prompt-at">@</span><span class="prompt-host">raudal</span>
+        <span class="prompt-path">:~</span>
+        <span class="prompt-sign">$</span>
+        <span class="prompt-cmd">cat {{ p.slug }}</span>
+        <span class="cursor"></span>
+      </p>
       <p class="toast-title">{{ p.title }}</p>
       <p class="toast-excerpt">{{ p.excerpt }}</p>
+
       <div class="toast-foot">
         <div class="toast-meta">
           <span class="tag">{{ p.categoryLabel }}</span>
           <time [attr.datetime]="p.publishedAt">{{ ago() }}</time>
         </div>
-        <button type="button" class="btn-primary" (click)="sti.open()">
+        <button type="button" class="read-btn" (click)="sti.open()">
           Leer más
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          <span aria-hidden="true">↗</span>
         </button>
       </div>
     </div>

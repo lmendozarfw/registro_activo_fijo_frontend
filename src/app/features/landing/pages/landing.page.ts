@@ -20,6 +20,7 @@ import { PublicWeeklyMenuStore } from '../../weekly-menu/stores/public-weekly-me
 import { formatWeeklyMenuPeriod } from '../../weekly-menu/utils/weekly-menu.utils';
 import { AnimateOnScrollDirective } from '../../../core/directives/animate-on-scroll.directive';
 import { ParticlesCanvasComponent } from '../../../shared/components/particles/particles-canvas.component';
+import { SistemasTeInformaService, STI_MOCK_POSTS } from '../../../shared/components/tips';
 
 @Component({
   selector: 'app-landing-page',
@@ -63,6 +64,7 @@ export class LandingPage implements OnInit {
   private readonly permissions = inject(PermissionsService);
   private readonly toast = inject(ToastService);
   private readonly qrScanner = viewChild(QrScannerComponent);
+  private readonly sti = inject(SistemasTeInformaService);
 
   readonly menuOpen = signal(false);
   readonly loginMode = signal<'manual' | 'qr'>('manual');
@@ -114,6 +116,9 @@ export class LandingPage implements OnInit {
     void this.publicNews.loadFeatured(3);
     void this.publicWeeklyMenu.loadCurrent();
     void this.sharepointStore.load();
+
+    this.sti.setPosts(STI_MOCK_POSTS);
+    setTimeout(() => this.sti.notify(0), 3000);
   }
 
   get userError(): string | null {

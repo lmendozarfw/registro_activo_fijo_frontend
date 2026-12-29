@@ -28,7 +28,7 @@ import { STI_MOCK_POSTS } from './sti-mock-posts';
     <sti-modal />
   `,
   styles: `
-    .panel { display: flex; flex-direction: column; gap: 6px; max-width: 360px; padding: 20px; background: #fff; border: 1px solid #e0e2db; border-radius: 12px; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1c2433; }
+    .panel { display: flex; flex-direction: column; gap: 6px; max-width: 360px; padding: 20px; background: #fff; border: 1px solid #e0e2db; border-radius: 12px; font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; color: #1c2433; }
     h2 { margin: 0; font-size: 16px; }
     p { margin: 0; color: #5b6577; font-size: 14px; line-height: 1.55; }
     .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
