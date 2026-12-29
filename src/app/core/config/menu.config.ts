@@ -76,6 +76,12 @@ export const ACTIVO_FIJO_MENU: MenuItem[] = [
     route: '/app/my-credentials',
   },
   {
+    key: 'tips',
+    label: 'Consejos',
+    icon: 'lightbulb',
+    route: '/app/consejos',
+  },
+  {
     key: 'reports',
     label: 'Reportes',
     icon: 'file-pdf',

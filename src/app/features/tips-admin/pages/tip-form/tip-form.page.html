@@ -1,0 +1,122 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-lg font-semibold text-neutral-900">{{ isEditing() ? 'Editar consejo' : 'Nuevo consejo' }}</h1>
+      <p class="max-w-2xl text-sm text-neutral-600">
+        Configura el contenido del consejo, su vigencia y dónde se mostrará.
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button pButton type="button" severity="secondary" (click)="cancel()">Volver</button>
+      <button pButton type="button" (click)="save()">Guardar</button>
+    </div>
+  </div>
+
+  @if (isEditing() && store.detailLoading() && !store.detail()) {
+    <div class="space-y-3">
+      <div class="h-40 animate-pulse rounded-lg bg-neutral-100"></div>
+      <div class="h-80 animate-pulse rounded-lg bg-neutral-100"></div>
+    </div>
+  } @else {
+    <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="save()">
+      <section class="flex flex-col gap-4 rounded-lg bg-white p-4 border border-neutral-200/80">
+        <div>
+          <h2 class="text-sm font-semibold text-neutral-800">Contenido del consejo</h2>
+          <p class="text-xs text-neutral-500">Información que verá el usuario en el aviso y al abrirlo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Título</app-form-label>
+            <input pInputText formControlName="title" maxlength="150" class="w-full" placeholder="Ej. Recupera una versión anterior de Excel" />
+            @if (submitted() && form.controls.title.invalid) {
+              <span class="text-xs text-red-600">El título es obligatorio.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Categoría</app-form-label>
+            <p-select formControlName="category" [options]="categories" optionLabel="label" optionValue="value" appendTo="body" class="w-full" />
+          </div>
+
+          <div class="flex flex-col gap-1.5 md:col-span-2">
+            <app-form-label required>Resumen</app-form-label>
+            <textarea pTextarea formControlName="excerpt" rows="2" maxlength="220" class="w-full" placeholder="Texto corto que se mostrará en el toast"></textarea>
+            @if (submitted() && form.controls.excerpt.invalid) {
+              <span class="text-xs text-red-600">El resumen es obligatorio.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Fecha de publicación</app-form-label>
+            <p-datepicker formControlName="publishAt" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy" appendTo="body" class="w-full" />
+            @if (submitted() && form.controls.publishAt.invalid) {
+              <span class="text-xs text-red-600">La fecha de publicación es obligatoria.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <app-form-label>Fecha de finalización</app-form-label>
+            <p-datepicker formControlName="expiresAt" [showTime]="true" hourFormat="24" dateFormat="dd/mm/yy" appendTo="body" class="w-full" [showClear]="true" />
+            <span class="text-xs text-neutral-500">Opcional. Dejará de mostrarse al vencer.</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5 md:col-span-2">
+            <app-form-label required>Contenido</app-form-label>
+            <p-editor
+              formControlName="content"
+              [style]="{ height: '320px' }"
+              [invalid]="submitted() && form.controls.content.invalid"
+            />
+            @if (submitted() && form.controls.content.invalid) {
+              <span class="text-xs text-red-600">El contenido es obligatorio.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3 rounded-lg bg-white p-4 border border-neutral-200/80">
+        <div>
+          <h2 class="text-sm font-semibold text-neutral-800">Estado del consejo</h2>
+          <p class="text-xs text-neutral-500">Controla si este consejo puede mostrarse a los usuarios.</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 rounded-lg border border-neutral-200 px-3 py-3">
+          <div>
+            <label for="tip-active" class="text-sm font-medium text-neutral-800">Consejo activo</label>
+            <p class="text-xs text-neutral-500">Si está desactivado, no se mostrará aunque esté dentro del rango de fechas.</p>
+          </div>
+          <p-toggleswitch formControlName="active" inputId="tip-active" />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3 rounded-lg bg-white p-4 border border-neutral-200/80">
+        <div>
+          <h2 class="text-sm font-semibold text-neutral-800">Canales de publicación</h2>
+          <p class="text-xs text-neutral-500">Define dónde se mostrará este consejo.</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 rounded-lg border border-neutral-200 px-3 py-3">
+          <div>
+            <p class="text-sm font-medium text-neutral-800">Mostrar en landing page</p>
+            <p class="text-xs text-neutral-500">Se mostrará como tip en la landing cuando esté vigente.</p>
+          </div>
+          <span class="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700">Siempre activo</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 rounded-lg border border-neutral-200 px-3 py-3">
+          <div>
+            <p class="text-sm font-medium text-neutral-800">Enviar por correo electrónico</p>
+            <p class="text-xs text-neutral-500">Al publicar/enviar, se mandará a todos los correos (próximamente).</p>
+          </div>
+          <p-toggleswitch formControlName="sendEmail" inputId="tip-send-email" />
+        </div>
+      </section>
+
+      <div class="flex justify-end gap-2">
+        <button pButton type="button" severity="secondary" (click)="cancel()">Cancelar</button>
+        <button pButton type="submit">Guardar</button>
+      </div>
+    </form>
+  }
+</div>

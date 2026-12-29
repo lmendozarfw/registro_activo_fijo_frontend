@@ -422,6 +422,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'consejos',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/tips-admin/pages/tips-list/tips-list.page').then((p) => p.TipsListPage),
+      },
+      {
+        path: 'consejos/nuevo',
+        loadComponent: () =>
+          import('./features/tips-admin/pages/tip-form/tip-form.page').then((p) => p.TipFormPage),
+      },
+      {
+        path: 'consejos/:id/editar',
+        loadComponent: () =>
+          import('./features/tips-admin/pages/tip-form/tip-form.page').then((p) => p.TipFormPage),
+      },
+      {
         path: 'reports',
         loadComponent: () =>
           import('./features/reports/pages/reports.page').then((p) => p.ReportsPage),
