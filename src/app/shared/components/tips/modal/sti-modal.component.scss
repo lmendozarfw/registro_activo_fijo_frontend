@@ -199,7 +199,8 @@ sti-modal {
   }
 
   .content {
-    max-width: 70ch;
+    max-width: 100%;
+    width: 100%;
     font-size: 14px;
     line-height: 1.9;
     color: #d7dce5;
@@ -262,6 +263,10 @@ sti-modal {
     }
 
     em {
+      word-wrap: break-word;
+    }
+
+    span {
       word-wrap: break-word;
     }
 

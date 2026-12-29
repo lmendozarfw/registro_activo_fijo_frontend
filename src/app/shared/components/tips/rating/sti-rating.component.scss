@@ -5,7 +5,8 @@
   @include sti.category-vars;
   display: block;
   margin-top: 28px;
-  max-width: 70ch;
+  max-width: 100%;
+  width: 100%;
   font-family: var(--sti-mono);
 }
 
