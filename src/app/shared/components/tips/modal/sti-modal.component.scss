@@ -261,6 +261,13 @@ sti-modal {
       color: #c2cad6;
     }
 
+    em {
+      word-wrap: break-word;
+    }
+
+    ul, ol {
+      list-style: circle;
+    }
     code {
       padding: 0.15em 0.4em;
       border: 1px solid #343a47;
