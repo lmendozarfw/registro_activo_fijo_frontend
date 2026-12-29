@@ -132,7 +132,9 @@
           dataType="string"
           [timeOnly]="true"
           hourFormat="24"
-          [stepMinute]="1"
+          [stepMinute]="30"
+          [minDate]="minTime"
+          [maxDate]="maxStartTime"
           [readonlyInput]="true"
           appendTo="body"
           class="w-full"
@@ -146,12 +148,14 @@
           dataType="string"
           [timeOnly]="true"
           hourFormat="24"
-          [stepMinute]="1"
+          [stepMinute]="30"
+          [minDate]="endMinTime()"
+          [maxDate]="maxTime"
           [readonlyInput]="true"
           appendTo="body"
           class="w-full"
           placeholder="10:00"
-          [invalid]="!isValidRange()"
+          [invalid]="!isValidRange() || !isWithinBusinessHours()"
         />
       </label>
     </div>
@@ -159,6 +163,12 @@
     @if (!isValidRange()) {
       <p class="rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
         La hora final debe ser posterior a la hora de inicio.
+      </p>
+    }
+
+    @if (isValidRange() && !isWithinBusinessHours()) {
+      <p class="rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
+        El horario permitido es de 08:00 a 19:00.
       </p>
     }
 

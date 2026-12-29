@@ -90,6 +90,9 @@ export class ReservationDialogComponent {
   readonly minDate = startOfToday();
   readonly disabledDays = [0];
   readonly firstDayOfWeek = 1;
+  readonly minTime = this.buildTime(8, 0);
+  readonly maxStartTime = this.buildTime(18, 30);
+  readonly maxTime = this.buildTime(19, 0);
 
   readonly form = this.fb.group({
     mode: this.fb.control<FormMode>('date'),
@@ -163,6 +166,12 @@ export class ReservationDialogComponent {
   protected readonly isValidRange = computed(() => isBefore(this.start(), this.end()));
 
   protected readonly isSunday = computed(() => getDay(this.start()) === 0);
+
+  protected readonly isWithinBusinessHours = computed(() => {
+    const start = this.toMinutes(this.value().startTime ?? '');
+    const end = this.toMinutes(this.value().endTime ?? '');
+    return start >= 8 * 60 && end <= 19 * 60;
+  });
 
   private readonly availableItems = toSignal(
     toObservable(
@@ -276,7 +285,7 @@ export class ReservationDialogComponent {
     return reservationsOverlap(
       this.start(),
       this.end(),
-      this.isKiosk() ? this.kioskStore.reservations() : this.roomStore.reservations(),
+      this.roomStore.reservations(),
       resourceId,
       this.reservation()?.id,
       this.resourceKind(),
@@ -304,6 +313,7 @@ export class ReservationDialogComponent {
       this.form.valid &&
       this.isValidRange() &&
       !this.isSunday() &&
+      this.isWithinBusinessHours() &&
       !!this.selectedResourceCard() &&
       !this.hasConflict() &&
       !this.exceedsCapacity() &&
@@ -315,10 +325,23 @@ export class ReservationDialogComponent {
     this.form.controls.startTime.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((time) => {
+        const nextStart = this.clampTime(time, 8 * 60, 18 * 60 + 30);
+        if (nextStart !== time) this.form.controls.startTime.setValue(nextStart, { emitEvent: false });
+
         const end = this.form.controls.endTime.value;
-        if (this.toMinutes(time) >= this.toMinutes(end)) {
-          this.form.controls.endTime.setValue(this.fromMinutes(this.toMinutes(time) + 60));
+        const minEnd = this.fromMinutes(this.toMinutes(nextStart) + 30);
+        if (this.toMinutes(end) < this.toMinutes(minEnd)) {
+          this.form.controls.endTime.setValue(minEnd);
         }
+      });
+
+    this.form.controls.endTime.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((time) => {
+        const start = this.form.controls.startTime.value;
+        const minEnd = this.fromMinutes(this.toMinutes(start) + 30);
+        const nextEnd = this.clampTime(time, this.toMinutes(minEnd), 19 * 60);
+        if (nextEnd !== time) this.form.controls.endTime.setValue(nextEnd, { emitEvent: false });
       });
 
     effect(() => {
@@ -345,8 +368,9 @@ export class ReservationDialogComponent {
 
       const date = this.preselectedDate() ?? nextBusinessDate(new Date());
       const dateObj = new Date(date);
-      const hours = this.preselectedDate() ? dateObj.getHours() : 9;
+      const rawHours = this.preselectedDate() ? dateObj.getHours() : 9;
       const minutes = this.preselectedDate() ? dateObj.getMinutes() : 0;
+      const hours = Math.min(Math.max(rawHours, 8), 18);
       this.form.reset({
         mode: 'date',
         date: format(date, 'yyyy-MM-dd'),
@@ -440,6 +464,7 @@ export class ReservationDialogComponent {
     }
 
     if (!ok) return;
+    if (this.isKiosk()) await this.roomStore.loadReservations();
     this.visible.set(false);
     if (!reservation) this.resetForm();
   }
@@ -463,6 +488,11 @@ export class ReservationDialogComponent {
       assistantIds: [],
     });
   }
+
+  protected readonly endMinTime = computed(() => {
+    const minEnd = this.fromMinutes(this.toMinutes(this.value().startTime ?? '08:00') + 30);
+    return this.buildTimeValue(minEnd);
+  });
 
   private toSelectableKiosk(kiosk: MultimediaKiosk): SelectableResource {
     return {
@@ -492,6 +522,23 @@ export class ReservationDialogComponent {
 
   private padTime(hour: number, minute: number): string {
     return `${String(Math.min(hour, 23)).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+
+  private clampTime(value: string, min: number, max: number): string {
+    const minutes = this.toMinutes(value);
+    const clamped = Math.min(Math.max(minutes, min), max);
+    return this.fromMinutes(clamped);
+  }
+
+  private buildTime(hour: number, minute: number): Date {
+    const date = new Date();
+    date.setHours(hour, minute, 0, 0);
+    return date;
+  }
+
+  private buildTimeValue(value: string): Date {
+    const [hour, minute] = value.split(':').map(Number);
+    return this.buildTime(hour ?? 8, minute ?? 0);
   }
 
   private employeeName(employee: Employee): string {

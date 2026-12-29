@@ -45,36 +45,33 @@ export class MeetingRoomTemplate {
     this.authStore.hasPermission(SOLUTION_PERMISSIONS.salas.gestionarSalas),
   );
 
-  protected readonly headerIcon = computed(() => (this.isKiosksSection() ? 'desktop' : 'calendar'));
+  protected readonly headerIcon = computed(() => (this.isCalendarView() || this.isReadOnlyCalendar() ? 'calendar' : this.isKiosksSection() ? 'desktop' : 'building'));
 
   protected readonly pageTitle = computed(() => {
-    if (this.isReadOnlyCalendar()) return 'Calendario de reservación de salas';
-    if (this.isKiosksSection()) {
-      return this.isCalendarView() ? 'Reserva de kioscos multimedia' : 'Administración de kioscos multimedia';
-    }
-    return this.isCalendarView() ? 'Reserva de salas de juntas' : 'Administración de salas';
+    if (this.isReadOnlyCalendar()) return 'Calendario de reservaciones';
+    if (this.isCalendarView()) return 'Calendario de reservaciones';
+    if (this.isKiosksSection()) return 'Administración de kioscos multimedia';
+    return 'Administración de salas';
   });
 
   protected readonly pageDescription = computed(() => {
     if (this.isReadOnlyCalendar()) {
-      return 'Revisa la disponibilidad y estatus de las salas de juntas';
+      return 'Revisa la disponibilidad y estatus de las salas de juntas y kioscos multimedia.';
+    }
+    if (this.isCalendarView()) {
+      return 'Consulta disponibilidad y agenda reservaciones de salas de juntas y kioscos multimedia.';
     }
     if (this.isKiosksSection()) {
-      return this.isCalendarView()
-        ? 'Consulta disponibilidad y agenda reservaciones de kioscos multimedia.'
-        : 'Crea, edita y administra los kioscos multimedia disponibles para reservación.';
+      return 'Crea, edita y administra los kioscos multimedia disponibles para reservación.';
     }
-    return this.isCalendarView()
-      ? 'Consulta disponibilidad, agenda reuniones y revisa la ocupación de todas las salas. Lunes a sábado.'
-      : 'Crea, edita y administra las salas de juntas disponibles para reservación.';
+    return 'Crea, edita y administra las salas de juntas disponibles para reservación.';
   });
 
   protected readonly navItems = computed<ResourceNavItem[]>(() => {
     const items: ResourceNavItem[] = [
       { label: 'Salas', route: '/salas', icon: 'building', manageOnly: true },
-      { label: 'Calendario salas', route: '/salas/reservaciones', icon: 'calendar', manageOnly: false },
       { label: 'Kioscos', route: '/salas/kioscos', icon: 'desktop', manageOnly: true },
-      { label: 'Calendario kioscos', route: '/salas/kioscos/reservaciones', icon: 'desktop', manageOnly: false },
+      { label: 'Calendario', route: '/salas/reservaciones', icon: 'calendar', manageOnly: false }
     ];
     return items.filter((item) => !item.manageOnly || this.canManageResources());
   });

@@ -120,9 +120,7 @@ export const RoomReservationsStore = signalStore(
 
       const fetchReservations = async (): Promise<Reservation[]> => {
         const { startDate, endDate } = store.range();
-        const items = await firstValueFrom(service.getReservations(startDate, endDate));
-        console.log({items});
-        return items;
+        return firstValueFrom(service.getReservations(startDate, endDate));
       };
 
       return {

@@ -1,7 +1,8 @@
 <div class="meeting-room-template min-h-screen">
   <header class="sticky top-0 z-100 border-b border-neutral-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-      @if (!isReadOnlyCalendar()) {
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        @if (!isReadOnlyCalendar()) {
       <a routerLink="/hub"
         class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900">
         <svg [pIcon]="'arrow-left'" [size]="15"></svg>
@@ -19,7 +20,8 @@
         <div class="flex items-center gap-2">
           <p class="truncate text-sm font-bold text-neutral-900">{{ pageTitle() }}</p>
         </div>
-        <p class="hidden truncate text-xs text-neutral-500 sm:block">{{ pageDescription() }}</p>
+        <!-- <p class="hidden truncate text-xs text-neutral-500 sm:block">{{ pageDescription() }}</p> -->
+      </div>
       </div>
 
       @if (!isReadOnlyCalendar()) {
@@ -36,7 +38,7 @@
       </nav>
       }
 
-      <div class="ml-auto flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         @if (!isReadOnlyCalendar()) {
         <span class="hidden text-sm font-medium text-neutral-600 xl:block">
           {{ authStore.user()?.fullName }}
