@@ -114,6 +114,7 @@ export class MultimediaKiosksService {
   updateReservation(id: string, data: UpdateKioskReservationRequest): Observable<Reservation> {
     const body: UpdateKioskReservationRequest = {
       title: data.title,
+      location: data.location,
       description: data.description ?? null,
       startDate: data.startDate,
       endDate: data.endDate,

@@ -40,7 +40,7 @@
 
       <div class="flex shrink-0 items-center gap-2">
         @if (!isReadOnlyCalendar()) {
-        <span class="hidden text-sm font-medium text-neutral-600 xl:block">
+        <span class="text-sm font-medium text-neutral-600">
           {{ authStore.user()?.fullName }}
         </span>
         <button pButton type="button" text size="small" class="text-neutral-600!" aria-label="Cerrar sesión"

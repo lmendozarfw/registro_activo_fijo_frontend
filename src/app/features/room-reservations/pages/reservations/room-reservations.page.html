@@ -115,7 +115,7 @@
       @for (event of day.events; track event.id; let index = $index) {
         @if (index < 3) {
           <button type="button" class="rr-month-chip" [style.background]="event.meta.color.soft" [style.color]="event.meta.color.text"
-            (click)="openEvent(event, $event)">
+            [title]="event.meta.reservation.location" (click)="openEvent(event, $event)">
             <span class="rr-chip-dot" [style.background]="event.meta.reservation.status | reservationStatusColor"
               [attr.title]="event.meta.reservation.status | reservationStatusLabel"></span>
             <span class="rr-chip-room">{{ event.meta.roomName }}</span>
@@ -137,6 +137,9 @@
     </div>
     <div class="rr-week-event-title">{{ weekEvent.event.title }}</div>
     <div class="rr-week-event-time">{{ weekEvent.event.start | reservationRange:weekEvent.event.end }}</div>
+    @if (weekEvent.event.meta.reservation.location) {
+      <div class="rr-week-event-time">{{ weekEvent.event.meta.reservation.location }}</div>
+    }
   </div>
 </ng-template>
 
@@ -156,6 +159,10 @@
         <p class="flex items-center gap-2 text-neutral-700">
           <svg [pIcon]="reservation.multimediaKioskId ? 'desktop' : 'building'" [size]="15"></svg>
           {{ resourceName(reservation) }}
+        </p>
+        <p class="flex items-center gap-2 text-neutral-700">
+          <svg [pIcon]="'map-marker'" [size]="15"></svg>
+          {{ reservation.location }}
         </p>
         <p class="flex items-center gap-2 text-neutral-700">
           <svg [pIcon]="'user'" [size]="15"></svg>

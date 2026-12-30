@@ -111,6 +111,7 @@ export interface ReservationAssistantRequest {
 export interface CreateReservationRequest {
   meetingRoomId: string;
   title: string;
+  location: string;
   description?: string | null;
   startDate: string;
   endDate: string;
@@ -121,6 +122,7 @@ export interface CreateReservationRequest {
 
 export interface UpdateReservationRequest {
   title: string;
+  location: string;
   description?: string | null;
   startDate: string;
   endDate: string;
@@ -172,6 +174,7 @@ export interface CreateKioskReservationRequest {
 
 export interface UpdateKioskReservationRequest {
   title: string;
+  location: string;
   description?: string | null;
   startDate: string;
   endDate: string;
