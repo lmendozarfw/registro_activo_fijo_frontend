@@ -16,11 +16,11 @@ import { AuthStore } from '../../../auth/stores/auth.store';
       >
         <div class="flex items-center gap-2 sm:gap-3">
       <span class="inline-flex items-center px-2 py-1">
-        <img src="assets/images/raudal-logo-r.png" alt="Raudal Footwear" class="h-5 w-auto sm:h-6" />
+        <img src="assets/images/sinergyHubName.png" alt="Raudal Footwear" class="h-5 w-auto sm:h-6" />
       </span>
       <span class="h-6 w-px bg-white/30" aria-hidden="true"></span>
       <span class="inline-flex items-center px-2 py-1">
-        <img src="assets/images/Riverlain_Ergonomic_SF-r.png" alt="Riverlain Ergonomic Safety Footwear"
+        <img src="assets/images/raudal-logo-r.png" alt="Riverlain Ergonomic Safety Footwear"
           class="h-5 w-auto sm:h-6" />
       </span>
     </div>
