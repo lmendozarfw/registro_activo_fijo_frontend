@@ -43,6 +43,16 @@ export class SistemasTeInformaService implements OnDestroy {
     this.modalOpen.set(true);
   }
 
+  openTip(tip: StiTip): void {
+    if (this.transitionTimer !== null) {
+      clearTimeout(this.transitionTimer);
+      this.transitionTimer = null;
+    }
+    this.queue.set([]);
+    this.tip.set(tip);
+    this.open();
+  }
+
   close(): void {
     this.modalOpen.set(false);
     this.scheduleNext();

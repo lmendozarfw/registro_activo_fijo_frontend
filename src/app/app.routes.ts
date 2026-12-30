@@ -108,6 +108,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'consejos',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./features/tips/pages/public-tips/public-tips.page').then(
+        (p) => p.PublicTipsPage,
+      ),
+  },
+  {
     path: 'noticias/:id',
     loadComponent: () =>
       import('./features/news/pages/public-news-detail/public-news-detail.page').then(

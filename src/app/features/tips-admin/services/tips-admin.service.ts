@@ -34,6 +34,10 @@ export class TipsAdminService {
     return this.http.get<TipListDto[]>(`${environment.apiUrl}/${this.endpoint}/to-publish`);
   }
 
+  getPublic(): Observable<TipDetailDto[]> {
+    return this.http.get<TipDetailDto[]>(`${environment.apiUrl}/${this.endpoint}/public`);
+  }
+
   create(data: SaveTipRequest): Observable<string> {
     return this.http
       .post(`${environment.apiUrl}/${this.endpoint}`, data, { responseType: 'text' })

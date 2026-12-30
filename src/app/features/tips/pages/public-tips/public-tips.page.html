@@ -1,0 +1,140 @@
+<div class="min-h-dvh bg-neutral-50">
+  <app-public-header />
+
+  <main>
+    <section class="border-b border-neutral-200 bg-gradient-to-b from-brand-50/70 via-white to-white">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <span class="inline-flex items-center gap-2 rounded-full border border-brand-500/30 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-brand-700">
+          <svg [pIcon]="'lightbulb'" [size]="13"></svg>
+          Sistemas te informa
+        </span>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+          Consejos y buenas prácticas
+        </h1>
+        <p class="mt-3 max-w-2xl text-base leading-7 text-neutral-600">
+          Tips, recomendaciones y tutoriales publicados para facilitar tu día a día. Abre cualquiera
+          para leerlo completo.
+        </p>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      @if (store.items().length > 0) {
+      <div class="mb-7 flex flex-wrap items-center gap-2">
+        @for (option of typeOptions; track option.value) {
+        <button type="button" (click)="selectedType.set(option.value)"
+          class="rounded-full border px-3.5 py-1.5 text-xs font-semibold transition"
+          [class]="
+            selectedType() === option.value
+              ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+              : 'border-neutral-200 bg-white text-neutral-600 hover:border-brand-300 hover:text-brand-700'
+          ">
+          {{ option.label }}
+        </button>
+        }
+      </div>
+      }
+
+      @if (store.loading() && store.items().length === 0) {
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          <div class="h-9 animate-pulse bg-neutral-900"></div>
+          <div class="space-y-3 p-5">
+            <div class="h-4 w-28 animate-pulse rounded bg-neutral-100"></div>
+            <div class="h-5 w-4/5 animate-pulse rounded bg-neutral-100"></div>
+            <div class="h-4 w-full animate-pulse rounded bg-neutral-100"></div>
+            <div class="h-4 w-2/3 animate-pulse rounded bg-neutral-100"></div>
+          </div>
+        </div>
+        }
+      </div>
+      } @else if (store.error() && store.items().length === 0) {
+      <div class="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 px-4 py-14 text-center">
+        <svg [pIcon]="'info-circle'" [size]="28" class="text-red-500"></svg>
+        <p class="mt-3 max-w-md text-sm text-red-700">{{ store.error() }}</p>
+        <button type="button" (click)="store.load()"
+          class="mt-4 inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100">
+          <svg [pIcon]="'refresh'" [size]="14"></svg>
+          Reintentar
+        </button>
+      </div>
+      } @else if (tips().length > 0) {
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (tip of tips(); track tip.id) {
+        <button type="button" (click)="openTip(tip)" aria-label="Leer consejo: {{ tip.title }}"
+          class="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+          <div class="flex items-center gap-2.5 bg-neutral-950 px-4 py-2.5 font-mono text-[11px] text-neutral-400">
+            <span class="flex gap-1.5" aria-hidden="true">
+              <span class="size-2 rounded-full bg-[#ff5f57]"></span>
+              <span class="size-2 rounded-full bg-[#febc2e]"></span>
+              <span class="size-2 rounded-full bg-[#28c840]"></span>
+            </span>
+            <span class="min-w-0 flex-1 truncate">{{ command(tip) }}</span>
+            <svg [pIcon]="'arrow-right'" [size]="12" class="shrink-0 text-neutral-500 transition group-hover:translate-x-0.5 group-hover:text-brand-400"></svg>
+          </div>
+
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                [class]="chipClass(tip.type)">
+                <svg [pIcon]="icon(tip.type)" [size]="12"></svg>
+                {{ typeLabel(tip.type) }}
+              </span>
+              <time [attr.datetime]="tip.publicationDate" [title]="formatDate(tip.publicationDate)"
+                class="text-xs text-neutral-400">
+                {{ relativeTime(tip.publicationDate) }}
+              </time>
+            </div>
+
+            <h2 class="mt-4 text-base font-bold leading-snug text-neutral-900 transition group-hover:text-brand-700">
+              {{ tip.title }}
+            </h2>
+            <p class="mt-2 line-clamp-3 text-sm leading-6 text-neutral-500">
+              {{ tip.resume }}
+            </p>
+
+            <div class="mt-auto flex items-center justify-between gap-2 border-t border-neutral-100 pt-4 text-xs">
+              @if (tip.ratingsCount > 0) {
+              <span class="inline-flex items-center gap-1.5 text-neutral-500">
+                <svg class="text-amber-500" [pIcon]="'star'" [size]="13"></svg>
+                {{ tip.averageRating | number: '1.1-1' }}
+                <span class="text-neutral-400">({{ tip.ratingsCount }})</span>
+              </span>
+              } @else {
+              <span class="text-neutral-400">{{ formatDate(tip.publicationDate) }}</span>
+              }
+              <span class="font-semibold text-brand-700">Leer consejo <span aria-hidden="true">↗</span></span>
+            </div>
+          </div>
+        </button>
+        }
+      </div>
+      } @else {
+      <div class="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-14 text-center">
+        <svg [pIcon]="'lightbulb'" [size]="30" class="text-neutral-400"></svg>
+        <h2 class="mt-3 text-base font-semibold text-neutral-800">No hay consejos por aquí</h2>
+        <p class="mt-1 max-w-md text-sm text-neutral-500">
+          @if (selectedType() === 'All') {
+          Cuando se publique un nuevo consejo aparecerá en esta página.
+          } @else {
+          Prueba con otro tipo de consejo.
+          }
+        </p>
+        <a routerLink="/"
+          class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800">
+          <svg [pIcon]="'arrow-left'" [size]="14"></svg>
+          Volver al inicio
+        </a>
+      </div>
+      }
+    </section>
+  </main>
+
+  <footer class="border-t border-neutral-200 bg-white py-8">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-neutral-500 sm:px-6 lg:px-8">
+      <p>{{ year }} Raudal Footwear. Todos los derechos reservados.</p>
+      <a routerLink="/" class="transition hover:text-brand-700">Plataforma integral</a>
+    </div>
+  </footer>
+</div>

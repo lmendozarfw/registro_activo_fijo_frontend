@@ -25,6 +25,7 @@ import { HubConnectionBuilder } from '@microsoft/signalr';
 import { environment } from '../../../../environments/environment';
 import { TipDetailDto } from '../../tips-admin/models/tip-admin.model';
 import { TipsAdminStore } from '../../tips-admin/stores/tips-admin.store';
+import { PublicTipsStore } from '../../tips-admin/stores/public-tips.store';
 
 @Component({
   selector: 'app-landing-page',
@@ -70,6 +71,7 @@ export class LandingPage implements OnInit, OnDestroy {
   private readonly qrScanner = viewChild(QrScannerComponent);
   private readonly sti = inject(SistemasTeInformaService);
   private readonly tipStore = inject(TipsAdminStore);
+  private readonly publicTips = inject(PublicTipsStore);
 
   readonly menuOpen = signal(false);
   readonly loginMode = signal<'manual' | 'qr'>('manual');
@@ -125,6 +127,7 @@ export class LandingPage implements OnInit, OnDestroy {
   constructor() {
     this.connection.on('PublishedTip', (tip: TipDetailDto) => {
       this.tipStore.addClientTip(tip);
+      this.publicTips.addTip(tip);
       this.sti.showTip(tip);
     });
 

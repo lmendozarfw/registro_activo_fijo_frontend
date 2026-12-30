@@ -41,6 +41,13 @@ import { AuthStore } from '../../../auth/stores/auth.store';
           >
             Noticias
           </a>
+          <a
+            routerLink="/consejos"
+            routerLinkActive="text-neutral-900"
+            class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-neutral-900"
+          >
+            Consejos
+          </a>
         </nav>
 
         @if (authStore.isAuthenticated()) {
