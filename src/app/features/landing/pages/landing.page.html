@@ -31,6 +31,12 @@
         <span
           class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
       </a>
+      <a routerLink="/estado-salas-juntas"
+        class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
+          class="relative z-10">Estado de sala de junta</span>
+        <span
+          class="absolute inset-0 -z-0 scale-95 rounded-full bg-brand-50 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100"></span>
+      </a>
       <a href="#herramientas"
         class="group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:text-brand-700"><span
           class="relative z-10">Herramientas</span>
@@ -73,6 +79,8 @@
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Menú semanal</a>
       <a routerLink="/calendario-salas-juntas" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Calendario de salas</a>
+      <a routerLink="/estado-salas-juntas" (click)="menuOpen.set(false)"
+        class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Estado de sala de junta</a>
       <a href="#herramientas" (click)="menuOpen.set(false)"
         class="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Herramientas</a>
       <a href="#nosotros" (click)="menuOpen.set(false)"

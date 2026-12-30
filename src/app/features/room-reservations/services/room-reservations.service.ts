@@ -30,7 +30,7 @@ export class RoomReservationsService {
 
   getActiveRooms(search?: string): Observable<MeetingRoom[]> {
     return this.http
-      .get<MeetingRoomDto[]>(`${this.endpoint}/active`, { params: this.params({ search }) })
+      .get<MeetingRoomDto[]>(`${this.endpoint}`, { params: this.params({ search }) })
       .pipe(map((rooms) => rooms.map(this.toMeetingRoom)));
   }
 

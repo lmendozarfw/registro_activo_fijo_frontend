@@ -94,6 +94,13 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'estado-salas-juntas',
+    loadComponent: () =>
+      import('./features/room-reservations/pages/room-status/room-status.page').then(
+        (p) => p.RoomStatusPage,
+      ),
+  },
+  {
     path: 'sin-acceso',
     canActivate: [authGuard],
     loadComponent: () =>
