@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -35,8 +43,8 @@ export class RoomStatusPage implements OnInit {
       .map((r) => ({ label: r.name, value: r.id, location: r.location })),
   );
 
-  protected readonly selectedRoom = computed(() =>
-    this.rooms().find((r) => r.id === this.selectedRoomId()) ?? null,
+  protected readonly selectedRoom = computed(
+    () => this.rooms().find((r) => r.id === this.selectedRoomId()) ?? null,
   );
 
   protected readonly todayReservations = computed(() => {
@@ -49,47 +57,67 @@ export class RoomStatusPage implements OnInit {
 
   protected readonly currentReservation = computed(() => {
     const now = this.now().getTime();
-    return this.todayReservations().find((r) => r.status !== ReservationStatus.COMPLETED && r.startDate.getTime() <= now && r.endDate.getTime() > now) ?? null;
+    return (
+      this.todayReservations().find(
+        (r) =>
+          r.status !== ReservationStatus.COMPLETED &&
+          r.startDate.getTime() <= now &&
+          r.endDate.getTime() > now,
+      ) ?? null
+    );
   });
 
   protected readonly nextReservation = computed(() => {
     const now = this.now().getTime();
     const current = this.currentReservation();
-    return this.todayReservations().find((r) => r.id !== current?.id && r.status === ReservationStatus.RESERVED && r.startDate.getTime() > now) ?? null;
+    return (
+      this.todayReservations().find(
+        (r) =>
+          r.id !== current?.id &&
+          r.status === ReservationStatus.RESERVED &&
+          r.startDate.getTime() > now,
+      ) ?? null
+    );
   });
 
-  protected readonly featuredReservation = computed(() => this.currentReservation() ?? this.nextReservation());
-
-  protected readonly featuredLabel = computed(() => {
-    if (this.currentReservation()) return 'En curso ahora';
-    if (this.nextReservation()) return 'Próxima reservación';
-    return 'Sin reservaciones pendientes';
-  });
-
-  protected readonly upcomingReservations = computed(() => {
-    const featured = this.featuredReservation();
+  protected readonly waitingReservations = computed(() => {
     const now = this.now().getTime();
-    return this.todayReservations().filter((r) => {
-      if (featured && r.id === featured.id) return false;
-      return r.endDate.getTime() > now && r.status !== ReservationStatus.COMPLETED;
-    });
+    const currentId = this.currentReservation()?.id;
+    const nextId = this.nextReservation()?.id;
+    return this.todayReservations().filter(
+      (r) =>
+        r.id !== currentId &&
+        r.id !== nextId &&
+        r.endDate.getTime() > now &&
+        r.status !== ReservationStatus.COMPLETED,
+    );
   });
 
   protected readonly pastReservations = computed(() => {
-    const featured = this.featuredReservation();
     const now = this.now().getTime();
     return this.todayReservations()
-      .filter((r) => {
-        if (featured && r.id === featured.id) return false;
-        return r.endDate.getTime() <= now || r.status === ReservationStatus.COMPLETED;
-      })
+      .filter((r) => r.endDate.getTime() <= now || r.status === ReservationStatus.COMPLETED)
       .reverse();
   });
 
-  protected readonly availableNow = computed(() => !!this.selectedRoomId() && !this.currentReservation());
+  protected readonly availableNow = computed(
+    () => !!this.selectedRoomId() && !this.currentReservation(),
+  );
+
+  protected readonly showPast = signal(false);
+
+  protected readonly currentProgress = computed(() => {
+    const current = this.currentReservation();
+    if (!current) return 0;
+    const start = current.startDate.getTime();
+    const end = current.endDate.getTime();
+    if (end <= start) return 0;
+    const percent = ((this.now().getTime() - start) / (end - start)) * 100;
+    return Math.min(100, Math.max(0, Math.round(percent)));
+  });
 
   async ngOnInit(): Promise<void> {
-    const clock = setInterval(() => this.now.set(new Date()), 30_000);
+    const clock = setInterval(() => this.now.set(new Date()), 1_000);
     this.destroyRef.onDestroy(() => clearInterval(clock));
     await this.loadRooms();
     const refresh = setInterval(() => void this.loadReservations(), 60_000);
@@ -98,7 +126,21 @@ export class RoomStatusPage implements OnInit {
 
   async onRoomChange(roomId: string | null): Promise<void> {
     this.selectedRoomId.set(roomId);
+    this.showPast.set(false);
     await this.loadReservations();
+  }
+
+  protected queuePosition(index: number): string {
+    return String(index + 1).padStart(2, '0');
+  }
+
+  protected shortWaitLabel(date: Date): string {
+    const mins = this.minutesUntil(date);
+    if (mins <= 1) return 'En breve';
+    if (mins < 60) return `En ${mins} min`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m ? `En ${h}h ${m}m` : `En ${h} h`;
   }
 
   protected statusLabel(status: ReservationStatus): string {
@@ -145,11 +187,16 @@ export class RoomStatusPage implements OnInit {
 
   private async loadReservations(): Promise<void> {
     const roomId = this.selectedRoomId();
-    if (!roomId) { this.reservations.set([]); return; }
+    if (!roomId) {
+      this.reservations.set([]);
+      return;
+    }
     this.loading.set(true);
     try {
       const now = new Date();
-      const items = await firstValueFrom(this.service.getReservations(startOfDay(now), endOfDay(now)));
+      const items = await firstValueFrom(
+        this.service.getReservations(startOfDay(now), endOfDay(now)),
+      );
       this.reservations.set(items);
       this.now.set(new Date());
     } catch {

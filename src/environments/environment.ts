@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5219'
+  apiUrl: 'https://qjz9nk57-5219.usw3.devtunnels.ms'
   // apiUrl: '/api'
 }
