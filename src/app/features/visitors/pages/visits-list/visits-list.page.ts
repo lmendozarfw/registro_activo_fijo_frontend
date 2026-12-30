@@ -15,8 +15,7 @@ import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
-import { TooltipModule } from 'primeng/tooltip';
+import { PaginatorModule } from 'primeng/paginator';
 import { PageHeaderService } from '../../../../core/services/page-header.service';
 import { DepartmentStore } from '../../../configuration/stores/department.store';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
@@ -49,8 +48,7 @@ type StatusAction = 'start' | 'finish' | 'cancel';
     ButtonModule,
     DatePickerModule,
     SelectModule,
-    TableModule,
-    TooltipModule,
+    PaginatorModule,
     FormDialogComponent,
     SearchInputComponent,
     EmptyStateComponent,
@@ -160,8 +158,8 @@ export class VisitsListPage implements OnInit {
     void this.store.setFilters({ departmentId: id || null });
   }
 
-  protected onPage(event: { first: number; rows: number }): void {
-    void this.store.setPage(event.first, event.rows);
+  protected onPage(event: { first?: number; rows?: number }): void {
+    void this.store.setPage(event.first ?? 0, event.rows ?? this.store.take());
   }
 
   protected clearFilters(): void {
@@ -221,6 +219,21 @@ export class VisitsListPage implements OnInit {
 
     this.closeConfirm();
     await this.store.load();
+  }
+
+  protected cardAccent(status: string): string {
+    switch (status) {
+      case 'SCHEDULED':
+        return 'bg-amber-400';
+      case 'STARTED':
+        return 'bg-brand-500';
+      case 'FINISHED':
+        return 'bg-emerald-500';
+      case 'CANCELLED':
+        return 'bg-rose-400';
+      default:
+        return 'bg-neutral-300';
+    }
   }
 
   protected formatSchedule(visit: VisitListItem): string {

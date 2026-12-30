@@ -32,159 +32,251 @@
       </button>
     </div>
 
-    @if (store.listError()) {
-    <div
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-      <span>{{ store.listError() }}</span>
-      <button pButton type="button" severity="danger" text (click)="retryLoad()">Reintentar</button>
-    </div>
-    }
+    <div class="p-4 sm:p-5">
+      @if (store.listError()) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <span>{{ store.listError() }}</span>
+        <button pButton type="button" severity="danger" text (click)="retryLoad()">Reintentar</button>
+      </div>
+      }
 
-    @if (store.items().length > 0) {
-    <p-table [value]="store.items()" [loading]="store.loading()" [lazy]="true" [paginator]="true" [first]="store.skip()"
-      [rows]="store.take()" [rowsPerPageOptions]="[10, 20, 50]" [totalRecords]="store.totalRecords()"
-      (onPage)="onPage($event)" [tableStyle]="{ 'min-width': '1800px' }">
-      <ng-template #header>
-        <tr>
-          <th style="width: 320px">Visita</th>
-          <th style="width: 200px">Unidad</th>
-          <th style="width: 200px">Departamento</th>
-          <th style="width: 250px">Anfitrión</th>
-          <th style="width: 250px">Programación</th>
-          <th style="width: 220px">Visitantes</th>
-          <th style="width: 130px">Estado</th>
-          <th style="width: 230px">Acciones</th>
-        </tr>
-      </ng-template>
+      @if (store.loading() && store.items().length === 0) {
+      <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
+          <div class="h-1 animate-pulse bg-neutral-100"></div>
+          <div class="space-y-4 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-3/4 space-y-2">
+                <div class="h-4 animate-pulse rounded bg-neutral-100"></div>
+                <div class="h-3 w-2/3 animate-pulse rounded bg-neutral-100"></div>
+              </div>
+              <div class="h-6 w-20 animate-pulse rounded-full bg-neutral-100"></div>
+            </div>
+            <div class="h-24 animate-pulse rounded-xl bg-neutral-50"></div>
+            <div class="space-y-2">
+              <div class="h-3 animate-pulse rounded bg-neutral-100"></div>
+              <div class="h-3 animate-pulse rounded bg-neutral-100"></div>
+            </div>
+            <div class="h-10 animate-pulse rounded-xl bg-neutral-50"></div>
+          </div>
+        </div>
+        }
+      </div>
+      } @else if (store.items().length > 0) {
+      <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        @for (visit of store.items(); track visit.id) {
+        <article
+          class="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_14px_30px_-16px_rgba(21,17,17,0.22)]">
+          <div class="h-1 w-full" [class]="cardAccent(visit.status)"></div>
 
-      <ng-template #body let-visit>
-        <tr>
-          <td>
-            <div class="font-medium text-neutral-900">{{ visit.companyName }}</div>
-            <div class="mt-0.5 text-xs text-neutral-500">{{ visit.reason }}</div>
-            <div class="mt-1 flex flex-wrap items-center gap-1">
-              @if (visit.isWalkIn) {
-              <span
-                class="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
-                Walk-in
-              </span>
-              }
-              @if (visit.highRiskActivity) {
-              <span
-                class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                Alto riesgo
-              </span>
-              }
+          <div class="flex flex-1 flex-col gap-4 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @if (visit.isWalkIn) {
+                  <span
+                    class="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+                    Walk-in
+                  </span>
+                  }
+                  @if (visit.highRiskActivity) {
+                  <span
+                    class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                    Alto riesgo
+                  </span>
+                  }
+                </div>
+                <h3 class="mt-1.5 truncate text-base font-bold tracking-tight text-neutral-900"
+                  [title]="visit.companyName">
+                  {{ visit.companyName }}
+                </h3>
+                <p class="mt-1 line-clamp-2 text-sm leading-5 text-neutral-500" [title]="visit.reason">
+                  {{ visit.reason }}
+                </p>
+              </div>
+              <app-visit-status-tag [status]="visit.status" />
             </div>
-            @if (visit.visitorNames.length > 0) {
-            <div class="mt-1 max-w-xs truncate text-[11px] text-neutral-400" [title]="visit.visitorNames.join(', ')">
-              {{ visit.visitorNames.join(', ') }}
-            </div>
-            }
-          </td>
-          <td>
-            <div class="text-sm text-neutral-800">{{ visit.businessUnitName ? visit.businessUnitName : '—' }}</div>
-          </td>
-          <td>
-            <div class="mt-0.5 text-xs text-neutral-500">{{ visit.departmentName ? visit.departmentName : '—' }}</div>
-          </td>
-          <td>
-            <span class="text-sm text-neutral-700">{{ visit.employeeFullName ? visit.employeeFullName : '—' }}</span>
-          </td>
-          <td>
-            <!-- <span class="text-sm text-neutral-700">{{ formatSchedule(visit) }}</span> -->
-            <div>
-              <div>
-                <span class="text-neutral-500 uppercase text-[10px] font-semibold">Inicio</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-neutral-500 text-xs">{{ visit.scheduledStartAt | date:'d MMM y' }}</span>
-                  <span class="text-neutral-500 font-bold text-xs">{{ visit.scheduledStartAt | date:'hh:mm a' }}</span>
+
+            <div class="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-3.5">
+              <div
+                class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+                <svg [pIcon]="'calendar'" [size]="12" class="text-brand-600"></svg>
+                Programación
+              </div>
+              <div class="mt-2.5 grid grid-cols-2 gap-3">
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Inicio</p>
+                  <p class="mt-0.5 text-sm font-bold tabular-nums text-neutral-900">
+                    {{ visit.scheduledStartAt | date:'d MMM y' }}
+                  </p>
+                  <p class="text-xs font-medium tabular-nums text-neutral-500">
+                    {{ visit.scheduledStartAt | date:'hh:mm a' }}
+                  </p>
+                </div>
+                <div class="border-l border-neutral-200/80 pl-3">
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Fin</p>
+                  <p class="mt-0.5 text-sm font-bold tabular-nums text-neutral-900">
+                    {{ visit.scheduledEndAt | date:'d MMM y' }}
+                  </p>
+                  <p class="text-xs font-medium tabular-nums text-neutral-500">
+                    {{ visit.scheduledEndAt | date:'hh:mm a' }}
+                  </p>
                 </div>
               </div>
-              <div>
-                <span class="text-neutral-500 uppercase text-[10px] font-semibold">Fin</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-neutral-500 text-xs">{{ visit.scheduledEndAt | date:'d MMM y' }}</span>
-                  <span class="text-neutral-500 font-bold text-xs">{{ visit.scheduledEndAt | date:'hh:mm a' }}</span>
-                </div>
+              @if (visit.startedAt || visit.finishedAt) {
+              <div class="mt-3 flex flex-wrap gap-2 border-t border-neutral-200/80 pt-2.5">
+                @if (visit.startedAt) {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  <svg [pIcon]="'sign-in'" [size]="11"></svg>
+                  Entrada: {{ visit.startedAt | date:'d MMM, hh:mm a' }}
+                </span>
+                }
+                @if (visit.finishedAt) {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-orange-700">
+                  <svg [pIcon]="'sign-out'" [size]="11"></svg>
+                  Salida: {{ formatDate(visit.finishedAt) }}
+                </span>
+                }
+              </div>
+              }
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500">
+                  <svg [pIcon]="'building'" [size]="13"></svg>
+                </span>
+                <span class="shrink-0 text-neutral-400">Unidad</span>
+                <span class="truncate font-semibold text-neutral-800" [title]="visit.businessUnitName">
+                  {{ visit.businessUnitName || '—' }}
+                </span>
+              </div>
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500">
+                  <svg [pIcon]="'sitemap'" [size]="13"></svg>
+                </span>
+                <span class="shrink-0 text-neutral-400">Depto.</span>
+                <span class="truncate font-semibold text-neutral-800" [title]="visit.departmentName">
+                  {{ visit.departmentName || '—' }}
+                </span>
+              </div>
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500">
+                  <svg [pIcon]="'user'" [size]="13"></svg>
+                </span>
+                <span class="shrink-0 text-neutral-400">Anfitrión</span>
+                <span class="truncate font-semibold text-neutral-800" [title]="visit.employeeFullName">
+                  {{ visit.employeeFullName || '—' }}
+                </span>
               </div>
             </div>
-            @if (visit.startedAt) {
-            <div class="text-xs mt-2 text-blue-500 bg-blue-500/10 px-2 py-1 rounded">
-              Entrada: {{ visit.startedAt | date:'d MMM y hh:mm a'}}
-            </div>
-            }
-            @if (visit.finishedAt) {
-            <div class="text-xs mt-2 text-orange-500 bg-orange-500/10 px-2 py-1 rounded">
-              Salida: {{ formatDate(visit.finishedAt) }}
-            </div>
-            }
-          </td>
-          <td>
-            <div class="flex flex-wrap items-center gap-1">
-              <span class="rounded-md bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-neutral-700">
-                Total {{ visit.visitorCount }}
-              </span>
-              @if (visit.visitorsPending > 0) {
-              <span class="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">
-                Pend. {{ visit.visitorsPending }}
-              </span>
-              }
-              @if (visit.visitorsAllowed > 0) {
-              <span class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                Permitidos {{ visit.visitorsAllowed }}
-              </span>
-              }
-              @if (visit.visitorsDenied > 0) {
-              <span class="rounded-md bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
-                Denegados {{ visit.visitorsDenied }}
-              </span>
-              }
-            </div>
-          </td>
-          <td>
-            <app-visit-status-tag [status]="visit.status" />
-          </td>
-          <td>
-            <div class="flex items-center gap-1">
-              <button pButton type="button" severity="secondary" text pTooltip="Ver detalle" aria-label="Ver detalle"
-                (click)="openVisit(visit)">
-                <svg [pIcon]="'eye'" [size]="16"></svg>
-              </button>
 
+            <div class="mt-auto space-y-2 border-t border-neutral-100 pt-3.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-700">
+                  <svg [pIcon]="'users'" [size]="12"></svg>
+                  {{ visit.visitorCount }} {{ visit.visitorCount === 1 ? 'visitante' : 'visitantes' }}
+                </span>
+                @if (visit.visitorsPending > 0) {
+                <span
+                  class="rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                  {{ visit.visitorsPending }} pendientes
+                </span>
+                }
+                @if (visit.visitorsAllowed > 0) {
+                <span
+                  class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  {{ visit.visitorsAllowed }} permitidos
+                </span>
+                }
+                @if (visit.visitorsDenied > 0) {
+                <span class="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700">
+                  {{ visit.visitorsDenied }} denegados
+                </span>
+                }
+              </div>
+              @if (visit.visitorNames.length > 0) {
+              <p class="truncate text-[11px] text-neutral-400" [title]="visit.visitorNames.join(', ')">
+                {{ visit.visitorNames.join(', ') }}
+              </p>
+              }
+            </div>
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200/80 bg-neutral-50/60 px-4 py-3">
+            <button pButton type="button" severity="secondary" text size="small" (click)="openVisit(visit)">
+              <span class="flex items-center gap-1.5">
+                <svg [pIcon]="'eye'" [size]="14"></svg>
+                Ver detalle
+              </span>
+            </button>
+
+            <div class="flex flex-wrap items-center gap-1.5">
               @if (visit.status === 'SCHEDULED') {
-              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="secondary" text pTooltip="Editar" aria-label="Editar"
-                (click)="editVisit(visit)">
-                <svg [pIcon]="'pencil'" [size]="16"></svg>
+              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="secondary"
+                outlined size="small" (click)="editVisit(visit)">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'pencil'" [size]="13"></svg>
+                  Editar
+                </span>
               </button>
-              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="success" text pTooltip="Iniciar visita"
-                aria-label="Iniciar visita" (click)="openAction('start', visit)">
-                <svg [pIcon]="'play'" [size]="16"></svg>
+              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="success"
+                size="small" (click)="openAction('start', visit)">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'play'" [size]="13"></svg>
+                  Iniciar
+                </span>
               </button>
               }
 
               @if (visit.status === 'STARTED') {
-              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="success" text pTooltip="Finalizar" aria-label="Finalizar visita"
-                (click)="openAction('finish', visit)">
-                <svg [pIcon]="'check'" [size]="16"></svg>
+              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="success"
+                size="small" (click)="openAction('finish', visit)">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'check'" [size]="13"></svg>
+                  Finalizar
+                </span>
               </button>
               }
 
               @if (visit.status === 'SCHEDULED' || visit.status === 'STARTED') {
-              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="danger" text pTooltip="Cancelar" aria-label="Cancelar visita"
-                (click)="openAction('cancel', visit)">
-                <svg [pIcon]="'times'" [size]="16"></svg>
+              <button *hasPermission="'registro_visitantes.crear'" pButton type="button" severity="danger"
+                text size="small" (click)="openAction('cancel', visit)">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'times'" [size]="13"></svg>
+                  Cancelar
+                </span>
               </button>
               }
             </div>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
-    } @else if (!store.loading() && !store.listError()) {
-    <app-empty-state message="No se encontraron visitas"
-      description="Ajusta los filtros o registra una nueva visita para comenzar." />
-    }
+          </div>
+        </article>
+        }
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-neutral-500">
+          <strong class="font-semibold text-neutral-800">{{ store.items().length }}</strong>
+          {{ store.items().length === 1 ? 'visita en esta página' : 'visitas en esta página' }}
+        </p>
+        <p-paginator [first]="store.skip()" [rows]="store.take()" [totalRecords]="store.totalRecords()"
+          [rowsPerPageOptions]="[6, 10, 20]" [showCurrentPageReport]="true"
+          currentPageReportTemplate="Página {currentPage} de {totalPages}" (onPageChange)="onPage($event)" />
+      </div>
+      } @else if (!store.loading() && !store.listError()) {
+      <app-empty-state message="No se encontraron visitas"
+        description="Ajusta los filtros o registra una nueva visita para comenzar." />
+      }
+    </div>
   </section>
 
   <app-form-dialog [visible]="confirmVisible()" (visibleChange)="onConfirmVisibleChange($event)"
