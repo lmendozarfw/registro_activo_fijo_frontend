@@ -1,178 +1,187 @@
-<div class="flex flex-col gap-4">
+<div class="mx-auto flex max-w-5xl flex-col gap-5">
   <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-lg font-semibold text-neutral-900">
+    <div>
+      <button pButton type="button" severity="secondary" text class="-ml-2 mb-2" (click)="cancel()">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'arrow-left'" [size]="14"></svg>
+          Volver
+        </span>
+      </button>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl font-bold tracking-tight text-neutral-900">
           {{ isEditing() ? 'Editar visita' : 'Nueva visita' }}
         </h1>
         @if (store.detail(); as detail) {
-          <app-visit-status-tag [status]="detail.status" />
+        <app-visit-status-tag [status]="detail.status" />
+        } @else {
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+          <svg [pIcon]="'plus'" [size]="11"></svg>
+          Nuevo registro
+        </span>
         }
       </div>
-      <p class="max-w-2xl text-sm text-neutral-600">
+      <p class="mt-1.5 max-w-2xl text-sm text-neutral-500">
         Captura los datos de la visita, programa el acceso o registra una entrada inmediata.
       </p>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <button pButton type="button" severity="secondary" (click)="cancel()">Volver</button>
-      @if (canEdit()) {
-        <button pButton type="button" (click)="save()">Guardar</button>
-      }
     </div>
   </div>
 
   @if (isEditing() && store.detailLoading() && !store.detail()) {
-    <div class="space-y-3">
-      <div class="h-40 animate-pulse rounded-lg bg-neutral-100"></div>
-      <div class="h-56 animate-pulse rounded-lg bg-neutral-100"></div>
-    </div>
+  <div class="space-y-4">
+    <div class="h-64 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+    <div class="h-56 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+  </div>
   } @else if (isEditing() && store.detailNotFound()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg bg-white px-4 py-12 text-center"
-    >
-      <h2 class="text-base font-semibold text-neutral-800">Visita no encontrada</h2>
-      <p class="mt-1 text-sm text-neutral-500">La visita solicitada no existe o fue eliminada.</p>
-      <button pButton type="button" severity="secondary" class="mt-4" (click)="cancel()">
-        Volver al listado
-      </button>
-    </div>
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-neutral-200/90 bg-white px-4 py-14 text-center shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500">
+      <svg [pIcon]="'search'" [size]="26"></svg>
+    </span>
+    <h2 class="mt-4 text-base font-bold text-neutral-900">Visita no encontrada</h2>
+    <p class="mt-1.5 max-w-md text-sm text-neutral-500">
+      La visita solicitada no existe o fue eliminada.
+    </p>
+    <button pButton type="button" severity="secondary" class="mt-5" (click)="cancel()">
+      Volver al listado
+    </button>
+  </div>
   } @else if (isEditing() && store.detailError() && !store.detail()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-4 py-12 text-center"
-    >
-      <p class="text-sm text-rose-700">{{ store.detailError() }}</p>
-      <div class="mt-4 flex gap-2">
-        <button pButton type="button" severity="secondary" (click)="cancel()">Volver</button>
-        <button pButton type="button" (click)="retryLoad()">Reintentar</button>
-      </div>
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-14 text-center">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+      <svg [pIcon]="'exclamation-triangle'" [size]="26"></svg>
+    </span>
+    <p class="mt-4 max-w-md text-sm font-medium text-rose-700">{{ store.detailError() }}</p>
+    <div class="mt-5 flex gap-2">
+      <button pButton type="button" severity="secondary" (click)="cancel()">Volver</button>
+      <button pButton type="button" (click)="retryLoad()">Reintentar</button>
     </div>
+  </div>
   } @else if (isEditing() && !canEdit()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg border border-amber-200 bg-amber-50 px-4 py-12 text-center"
-    >
-      <h2 class="text-base font-semibold text-amber-900">Visita no editable</h2>
-      <p class="mt-1 max-w-lg text-sm text-amber-800">
-        Solo las visitas programadas se pueden editar. Consulta el detalle para revisar la
-        información, visitantes, equipos y documentos.
-      </p>
-      <button pButton type="button" class="mt-4" (click)="openDetail()">Ir al detalle</button>
-    </div>
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-14 text-center">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+      <svg [pIcon]="'lock'" [size]="26"></svg>
+    </span>
+    <h2 class="mt-4 text-base font-bold text-amber-900">Visita no editable</h2>
+    <p class="mt-1.5 max-w-lg text-sm text-amber-800">
+      Solo las visitas programadas se pueden editar. Consulta el detalle para revisar la
+      información, visitantes, equipos y documentos.
+    </p>
+    <button pButton type="button" class="mt-5" (click)="openDetail()">Ir al detalle</button>
+  </div>
   } @else {
-    <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="save()">
-      <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-        <div>
-          <h2 class="text-sm font-semibold text-neutral-800">Datos de la visita</h2>
-          <p class="text-xs text-neutral-500">
-            La empresa, el motivo, la unidad de negocio y el departamento son obligatorios.
+  <form [formGroup]="form" class="flex flex-col gap-5" (ngSubmit)="save()">
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'clipboard'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">01</span>
+            <h2 class="text-sm font-bold text-neutral-900">Datos generales</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Identifica la empresa y el motivo del ingreso.
           </p>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="flex flex-col gap-5 p-5">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div class="flex flex-col gap-1.5">
             <app-form-label required>Empresa</app-form-label>
-            <input
-              pInputText
-              formControlName="companyName"
-              maxlength="200"
-              class="w-full"
-              placeholder="Nombre de la empresa"
-              [invalid]="showError(form.controls.companyName)"
-            />
+            <input pInputText formControlName="companyName" maxlength="200" class="w-full"
+              placeholder="Nombre de la empresa" [invalid]="showError(form.controls.companyName)" />
             @if (showError(form.controls.companyName)) {
-              <span class="text-xs text-rose-600">
-                La empresa es obligatoria y debe tener máximo 200 caracteres.
-              </span>
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              La empresa es obligatoria y debe tener máximo 200 caracteres.
+            </span>
             }
           </div>
 
           <div class="flex flex-col gap-1.5">
             <app-form-label required>Motivo de la visita</app-form-label>
-            <input
-              pInputText
-              formControlName="reason"
-              maxlength="500"
-              class="w-full"
-              placeholder="Describe el motivo"
-              [invalid]="showError(form.controls.reason)"
-            />
+            <input pInputText formControlName="reason" maxlength="500" class="w-full"
+              placeholder="Describe el motivo" [invalid]="showError(form.controls.reason)" />
             @if (showError(form.controls.reason)) {
-              <span class="text-xs text-rose-600">
-                El motivo es obligatorio y debe tener máximo 500 caracteres.
-              </span>
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              El motivo es obligatorio y debe tener máximo 500 caracteres.
+            </span>
             }
           </div>
         </div>
 
         <div class="flex flex-col gap-1.5">
           <app-form-label>Observaciones</app-form-label>
-          <textarea
-            pTextarea
-            formControlName="observations"
-            rows="3"
-            maxlength="2000"
-            class="w-full"
-            placeholder="Información adicional de la visita"
-          ></textarea>
+          <textarea pTextarea formControlName="observations" rows="3" maxlength="2000" class="w-full"
+            placeholder="Información adicional de la visita"></textarea>
+          <span class="text-[11px] text-neutral-400">Opcional · máximo 2000 caracteres</span>
         </div>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'building'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">02</span>
+            <h2 class="text-sm font-bold text-neutral-900">Ubicación y anfitrión</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Indica dónde se realizará la visita y quién recibe a los visitantes.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-5 p-5">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div class="flex flex-col gap-1.5">
             <app-form-label>Unidad de negocio</app-form-label>
-            <p-select
-              formControlName="businessUnitId"
-              [options]="businessUnitStore.activeItems()"
-              optionLabel="name"
-              optionValue="id"
-              placeholder="Selecciona una unidad"
-              [filter]="true"
-              filterBy="name"
-              filterPlaceholder="Buscar unidad..."
-              appendTo="body"
-              class="w-full"
-              [invalid]="showError(form.controls.businessUnitId)"
-            />
+            <p-select formControlName="businessUnitId" [options]="businessUnitStore.activeItems()"
+              optionLabel="name" optionValue="id" placeholder="Selecciona una unidad" [filter]="true"
+              filterBy="name" filterPlaceholder="Buscar unidad..." appendTo="body" class="w-full"
+              [invalid]="showError(form.controls.businessUnitId)" />
             @if (showError(form.controls.businessUnitId)) {
-              <span class="text-xs text-rose-600">Selecciona una unidad de negocio.</span>
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              Selecciona una unidad de negocio.
+            </span>
             }
           </div>
 
           <div class="flex flex-col gap-1.5">
             <app-form-label>Departamento</app-form-label>
-            <p-select
-              formControlName="departmentId"
-              [options]="departmentStore.departments()"
-              optionLabel="name"
-              optionValue="id"
-              placeholder="Selecciona un departamento"
-              [filter]="true"
-              filterBy="name"
-              filterPlaceholder="Buscar departamento..."
-              appendTo="body"
-              class="w-full"
-              [invalid]="showError(form.controls.departmentId)"
-            />
+            <p-select formControlName="departmentId" [options]="departmentStore.departments()"
+              optionLabel="name" optionValue="id" placeholder="Selecciona un departamento"
+              [filter]="true" filterBy="name" filterPlaceholder="Buscar departamento..."
+              appendTo="body" class="w-full" [invalid]="showError(form.controls.departmentId)" />
             @if (showError(form.controls.departmentId)) {
-              <span class="text-xs text-rose-600">Selecciona un departamento.</span>
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              Selecciona un departamento.
+            </span>
             }
           </div>
         </div>
 
         <div class="flex flex-col gap-1.5">
           <app-form-label>Anfitrión</app-form-label>
-          <p-select
-            formControlName="employeeId"
-            [options]="employeeOptions()"
-            optionLabel="label"
-            optionValue="id"
-            placeholder="Selecciona al empleado que recibe"
-            [filter]="true"
-            filterBy="label,employeeNumber"
-            filterPlaceholder="Buscar empleado..."
-            [showClear]="true"
-            appendTo="body"
-            class="w-full"
-          >
+          <p-select formControlName="employeeId" [options]="employeeOptions()" optionLabel="label"
+            optionValue="id" placeholder="Selecciona al empleado que recibe" [filter]="true"
+            filterBy="label,employeeNumber" filterPlaceholder="Buscar empleado..." [showClear]="true"
+            appendTo="body" class="w-full">
             <ng-template #selectedItem let-selectedOption>
               <span>{{ selectedOption.label }}</span>
             </ng-template>
@@ -183,184 +192,248 @@
               </div>
             </ng-template>
           </p-select>
+          <span class="text-[11px] text-neutral-400">Opcional</span>
         </div>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div
-            class="flex items-center justify-between gap-4 rounded-lg bg-neutral-50 p-3"
-          >
-            <div>
-              <p class="text-sm font-medium text-neutral-800">Actividad de alto riesgo</p>
-              <p class="mt-0.5 text-xs text-neutral-500">
-                Marca si la visita implica alguna actividad de riesgo.
-              </p>
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'calendar'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">03</span>
+            <h2 class="text-sm font-bold text-neutral-900">Tipo de visita y horario</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Define si requiere programación o si ingresa de inmediato.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-5 p-5">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div class="flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors"
+            [class]="highRiskActivity() ? 'border-amber-200 bg-amber-50/60' : 'border-neutral-200 bg-neutral-50/60'">
+            <div class="flex items-start gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg"
+                [class]="highRiskActivity() ? 'bg-amber-100 text-amber-700' : 'bg-white text-neutral-500 ring-1 ring-neutral-200'">
+                <svg [pIcon]="'exclamation-triangle'" [size]="15"></svg>
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-neutral-900">Actividad de alto riesgo</p>
+                <p class="mt-0.5 text-xs leading-5 text-neutral-500">
+                  Marca si la visita implica alguna actividad de riesgo.
+                </p>
+              </div>
             </div>
             <p-toggleswitch formControlName="highRiskActivity" />
           </div>
 
-          <div
-            class="flex items-center justify-between gap-4 rounded-lg bg-neutral-50 p-3"
-          >
-            <div>
-              <p class="text-sm font-medium text-neutral-800">Visita walk-in</p>
-              <p class="mt-0.5 text-xs text-neutral-500">
-                @if (isEditing()) {
+          <div class="flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors"
+            [class]="isWalkIn() ? 'border-brand-200 bg-brand-50/60' : 'border-neutral-200 bg-neutral-50/60'">
+            <div class="flex items-start gap-3">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg"
+                [class]="isWalkIn() ? 'bg-brand-100 text-brand-700' : 'bg-white text-neutral-500 ring-1 ring-neutral-200'">
+                <svg [pIcon]="'bolt'" [size]="15"></svg>
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-neutral-900">Visita walk-in</p>
+                <p class="mt-0.5 text-xs leading-5 text-neutral-500">
+                  @if (isEditing()) {
                   No modificable en una visita programada.
-                } @else if (highRiskActivity()) {
+                  } @else if (highRiskActivity()) {
                   No disponible en visitas de alto riesgo.
-                } @else {
+                  } @else {
                   Registra la entrada de inmediato, sin programación previa.
-                }
-              </p>
+                  }
+                </p>
+              </div>
             </div>
-            <p-toggleswitch
-              formControlName="isWalkIn"
-              [disabled]="isEditing() || highRiskActivity()"
-            />
+            <p-toggleswitch formControlName="isWalkIn"
+              [disabled]="isEditing() || highRiskActivity()" />
           </div>
         </div>
 
         @if (form.errors?.['highRiskWalkInConflict'] && submitted()) {
-          <span class="text-xs text-rose-600">
-            Una visita de alto riesgo no puede registrarse como walk-in.
-          </span>
+        <div
+          class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          <svg [pIcon]="'exclamation-circle'" [size]="14" class="shrink-0"></svg>
+          Una visita de alto riesgo no puede registrarse como walk-in.
+        </div>
         }
 
         @if (highRiskActivity() && !isEditing()) {
-          <div
-            class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
-          >
-            Las visitas de alto riesgo se programan: carga los documentos desde el detalle y
-            después inicia la visita.
-          </div>
+        <div
+          class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-5 text-amber-800">
+          <svg [pIcon]="'info-circle'" [size]="15" class="mt-0.5 shrink-0"></svg>
+          Las visitas de alto riesgo se programan: carga los documentos desde el detalle y después
+          inicia la visita.
+        </div>
         }
 
         @if (!isWalkIn()) {
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-4">
+          <div
+            class="mb-4 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+            <svg [pIcon]="'clock'" [size]="12" class="text-brand-600"></svg>
+            Horario programado
+          </div>
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div class="flex flex-col gap-1.5">
               <app-form-label required>Inicio programado</app-form-label>
-              <p-datepicker
-                formControlName="scheduledStartAt"
-                [minDate]="today"
-                [showTime]="true"
-                hourFormat="24"
-                dateFormat="dd/mm/yy"
-                appendTo="body"
-                class="w-full"
-                [invalid]="showScheduleError()"
-              />
+              <p-datepicker formControlName="scheduledStartAt" [minDate]="today" [showTime]="true"
+                hourFormat="24" dateFormat="dd/mm/yy" appendTo="body" class="w-full"
+                [invalid]="showScheduleError()" />
               @if (showScheduleError()) {
-                <span class="text-xs text-rose-600"> Selecciona la fecha y hora de inicio. </span>
+              <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+                <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+                Selecciona la fecha y hora de inicio.
+              </span>
               }
             </div>
 
             <div class="flex flex-col gap-1.5">
               <app-form-label>Fin programado</app-form-label>
-              <p-datepicker
-                formControlName="scheduledEndAt"
-                [minDate]="today"
-                [showTime]="true"
-                hourFormat="24"
-                dateFormat="dd/mm/yy"
-                appendTo="body"
-                class="w-full"
-                [invalid]="showEndError()"
-              />
+              <p-datepicker formControlName="scheduledEndAt" [minDate]="today" [showTime]="true"
+                hourFormat="24" dateFormat="dd/mm/yy" appendTo="body" class="w-full"
+                [invalid]="showEndError()" />
               @if (showEndError()) {
-                <span class="text-xs text-rose-600">
-                  La fecha de fin debe ser posterior a la fecha de inicio.
-                </span>
+              <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+                <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+                La fecha de fin debe ser posterior a la fecha de inicio.
+              </span>
               } @else {
-                <span class="text-xs text-neutral-500">Opcional.</span>
+              <span class="text-[11px] text-neutral-400">Opcional</span>
               }
             </div>
           </div>
-        } @else {
-          <div
-            class="rounded-md border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-brand-800"
-          >
-            La visita walk-in se registrará como iniciada al guardar y no requiere fechas
-            programadas.
-          </div>
-        }
-      </section>
-
-      <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-semibold text-neutral-800">Visitantes</h2>
-            <p class="text-xs text-neutral-500">
-              Registra al menos un visitante. Todos se crearán con acceso pendiente.
-            </p>
-          </div>
-          @if (!isEditing()) {
-            <button pButton type="button" severity="secondary" (click)="addVisitor()">
-              <span class="flex items-center gap-2">
-                <svg [pIcon]="'plus'" [size]="14"></svg>
-                Agregar visitante
-              </span>
-            </button>
-          }
         </div>
-
-        @if (isEditing()) {
-          <div
-            class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-neutral-50 p-3"
-          >
-            <p class="text-sm text-neutral-600">
-              Los visitantes, equipos y documentos se administran desde el detalle de la visita.
-            </p>
-            <button pButton type="button" severity="secondary" (click)="openDetail()">
-              Ir al detalle
-            </button>
-          </div>
         } @else {
-          <div formArrayName="visitors" class="flex flex-col gap-2">
-            @for (control of visitors.controls; track control; let i = $index) {
-              <div class="flex items-start gap-2">
-                <div class="flex-1">
-                  <input
-                    pInputText
-                    [formControlName]="i"
-                    maxlength="200"
-                    class="w-full"
-                    [placeholder]="'Nombre completo del visitante ' + (i + 1)"
-                    [invalid]="showError(control)"
-                  />
-                  @if (showError(control)) {
-                    <span class="mt-1 block text-xs text-rose-600">
-                      El nombre del visitante es obligatorio.
-                    </span>
-                  }
-                </div>
-                <button
-                  pButton
-                  type="button"
-                  severity="danger"
-                  text
-                  [disabled]="visitors.length <= 1"
-                  aria-label="Eliminar visitante"
-                  (click)="removeVisitor(i)"
-                >
-                  <svg [pIcon]="'times'" [size]="16"></svg>
-                </button>
-              </div>
-            }
-          </div>
-          @if (showVisitorError()) {
-            <span class="text-xs text-rose-600">
-              Captura al menos un visitante con nombre completo.
-            </span>
-          }
-        }
-      </section>
-
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button pButton type="button" severity="secondary" (click)="cancel()">Cancelar</button>
-        @if (canEdit()) {
-          <button pButton type="submit">Guardar visita</button>
+        <div
+          class="flex items-start gap-2.5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3.5 text-xs leading-5 text-brand-800">
+          <svg [pIcon]="'bolt'" [size]="16" class="mt-0.5 shrink-0 text-brand-600"></svg>
+          <p>
+            <strong class="font-semibold">Ingreso inmediato.</strong> La visita walk-in se
+            registrará como iniciada al guardar y no requiere fechas programadas.
+          </p>
+        </div>
         }
       </div>
-    </form>
+    </section>
+
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <div class="flex items-center gap-3">
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+            <svg [pIcon]="'users'" [size]="17"></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">04</span>
+              <h2 class="text-sm font-bold text-neutral-900">Visitantes</h2>
+            </div>
+            <p class="mt-0.5 text-xs text-neutral-500">
+              @if (isEditing()) {
+              Administra visitantes, equipos y documentos desde el detalle.
+              } @else {
+              Registra al menos un visitante. Todos se crearán con acceso pendiente.
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (!isEditing()) {
+        <button pButton type="button" severity="secondary" outlined size="small" (click)="addVisitor()">
+          <span class="flex items-center gap-1.5">
+            <svg [pIcon]="'plus'" [size]="13"></svg>
+            Agregar visitante
+          </span>
+        </button>
+        }
+      </div>
+
+      <div class="p-5">
+        @if (isEditing()) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4">
+          <p class="text-sm text-neutral-600">
+            Los visitantes, equipos y documentos se administran desde el detalle de la visita.
+          </p>
+          <button pButton type="button" severity="secondary" size="small" (click)="openDetail()">
+            Ir al detalle
+          </button>
+        </div>
+        } @else {
+        <div formArrayName="visitors" class="flex flex-col gap-3">
+          @for (control of visitors.controls; track control; let i = $index) {
+          <div class="flex items-start gap-2.5">
+            <span
+              class="mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-xs font-bold tabular-nums text-neutral-600">
+              {{ (i + 1).toString().padStart(2, '0') }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <input pInputText [formControlName]="i" maxlength="200" class="w-full"
+                [placeholder]="'Nombre completo del visitante ' + (i + 1)" [invalid]="showError(control)" />
+              @if (showError(control)) {
+              <span class="mt-1 flex items-center gap-1 text-xs font-medium text-rose-600">
+                <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+                El nombre del visitante es obligatorio.
+              </span>
+              }
+            </div>
+            <button pButton type="button" severity="danger" text size="small"
+              [disabled]="visitors.length <= 1" aria-label="Eliminar visitante" title="Eliminar visitante"
+              (click)="removeVisitor(i)">
+              <svg [pIcon]="'trash'" [size]="15"></svg>
+            </button>
+          </div>
+          }
+        </div>
+        @if (showVisitorError()) {
+        <span class="mt-3 flex items-center gap-1 text-xs font-medium text-rose-600">
+          <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+          Captura al menos un visitante con nombre completo.
+        </span>
+        }
+        }
+      </div>
+    </section>
+
+    <div
+      class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/90 bg-white/95 px-5 py-3.5 shadow-[0_-8px_24px_-16px_rgba(21,17,17,0.25)] backdrop-blur">
+      <p class="text-xs text-neutral-500">
+        @if (isEditing()) {
+        Los cambios se aplicarán a la visita programada.
+        } @else {
+        Revisa los datos antes de guardar la visita.
+        }
+      </p>
+      <div class="flex items-center gap-2">
+        <button pButton type="button" severity="secondary" outlined (click)="cancel()">
+          Cancelar
+        </button>
+        @if (canEdit()) {
+        <button pButton type="submit" [disabled]="store.saving()">
+          <span class="flex items-center gap-2">
+            @if (store.saving()) {
+            <svg [pIcon]="'spinner'" [size]="14" class="animate-spin"></svg>
+            } @else {
+            <svg [pIcon]="'check'" [size]="14"></svg>
+            }
+            Guardar visita
+          </span>
+        </button>
+        }
+      </div>
+    </div>
+  </form>
   }
 </div>
