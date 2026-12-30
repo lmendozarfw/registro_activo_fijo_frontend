@@ -10,7 +10,6 @@ import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { PageHeaderService } from '../../../../core/services/page-header.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
@@ -32,7 +31,6 @@ import { HeaderPageSectionComponent } from '../../../../shared/components/header
   imports: [
     DatePipe,
     ButtonModule,
-    TableModule,
     TooltipModule,
     PIcon,
     EmptyStateComponent,
@@ -77,6 +75,19 @@ export class WeeklyMenuListPage implements OnInit {
 
   protected retry(): void {
     void this.store.refresh();
+  }
+
+  protected cardAccent(status: string): string {
+    switch (status) {
+      case 'Upcoming':
+        return 'bg-amber-400';
+      case 'Active':
+        return 'bg-emerald-500';
+      case 'Expired':
+        return 'bg-neutral-300';
+      default:
+        return 'bg-neutral-300';
+    }
   }
 
   protected requestRemove(menu: WeeklyMenuDto): void {

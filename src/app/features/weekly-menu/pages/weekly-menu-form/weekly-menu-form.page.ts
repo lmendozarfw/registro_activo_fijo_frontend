@@ -3,6 +3,7 @@ import {
   Component,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -15,7 +16,8 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputText } from 'primeng/inputtext';
@@ -48,6 +50,8 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
   templateUrl: './weekly-menu-form.page.html',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
+    PIcon,
     ButtonModule,
     DatePickerModule,
     InputText,
@@ -132,6 +136,18 @@ export class WeeklyMenuFormPage implements OnInit {
     return detail ? resolveWeeklyMenuStatus(detail) : null;
   });
 
+  protected readonly isReadOnly = computed(() => this.detailStatus() === 'Expired');
+
+  constructor() {
+    effect(() => {
+      if (this.isReadOnly()) {
+        this.form.disable({ emitEvent: false });
+      } else {
+        this.form.enable({ emitEvent: false });
+      }
+    });
+  }
+
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
@@ -157,6 +173,8 @@ export class WeeklyMenuFormPage implements OnInit {
   }
 
   protected selectCurrentWeek(): void {
+    if (this.isReadOnly()) return;
+
     const today = new Date();
     const day = today.getDay();
     const offset = day === 0 ? -6 : 1 - day;
@@ -178,6 +196,8 @@ export class WeeklyMenuFormPage implements OnInit {
   }
 
   protected async save(): Promise<void> {
+    if (this.isReadOnly()) return;
+
     this.submitted.set(true);
 
     if (
@@ -239,5 +259,9 @@ export class WeeklyMenuFormPage implements OnInit {
       endDate: fromDateOnly(detail.endDate),
       title: detail.title ?? '',
     });
+
+    if (this.isReadOnly()) {
+      this.form.disable({ emitEvent: false });
+    }
   }
 }

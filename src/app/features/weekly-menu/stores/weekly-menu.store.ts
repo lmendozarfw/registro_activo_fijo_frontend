@@ -11,6 +11,7 @@ import {
   WeeklyMenuDto,
 } from '../models/weekly-menu.model';
 import { WeeklyMenuService } from '../services/weekly-menu.service';
+import { resolveWeeklyMenuStatus } from '../utils/weekly-menu.utils';
 
 const LIST_PAGE_SIZE = 25;
 
@@ -207,6 +208,16 @@ export const WeeklyMenuStore = signalStore(
         },
 
         async update(id: string, data: UpdateWeeklyMenuRequest): Promise<boolean> {
+          const target =
+            store.detail()?.id === id
+              ? store.detail()
+              : (store.items().find((menu) => menu.id === id) ?? null);
+
+          if (target && resolveWeeklyMenuStatus(target) === 'Expired') {
+            toast.error('No se puede modificar un menú semanal que ya finalizó.');
+            return false;
+          }
+
           patchState(store, { saving: true });
           try {
             loader.show();

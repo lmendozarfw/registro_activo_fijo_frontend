@@ -1,49 +1,48 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-lg font-semibold text-neutral-900">
-          {{ isEditing() ? 'Editar menú semanal' : 'Nuevo menú semanal' }}
-        </h1>
-        @if (detailStatus(); as status) {
-        <app-weekly-menu-status-tag [status]="status" />
-        }
-      </div>
-      <p class="max-w-2xl text-sm text-neutral-600">
-        Define el periodo y sube la imagen del menú que se mostrará en el portal.
-      </p>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <button pButton type="button" severity="secondary" (click)="cancel()">
-        Volver
-      </button>
-      <button pButton type="button" (click)="save()">
-        Guardar
-      </button>
-    </div>
-  </div>
+<div class="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-6 pb-28 sm:px-6 lg:px-8">
+  <a
+    routerLink="/comunicacion/menu"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-neutral-600 transition hover:text-brand-700"
+  >
+    <svg [pIcon]="'arrow-left'" [size]="15"></svg>
+    Volver al listado
+  </a>
 
   @if (isEditing() && store.detailLoading() && !store.detail()) {
-  <div class="space-y-3">
-    <div class="h-40 animate-pulse rounded-lg bg-neutral-100"></div>
-    <div class="h-80 animate-pulse rounded-lg bg-neutral-100"></div>
+  <div class="space-y-4">
+    <div class="h-4 w-32 animate-pulse rounded bg-neutral-200"></div>
+    <div class="h-10 w-2/3 animate-pulse rounded bg-neutral-200"></div>
+    <div class="h-64 animate-pulse rounded-2xl bg-neutral-200"></div>
+    <div class="space-y-3 rounded-2xl border border-neutral-200 bg-white p-6">
+      <div class="h-4 w-full animate-pulse rounded bg-neutral-100"></div>
+      <div class="h-4 w-11/12 animate-pulse rounded bg-neutral-100"></div>
+      <div class="h-4 w-4/5 animate-pulse rounded bg-neutral-100"></div>
+    </div>
   </div>
   } @else if (isEditing() && store.detailNotFound()) {
-  <div class="flex flex-col items-center justify-center rounded-lg bg-white px-4 py-12 text-center">
-    <h2 class="text-base font-semibold text-neutral-800">Menú no encontrado</h2>
-    <p class="mt-1 text-sm text-neutral-500">
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-16 text-center"
+  >
+    <svg [pIcon]="'info-circle'" [size]="30" class="text-neutral-400"></svg>
+    <h1 class="mt-3 text-xl font-bold text-neutral-900">Menú no encontrado</h1>
+    <p class="mt-2 max-w-md text-sm text-neutral-500">
       El menú solicitado no existe o fue eliminado.
     </p>
-    <button pButton type="button" severity="secondary" class="mt-4" (click)="cancel()">
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      class="mt-5"
+      (click)="cancel()"
+    >
       Volver al listado
     </button>
   </div>
   } @else if (isEditing() && store.detailError() && !store.detail()) {
   <div
-    class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-12 text-center">
-    <p class="text-sm text-red-700">{{ store.detailError() }}</p>
-    <div class="mt-4 flex gap-2">
+    class="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 px-4 py-16 text-center"
+  >
+    <p class="max-w-md text-sm text-red-700">{{ store.detailError() }}</p>
+    <div class="mt-5 flex gap-2">
       <button pButton type="button" severity="secondary" (click)="cancel()">
         Volver
       </button>
@@ -51,135 +50,233 @@
     </div>
   </div>
   } @else {
-  <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="save()">
-    <div class="flex items-center justify-end gap-4">
-      <section class="rounded-lg bg-white border border-green-500 p-4 flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm uppercase font-semibold text-green-800">
-            @if (currentWeek; as week) {
-            Semana {{ week.week }} de {{ week.year }}
-            } @else {
-            No disponible
-            }
-          </h2>
-          <p class="text-xs text-neutral-500">Semana actual</p>
-        </div>
-        <button pButton type="button" severity="secondary" class="mt-2" (click)="selectCurrentWeek()">
-          Seleccionar
-        </button>
-      </section>
+  <div class="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
+    <div class="p-6 sm:p-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand-700"
+        >
+          Comunicación interna
+        </span>
+        @if (detailStatus(); as status) {
+        <app-weekly-menu-status-tag [status]="status" />
+        }
+      </div>
 
-      <section class="flex flex-col gap-1 rounded-lg bg-white p-4">
-        <h2 class="text-sm uppercase font-semibold text-blue-800">
-          @if (selectedWeek(); as week) {
-          Semana {{ week.week }} de {{ week.year }}
-          } @else {
-          Selecciona la fecha de inicio para ver la semana.
-          }
-        </h2>
-        <p class="text-xs text-neutral-500">
-          Semana de la fecha seleccionada
-        </p>
-      </section>
+      <h1
+        class="mt-4 text-3xl font-bold leading-tight tracking-tight text-neutral-900 sm:text-4xl"
+      >
+        {{ isEditing() ? 'Editar menú semanal' : 'Nuevo menú semanal' }}
+      </h1>
+
+      <p class="mt-2 text-sm text-neutral-500">
+        Define el periodo y sube la imagen del menú que se mostrará en el portal.
+      </p>
     </div>
+  </div>
 
-    <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-semibold text-neutral-800">Periodo del menú</h2>
-          <p class="text-xs text-neutral-500">
+  <form id="weekly-menu-form" [formGroup]="form" class="flex flex-col gap-5" (ngSubmit)="save()">
+    @if (isReadOnly()) {
+    <div
+      class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+      <svg [pIcon]="'info-circle'" [size]="15" class="mt-0.5 shrink-0"></svg>
+      Este menú ya finalizó y no puede modificarse.
+    </div>
+    }
+
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm"
+    >
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'calendar'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">01</span>
+            <h2 class="text-sm font-bold text-neutral-900">Periodo del menú</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
             El menú estará vigente entre la fecha de inicio y la fecha de fin.
           </p>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="flex flex-col gap-1.5">
-          <app-form-label required>Fecha de inicio</app-form-label>
-          <p-datepicker formControlName="startDate" dateFormat="dd/mm/yy" appendTo="body" class="w-full" [invalid]="
-                form.controls.startDate.invalid &&
-                form.controls.startDate.touched
-              " />
-          @if (
-          form.controls.startDate.invalid &&
-          form.controls.startDate.touched
-          ) {
-          <span class="text-xs text-red-600">
-            Selecciona la fecha de inicio.
-          </span>
-          }
+      <div class="flex flex-col gap-5 p-5">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <section
+            class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4"
+          >
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                Semana actual
+              </p>
+              <p class="mt-1 text-sm font-bold text-neutral-900">
+                @if (currentWeek; as week) {
+                Semana {{ week.week }} de {{ week.year }}
+                } @else {
+                No disponible
+                }
+              </p>
+            </div>
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              size="small"
+              [disabled]="isReadOnly()"
+              (click)="selectCurrentWeek()"
+            >
+              Seleccionar
+            </button>
+          </section>
+
+          <section class="rounded-2xl border border-brand-100 bg-brand-50/40 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">
+              Semana seleccionada
+            </p>
+            <p class="mt-1 text-sm font-bold text-neutral-900">
+              @if (selectedWeek(); as week) {
+              Semana {{ week.week }} de {{ week.year }}
+              } @else {
+              Selecciona la fecha de inicio para ver la semana.
+              }
+            </p>
+          </section>
         </div>
 
-        <div class="flex flex-col gap-1.5">
-          <app-form-label required>Fecha de fin</app-form-label>
-          <p-datepicker formControlName="endDate" dateFormat="dd/mm/yy" appendTo="body" class="w-full" [invalid]="
-                (form.controls.endDate.invalid &&
-                  form.controls.endDate.touched) ||
-                dateRangeInvalid()
-              " />
-          @if (dateRangeInvalid()) {
-          <span class="text-xs text-red-600">
-            La fecha de fin debe ser igual o posterior a la fecha de inicio.
-          </span>
-          } @else if (
-          form.controls.endDate.invalid &&
-          form.controls.endDate.touched
-          ) {
-          <span class="text-xs text-red-600">
-            Selecciona la fecha de fin.
-          </span>
-          }
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Fecha de inicio</app-form-label>
+            <p-datepicker formControlName="startDate" dateFormat="dd/mm/yy" appendTo="body" class="w-full" [invalid]="
+                  form.controls.startDate.invalid &&
+                  form.controls.startDate.touched
+                " />
+            @if (
+            form.controls.startDate.invalid &&
+            form.controls.startDate.touched
+            ) {
+            <span class="text-xs text-red-600">
+              Selecciona la fecha de inicio.
+            </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Fecha de fin</app-form-label>
+            <p-datepicker formControlName="endDate" dateFormat="dd/mm/yy" appendTo="body" class="w-full" [invalid]="
+                  (form.controls.endDate.invalid &&
+                    form.controls.endDate.touched) ||
+                  dateRangeInvalid()
+                " />
+            @if (dateRangeInvalid()) {
+            <span class="text-xs text-red-600">
+              La fecha de fin debe ser igual o posterior a la fecha de inicio.
+            </span>
+            } @else if (
+            form.controls.endDate.invalid &&
+            form.controls.endDate.touched
+            ) {
+            <span class="text-xs text-red-600">
+              Selecciona la fecha de fin.
+            </span>
+            }
+          </div>
         </div>
-      </div>
 
-      @if (overlapError()) {
-      <p class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-        {{ overlapError() }}
-      </p>
-      }
+        @if (overlapError()) {
+        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          {{ overlapError() }}
+        </p>
+        }
 
-      <div class="flex flex-col gap-1.5">
-        <app-form-label>Título</app-form-label>
-        <input pInputText formControlName="title" maxlength="150" class="w-full" placeholder="Ej. Menú de la semana" />
-        <div class="flex items-start justify-between gap-3">
-          @if (
-          form.controls.title.invalid && form.controls.title.touched
-          ) {
-          <span class="text-xs text-red-600">
-            El título debe tener máximo 150 caracteres.
-          </span>
-          } @else {
-          <span class="text-xs text-neutral-500">
-            Opcional. Si se deja vacío se mostrará como “Menú semanal”.
-          </span>
-          }
-          <span class="shrink-0 text-xs text-neutral-400">
-            {{ form.controls.title.value.length }}/150
-          </span>
+        <div class="flex flex-col gap-1.5">
+          <app-form-label>Título</app-form-label>
+          <input pInputText formControlName="title" maxlength="150" class="w-full" placeholder="Ej. Menú de la semana" />
+          <div class="flex items-start justify-between gap-3">
+            @if (
+            form.controls.title.invalid && form.controls.title.touched
+            ) {
+            <span class="text-xs text-red-600">
+              El título debe tener máximo 150 caracteres.
+            </span>
+            } @else {
+            <span class="text-xs text-neutral-500">
+              Opcional. Si se deja vacío se mostrará como “Menú semanal”.
+            </span>
+            }
+            <span class="shrink-0 text-xs text-neutral-400">
+              {{ form.controls.title.value.length }}/150
+            </span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-      <app-weekly-menu-image-picker [currentUrl]="store.detail()?.image?.url ?? null"
-        [currentFileName]="store.detail()?.image?.originalFileName ?? null" [disabled]="store.saving()"
-        (fileSelected)="onFileSelected($event)" />
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm"
+    >
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'image'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">02</span>
+            <h2 class="text-sm font-bold text-neutral-900">Imagen del menú</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Sube la imagen que se mostrará en el portal de Comunicación Interna.
+          </p>
+        </div>
+      </div>
 
-      @if (imageError()) {
-      <p class="text-xs text-red-600">
-        Selecciona la imagen del menú semanal.
-      </p>
-      }
+      <div class="p-5">
+        <app-weekly-menu-image-picker [currentUrl]="store.detail()?.image?.url ?? null"
+          [currentFileName]="store.detail()?.image?.originalFileName ?? null" [disabled]="store.saving() || isReadOnly()"
+          (fileSelected)="onFileSelected($event)" />
+
+        @if (imageError()) {
+        <p class="mt-2 text-xs text-red-600">
+          Selecciona la imagen del menú semanal.
+        </p>
+        }
+      </div>
     </section>
+  </form>
 
-    <div class="flex justify-end gap-2">
-      <button pButton type="button" severity="secondary" (click)="cancel()">
+  <div
+    class="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/90 bg-white/95 px-5 py-3.5 shadow-[0_-8px_24px_-16px_rgba(21,17,17,0.25)] backdrop-blur">
+    <p class="text-xs text-neutral-500">
+      @if (isReadOnly()) {
+      Este menú es de solo lectura.
+      } @else if (isEditing()) {
+      Los cambios se aplicarán al menú semanal.
+      } @else {
+      Revisa los datos antes de guardar el menú semanal.
+      }
+    </p>
+    <div class="flex items-center gap-2">
+      @if (isReadOnly()) {
+      <button pButton type="button" severity="secondary" outlined (click)="cancel()">
+        Volver al listado
+      </button>
+      } @else {
+      <button pButton type="button" severity="secondary" outlined (click)="cancel()">
         Cancelar
       </button>
-      <button pButton type="submit">
-        Guardar
+      <button pButton type="submit" form="weekly-menu-form" [disabled]="store.saving()">
+        <span class="flex items-center gap-2">
+          @if (store.saving()) {
+          <svg [pIcon]="'spinner'" [size]="14" class="animate-spin"></svg>
+          } @else {
+          <svg [pIcon]="'check'" [size]="14"></svg>
+          }
+          Guardar menú
+        </span>
       </button>
+      }
     </div>
-  </form>
+  </div>
   }
 </div>

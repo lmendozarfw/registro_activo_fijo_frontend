@@ -1,216 +1,246 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-lg font-semibold text-neutral-900">
-          {{ isEditing() ? 'Editar noticia' : 'Nueva noticia' }}
-        </h1>
-        @if (store.detail(); as detail) {
-          <app-news-status-tag [status]="detail.status" />
-        }
-      </div>
-      <p class="max-w-2xl text-sm text-neutral-600">
-        Redacta el contenido, define el estado y administra las imágenes de la
-        noticia.
-      </p>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <button pButton type="button" severity="secondary" (click)="cancel()">
+<div class="mx-auto flex max-w-5xl flex-col gap-5">
+  <div>
+    <button pButton type="button" severity="secondary" text class="-ml-2 mb-2" (click)="cancel()">
+      <span class="flex items-center gap-1.5">
+        <svg [pIcon]="'arrow-left'" [size]="14"></svg>
         Volver
-      </button>
-      <button
-        *hasPermission="'comunicacion.crear_noticias'"
-        pButton
-        type="button"
-        (click)="save()"
-      >
-        Guardar
-      </button>
+      </span>
+    </button>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <h1 class="text-2xl font-bold tracking-tight text-neutral-900">
+        {{ isEditing() ? 'Editar noticia' : 'Nueva noticia' }}
+      </h1>
+      @if (store.detail(); as detail) {
+      <app-news-status-tag [status]="detail.status" />
+      }
     </div>
+    <p class="mt-1.5 max-w-2xl text-sm text-neutral-500">
+      Redacta el contenido, define el estado y administra las imágenes de la noticia.
+    </p>
   </div>
 
   @if (isEditing() && store.detailLoading() && !store.detail()) {
-    <div class="space-y-3">
-      <div class="h-28 animate-pulse rounded-lg bg-neutral-100"></div>
-      <div class="h-64 animate-pulse rounded-lg bg-neutral-100"></div>
-      <div class="h-40 animate-pulse rounded-lg bg-neutral-100"></div>
-    </div>
+  <div class="space-y-4">
+    <div class="h-56 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+    <div class="h-80 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+  </div>
   } @else if (isEditing() && store.detailNotFound()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg bg-white px-4 py-12 text-center"
-    >
-      <h2 class="text-base font-semibold text-neutral-800">Noticia no encontrada</h2>
-      <p class="mt-1 text-sm text-neutral-500">
-        La noticia solicitada no existe o fue eliminada.
-      </p>
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        class="mt-4"
-        (click)="cancel()"
-      >
-        Volver al listado
-      </button>
-    </div>
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-neutral-200/90 bg-white px-4 py-14 text-center shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500">
+      <svg [pIcon]="'search'" [size]="26"></svg>
+    </span>
+    <h2 class="mt-4 text-base font-bold text-neutral-900">Noticia no encontrada</h2>
+    <p class="mt-1.5 max-w-md text-sm text-neutral-500">
+      La noticia solicitada no existe o fue eliminada.
+    </p>
+    <button pButton type="button" severity="secondary" class="mt-5" (click)="cancel()">
+      Volver al listado
+    </button>
+  </div>
   } @else if (isEditing() && store.detailError() && !store.detail()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-12 text-center"
-    >
-      <p class="text-sm text-red-700">{{ store.detailError() }}</p>
-      <div class="mt-4 flex gap-2">
-        <button pButton type="button" severity="secondary" (click)="cancel()">
-          Volver
-        </button>
-        <button pButton type="button" (click)="retryLoad()">Reintentar</button>
-      </div>
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-14 text-center">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+      <svg [pIcon]="'exclamation-triangle'" [size]="26"></svg>
+    </span>
+    <p class="mt-4 max-w-md text-sm font-medium text-rose-700">{{ store.detailError() }}</p>
+    <div class="mt-5 flex gap-2">
+      <button pButton type="button" severity="secondary" (click)="cancel()">Volver</button>
+      <button pButton type="button" (click)="retryLoad()">Reintentar</button>
     </div>
+  </div>
   } @else {
-    <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="save()">
-      @if (isArchived()) {
-        <div class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Esta noticia está archivada. Al guardar se actualizará con el estado
-          seleccionado y dejará de estar archivada.
-        </div>
-      }
+  <form [formGroup]="form" class="flex flex-col gap-5" (ngSubmit)="save()">
+    @if (isArchived()) {
+    <div
+      class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+      <svg [pIcon]="'info-circle'" [size]="15" class="mt-0.5 shrink-0"></svg>
+      Esta noticia está archivada. Al guardar se actualizará con el estado seleccionado y dejará de estar archivada.
+    </div>
+    }
 
-      <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-        <div>
-          <h2 class="text-sm font-semibold text-neutral-800">Contenido</h2>
-          <p class="text-xs text-neutral-500">
-            El título y el contenido son obligatorios. El contenido admite formato
-            enriquecido.
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'clipboard'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">01</span>
+            <h2 class="text-sm font-bold text-neutral-900">Datos de la noticia</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Define el título, el estado y la fecha de publicación.
           </p>
         </div>
+      </div>
 
+      <div class="flex flex-col gap-5 p-5">
         <div class="flex flex-col gap-1.5">
           <app-form-label required>Título</app-form-label>
-          <input
-            pInputText
-            formControlName="title"
-            maxlength="200"
-            class="w-full"
-            placeholder="Escribe un título..."
-          />
-          <div class="flex items-start justify-between gap-3">
-            @if (form.controls.title.invalid && form.controls.title.touched) {
-              <span class="text-xs text-red-600">
-                El título es obligatorio y debe tener máximo 200 caracteres.
-              </span>
+          <input pInputText formControlName="title" maxlength="200" class="w-full"
+            placeholder="Escribe un título..." [invalid]="showError(form.controls.title)" />
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            @if (showError(form.controls.title)) {
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              El título es obligatorio y debe tener máximo 200 caracteres.
+            </span>
             } @else {
-              <span></span>
+            <span class="text-[11px] text-neutral-400">Máximo 200 caracteres</span>
             }
-            <span class="shrink-0 text-xs text-neutral-400">
+            <span class="shrink-0 text-xs tabular-nums text-neutral-400">
               {{ form.controls.title.value.length }}/200
             </span>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div class="flex flex-col gap-1.5">
             <app-form-label required>Estado</app-form-label>
-            <p-select
-              formControlName="status"
-              [options]="statusOptions"
-              optionLabel="label"
-              optionValue="value"
-              appendTo="body"
-              class="w-full"
-            />
+            <p-select formControlName="status" [options]="statusOptions" optionLabel="label"
+              optionValue="value" appendTo="body" class="w-full" />
+            <span class="text-[11px] text-neutral-400">
+              @if (isScheduled()) {
+              Se publicará automáticamente en la fecha indicada.
+              } @else if (statusValue() === 'Published') {
+              Será visible de inmediato en el portal interno.
+              } @else {
+              Podrás editarla y publicarla más adelante.
+              }
+            </span>
           </div>
 
           @if (isScheduled()) {
-            <div class="flex flex-col gap-1.5">
-              <app-form-label required>Fecha de publicación</app-form-label>
-              <p-datepicker
-                formControlName="scheduledPublishAt"
-                [minDate]="minDate"
-                [showTime]="true"
-                hourFormat="24"
-                dateFormat="dd/mm/yy"
-                appendTo="body"
-                class="w-full"
-                [invalid]="scheduleError()"
-              />
-              @if (scheduleError()) {
-                <span class="text-xs text-red-600">
-                  Selecciona la fecha y hora de publicación.
-                </span>
-              } @else {
-                <span class="text-xs text-neutral-500">
-                  Se publicará el
-                  {{ scheduleDateValue() | newsDate: 'datetime' : 'utc' }}
-                  (UTC).
-                </span>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <app-form-label required>Contenido</app-form-label>
-          <p-editor
-            formControlName="content"
-            [style]="{ height: '320px' }"
-            [invalid]="
-              form.controls.content.invalid &&
-              form.controls.content.touched
-            "
-          />
-          @if (
-            form.controls.content.invalid && form.controls.content.touched
-          ) {
-            <span class="text-xs text-red-600">
-              El contenido es obligatorio.
+          <div class="flex flex-col gap-1.5">
+            <app-form-label required>Fecha de publicación</app-form-label>
+            <p-datepicker formControlName="scheduledPublishAt" [minDate]="minDate" [showTime]="true"
+              hourFormat="24" dateFormat="dd/mm/yy" appendTo="body" class="w-full"
+              [invalid]="scheduleError()" />
+            @if (scheduleError()) {
+            <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+              <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+              Selecciona la fecha y hora de publicación.
             </span>
+            } @else {
+            <span class="text-[11px] text-neutral-400">
+              Se publicará el
+              {{ scheduleDateValue() | newsDate: 'datetime' : 'utc' }}
+              (UTC).
+            </span>
+            }
+          </div>
           }
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="flex flex-col gap-4 rounded-lg bg-white p-4">
-        @if (isEditing() && store.detail()) {
-          <app-news-image-manager
-            [images]="store.detail()?.images ?? []"
-            [uploading]="store.uploading()"
-            [removing]="store.removingImage()"
-            (uploadRequested)="uploadImage($event)"
-            (coverRequested)="setCover($event)"
-            (removeRequested)="requestRemoveImage($event)"
-          />
-        } @else {
-          <div>
-            <h2 class="text-sm font-semibold text-neutral-800">Imágenes</h2>
-            <p class="mt-1 text-sm text-neutral-500">
-              Guarda la noticia para poder agregar imágenes.
-            </p>
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'file'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">02</span>
+            <h2 class="text-sm font-bold text-neutral-900">Contenido</h2>
           </div>
-        }
-      </section>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Redacta la nota con formato enriquecido.
+          </p>
+        </div>
+      </div>
 
-      <div class="flex justify-end gap-2">
-        <button
-          pButton
-          type="button"
-          severity="secondary"
-          (click)="cancel()"
-        >
+      <div class="flex flex-col gap-2 p-5">
+        <app-form-label required>Contenido de la noticia</app-form-label>
+        <p-editor formControlName="content" [style]="{ height: '320px' }"
+          [invalid]="showError(form.controls.content)" />
+        @if (showError(form.controls.content)) {
+        <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+          <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+          El contenido es obligatorio.
+        </span>
+        }
+      </div>
+    </section>
+
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'image'" [size]="17"></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">03</span>
+            <h2 class="text-sm font-bold text-neutral-900">Imágenes</h2>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
+            Agrega imágenes y selecciona la portada de la noticia.
+          </p>
+        </div>
+      </div>
+
+      <div class="p-5">
+        @if (isEditing() && store.detail()) {
+        <app-news-image-manager [images]="store.detail()?.images ?? []"
+          [uploading]="store.uploading()" [removing]="store.removingImage()"
+          (uploadRequested)="uploadImage($event)" (coverRequested)="setCover($event)"
+          (removeRequested)="requestRemoveImage($event)" />
+        } @else {
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4">
+          <div class="flex items-center gap-3">
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-neutral-400 ring-1 ring-neutral-200">
+              <svg [pIcon]="'image'" [size]="18"></svg>
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-neutral-900">Sin imágenes aún</p>
+              <p class="mt-0.5 text-xs text-neutral-500">
+                Guarda la noticia para poder subir imágenes y elegir la portada.
+              </p>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </section>
+
+    <div
+      class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/90 bg-white/95 px-5 py-3.5 shadow-[0_-8px_24px_-16px_rgba(21,17,17,0.25)] backdrop-blur">
+      <p class="text-xs text-neutral-500">
+        @if (isEditing()) {
+        Los cambios se aplicarán a la noticia.
+        } @else {
+        Revisa los datos antes de guardar la noticia.
+        }
+      </p>
+      <div class="flex items-center gap-2">
+        <button pButton type="button" severity="secondary" outlined (click)="cancel()">
           Cancelar
         </button>
-        <button *hasPermission="'comunicacion.crear_noticias'" pButton type="submit">
-          Guardar
+        <button *hasPermission="'comunicacion.crear_noticias'" pButton type="submit" [disabled]="store.saving()">
+          <span class="flex items-center gap-2">
+            @if (store.saving()) {
+            <svg [pIcon]="'spinner'" [size]="14" class="animate-spin"></svg>
+            } @else {
+            <svg [pIcon]="'check'" [size]="14"></svg>
+            }
+            Guardar noticia
+          </span>
         </button>
       </div>
-    </form>
+    </div>
+  </form>
   }
 </div>
 
-<app-form-dialog
-  [visible]="deleteImageDialogVisible()"
-  (visibleChange)="deleteImageDialogVisible.set($event)"
-  header="Eliminar imagen"
-  width="28rem"
->
+<app-form-dialog [visible]="deleteImageDialogVisible()" (visibleChange)="deleteImageDialogVisible.set($event)"
+  header="Eliminar imagen" width="28rem">
   <p class="text-sm text-neutral-600">
     ¿Eliminar la imagen
     <strong>{{ imageToDelete()?.originalFileName }}</strong>
@@ -218,20 +248,10 @@
   </p>
 
   <div dialog-footer class="flex justify-end gap-2">
-    <button
-      pButton
-      type="button"
-      severity="secondary"
-      (click)="deleteImageDialogVisible.set(false)"
-    >
+    <button pButton type="button" severity="secondary" (click)="deleteImageDialogVisible.set(false)">
       Cancelar
     </button>
-    <button
-      pButton
-      type="button"
-      severity="danger"
-      (click)="confirmRemoveImage()"
-    >
+    <button pButton type="button" severity="danger" (click)="confirmRemoveImage()">
       Eliminar
     </button>
   </div>

@@ -47,6 +47,7 @@ export class NoticeTemplate {
           icon: 'sign-out',
           command: () => this.logout(),
         },
+        { label: 'Regresar al hub', icon: 'th-large', command: () => this.goToHub() }
       ],
     },
   ];
@@ -66,5 +67,9 @@ export class NoticeTemplate {
   private logout(): void {
     this.authStore.logout();
     void this.router.navigate(['/']);
+  }
+
+  private goToHub(): void {
+    void this.router.navigate(['/', 'hub']);
   }
 }

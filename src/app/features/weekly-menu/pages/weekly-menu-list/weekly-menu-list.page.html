@@ -25,109 +25,103 @@
       </button>
     </div>
 
-    @if (store.loading() && store.items().length === 0) {
-    <div class="space-y-2">
-      @for (row of [1, 2, 3, 4, 5]; track row) {
-        <div class="h-12 animate-pulse rounded-md bg-neutral-100"></div>
+    <div class="p-4 sm:p-5">
+      @if (store.listError()) {
+      <div
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <span>{{ store.listError() }}</span>
+        <button pButton type="button" severity="danger" text (click)="retry()">Reintentar</button>
+      </div>
       }
-    </div>
-  } @else if (store.listError() && store.items().length === 0) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-10 text-center"
-    >
-      <p class="text-sm text-red-700">{{ store.listError() }}</p>
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        class="mt-3"
-        (click)="retry()"
-      >
-        Reintentar
-      </button>
-    </div>
-  } @else if (viewItems().length > 0) {
-    <p-table
-      [value]="viewItems()"
-      [loading]="store.loading()"
-      [tableStyle]="{ 'min-width': '980px' }"
-    >
-      <ng-template #header>
-        <tr>
-          <th style="width: 120px">Imagen</th>
-          <th style="width: 340px">Menú</th>
-          <th style="width: 240px">Periodo</th>
-          <th style="width: 130px">Estado</th>
-          <th style="width: 160px">Creado</th>
-          <th style="width: 120px">Acciones</th>
-        </tr>
-      </ng-template>
 
-      <ng-template #body let-menu>
-        <tr>
-          <td>
-            @if (menu.image?.url) {
-              <img
-                [src]="menu.image?.url"
-                [alt]="menu.image?.originalFileName || 'Menú semanal'"
-                class="h-12 w-20 rounded-md object-cover"
-              />
-            } @else {
-              <span
-                class="inline-flex h-12 w-20 items-center justify-center rounded-md bg-neutral-100 text-neutral-400"
-              >
-                <svg [pIcon]="'image'" [size]="16"></svg>
-              </span>
-            }
-          </td>
-          <td>
-            <button
-              type="button"
-              class="cursor-pointer text-left font-medium text-neutral-800 hover:text-brand-500"
-              (click)="edit(menu.id)"
-            >
-              {{ menu.title || 'Menú semanal' }}
-            </button>
-          </td>
-          <td class="text-sm text-neutral-600">{{ menu.period }}</td>
-          <td>
-            <app-weekly-menu-status-tag [status]="menu.status" />
-          </td>
-          <td class="text-sm text-neutral-600">
-            {{ menu.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-          </td>
-          <td>
-            <div class="flex items-center gap-1">
-              <button
-                pButton
-                type="button"
-                severity="secondary"
-                text
-                pTooltip="Editar"
-                aria-label="Editar"
-                (click)="edit(menu.id)"
-              >
-                <svg [pIcon]="'pencil'" [size]="16"></svg>
-              </button>
-              <button
-                pButton
-                type="button"
-                severity="danger"
-                text
-                pTooltip="Eliminar"
-                aria-label="Eliminar"
-                (click)="requestRemove(menu)"
-              >
-                <svg [pIcon]="'trash'" [size]="16"></svg>
-              </button>
+      @if (store.loading() && store.items().length === 0) {
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+        <div class="overflow-hidden rounded-xl border border-neutral-200/80 bg-white">
+          <div class="h-1 animate-pulse bg-neutral-100"></div>
+          <div class="h-24 animate-pulse bg-neutral-100"></div>
+          <div class="space-y-2.5 p-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="h-4 w-3/4 animate-pulse rounded bg-neutral-100"></div>
+              <div class="h-5 w-16 animate-pulse rounded-full bg-neutral-100"></div>
             </div>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+            <div class="h-3 w-2/3 animate-pulse rounded bg-neutral-50"></div>
+          </div>
+          <div class="h-9 animate-pulse border-t border-neutral-100 bg-neutral-50"></div>
+        </div>
+        }
+      </div>
+      } @else if (viewItems().length > 0) {
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        @for (menu of viewItems(); track menu.id) {
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_12px_24px_-16px_rgba(21,17,17,0.22)]">
+          <div class="h-1 w-full" [class]="cardAccent(menu.status)"></div>
 
-    @if (store.hasMore()) {
-      <div class="flex justify-center pt-2">
+          <div class="relative h-24 overflow-hidden bg-neutral-100">
+            @if (menu.image?.url; as imageUrl) {
+            <img [src]="imageUrl" [alt]="menu.image?.originalFileName || menu.title || 'Menú semanal'"
+              class="h-full w-full object-cover transition duration-500 hover:scale-[1.03]" loading="lazy" />
+            } @else {
+            <div
+              class="flex h-full w-full flex-col items-center justify-center gap-1 border-b border-dashed border-neutral-200 bg-[radial-gradient(#e5e5e5_1px,transparent_1px)] [background-size:14px_14px]">
+              <svg [pIcon]="'image'" [size]="18" class="text-neutral-400"></svg>
+              <span class="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Sin portada</span>
+            </div>
+            }
+          </div>
+
+          <div class="flex flex-1 flex-col gap-2.5 p-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="line-clamp-2 text-sm font-bold leading-snug tracking-tight text-neutral-900"
+                [title]="menu.title || 'Menú semanal'">
+                <button type="button" class="cursor-pointer text-left hover:text-brand-500" (click)="edit(menu.id)">
+                  {{ menu.title || 'Menú semanal' }}
+                </button>
+              </h3>
+              <app-weekly-menu-status-tag [status]="menu.status" />
+            </div>
+
+            <div
+              class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-neutral-100 pt-2 text-[11px] text-neutral-500">
+              <span class="inline-flex items-center gap-1">
+                <svg [pIcon]="'calendar'" [size]="11" class="text-brand-600"></svg>
+                <strong class="font-semibold tabular-nums text-neutral-700">{{ menu.period }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg [pIcon]="'clock'" [size]="11" class="text-neutral-400"></svg>
+                <span>Creado</span>
+                <strong class="font-semibold tabular-nums text-neutral-700">{{ menu.createdAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="flex items-center justify-between gap-2 border-t border-neutral-200/80 bg-neutral-50/60 px-3 py-1.5">
+            <button pButton type="button" severity="secondary" text size="small"
+              [pTooltip]="menu.status === 'Expired' ? 'Ver' : 'Editar'"
+              [attr.aria-label]="menu.status === 'Expired' ? 'Ver' : 'Editar'"
+              (click)="edit(menu.id)">
+              <span class="flex items-center gap-1.5">
+                <svg [pIcon]="menu.status === 'Expired' ? 'eye' : 'pencil'" [size]="13"></svg>
+                {{ menu.status === 'Expired' ? 'Ver' : 'Editar' }}
+              </span>
+            </button>
+
+            <button pButton type="button" severity="danger" text size="small" pTooltip="Eliminar" aria-label="Eliminar"
+              (click)="requestRemove(menu)">
+              <span class="flex items-center gap-1.5">
+                <svg [pIcon]="'trash'" [size]="13"></svg>
+                Eliminar
+              </span>
+            </button>
+          </div>
+        </article>
+        }
+      </div>
+
+      @if (store.hasMore()) {
+      <div class="flex justify-center pt-4">
         <button
           pButton
           type="button"
@@ -137,13 +131,14 @@
           Cargar más
         </button>
       </div>
-    }
-  } @else {
-    <app-empty-state
-      message="No hay menús semanales"
-      description="Crea el primer menú para que aparezca en el portal de Comunicación Interna."
-    />
-  }
+      }
+      } @else if (!store.loading() && !store.listError()) {
+      <app-empty-state
+        message="No hay menús semanales"
+        description="Crea el primer menú para que aparezca en el portal de Comunicación Interna."
+      />
+      }
+    </div>
   </section>
 </div>
 

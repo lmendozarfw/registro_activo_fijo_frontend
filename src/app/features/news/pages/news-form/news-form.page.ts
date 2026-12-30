@@ -16,6 +16,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PIcon } from '@primeicons/angular/p-icon';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { EditorModule } from 'primeng/editor';
@@ -59,6 +60,7 @@ function scheduleRequired(group: AbstractControl): ValidationErrors | null {
   templateUrl: './news-form.page.html',
   imports: [
     ReactiveFormsModule,
+    PIcon,
     ButtonModule,
     DatePickerModule,
     EditorModule,
@@ -117,7 +119,7 @@ export class NewsFormPage implements OnInit {
     { validators: [scheduleRequired] },
   );
 
-  private readonly statusValue = toSignal(
+  protected readonly statusValue = toSignal(
     this.form.controls.status.valueChanges,
     { initialValue: this.form.controls.status.value },
   );
@@ -161,6 +163,10 @@ export class NewsFormPage implements OnInit {
     const id = this.newsId();
     if (!id) return;
     void this.loadForEdit(id);
+  }
+
+  protected showError(control: AbstractControl | null): boolean {
+    return !!control && control.invalid && (control.touched || control.dirty || this.submitted());
   }
 
   protected async save(): Promise<void> {
