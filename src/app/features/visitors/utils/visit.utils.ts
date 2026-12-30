@@ -30,6 +30,7 @@ const ACCESS_LABELS: Record<VisitorAccessStatus, string> = {
 const DOCUMENT_LABELS: Record<VisitorDocumentType, string> = {
   NSS: 'NSS',
   INE: 'INE',
+  OTRO: 'OTRO'
 };
 
 export function visitStatusLabel(status: string): string {

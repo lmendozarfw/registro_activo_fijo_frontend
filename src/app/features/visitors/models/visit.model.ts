@@ -4,7 +4,7 @@ export type VisitStatusFilter = VisitStatus | 'All';
 
 export type VisitorAccessStatus = 'PERMIT' | 'DENIED' | 'PENDING';
 
-export type VisitorDocumentType = 'NSS' | 'INE';
+export type VisitorDocumentType = 'NSS' | 'INE' | 'OTRO';
 
 export interface VisitListQuery {
   status?: VisitStatus;

@@ -1,521 +1,599 @@
-<div class="flex flex-col gap-4">
+<div class="mx-auto flex max-w-5xl flex-col gap-5">
   <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex items-start gap-3">
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        text
-        aria-label="Volver al listado"
-        (click)="goBack()"
-      >
-        <svg [pIcon]="'arrow-left'" [size]="16"></svg>
+    <div class="min-w-0 flex-1">
+      <button pButton type="button" severity="secondary" text class="-ml-2 mb-2" (click)="goBack()">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'arrow-left'" [size]="14"></svg>
+          Volver
+        </span>
       </button>
-
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-neutral-900">
-            {{ detail()?.companyName || 'Detalle de visita' }}
-          </h1>
-          @if (detail(); as visit) {
-            <app-visit-status-tag [status]="visit.status" />
-          }
-        </div>
-        <p class="mt-1 max-w-2xl text-sm text-neutral-600">
-          {{ detail()?.reason || 'Consulta la información completa de la visita.' }}
-        </p>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl font-bold tracking-tight text-neutral-900">
+          {{ detail()?.companyName || 'Detalle de visita' }}
+        </h1>
         @if (detail(); as visit) {
-          <div class="mt-2 flex flex-wrap items-center gap-1">
-            @if (visit.isWalkIn) {
-              <span
-                class="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700"
-              >
-                Walk-in
-              </span>
-            }
-            @if (visit.highRiskActivity) {
-              <span
-                class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700"
-              >
-                Alto riesgo
-              </span>
-            }
-          </div>
+        <app-visit-status-tag [status]="visit.status" />
         }
       </div>
+      <p class="mt-1.5 max-w-2xl text-sm text-neutral-500">
+        {{ detail()?.reason || 'Consulta la información completa de la visita.' }}
+      </p>
+      @if (detail(); as visit) {
+      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+        @if (visit.isWalkIn) {
+        <span
+          class="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+          Walk-in
+        </span>
+        }
+        @if (visit.highRiskActivity) {
+        <span
+          class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+          Alto riesgo
+        </span>
+        }
+      </div>
+      }
     </div>
 
+    @if (detail(); as visit) {
     <div class="flex flex-wrap items-center gap-2">
       @if (canEditVisit()) {
-        <button pButton type="button" severity="secondary" (click)="editVisit()">
-          <span class="flex items-center gap-2">
-            <svg [pIcon]="'pencil'" [size]="14"></svg>
-            Editar
-          </span>
-        </button>
+      <button pButton type="button" severity="secondary" outlined size="small" (click)="editVisit()">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'pencil'" [size]="13"></svg>
+          Editar
+        </span>
+      </button>
       }
       @if (canStart()) {
-        <button pButton type="button" severity="success" (click)="openStatusAction('start')">
-          <span class="flex items-center gap-2">
-            <svg [pIcon]="'play'" [size]="14"></svg>
-            Iniciar
-          </span>
-        </button>
+      <button pButton type="button" severity="success" size="small"
+        (click)="openStatusAction('start')">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'play'" [size]="13"></svg>
+          Iniciar
+        </span>
+      </button>
       }
       @if (canFinish()) {
-        <button pButton type="button" severity="success" (click)="openStatusAction('finish')">
-          <span class="flex items-center gap-2">
-            <svg [pIcon]="'check'" [size]="14"></svg>
-            Finalizar
-          </span>
-        </button>
+      <button pButton type="button" severity="success" size="small"
+        (click)="openStatusAction('finish')">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'check'" [size]="13"></svg>
+          Finalizar
+        </span>
+      </button>
       }
       @if (canCancel()) {
-        <button
-          pButton
-          type="button"
-          severity="danger"
-          outlined
-          (click)="openStatusAction('cancel')"
-        >
-          <span class="flex items-center gap-2">
-            <svg [pIcon]="'times'" [size]="14"></svg>
-            Cancelar
-          </span>
-        </button>
+      <button pButton type="button" severity="danger" text size="small"
+        (click)="openStatusAction('cancel')">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'times'" [size]="13"></svg>
+          Cancelar
+        </span>
+      </button>
       }
     </div>
+    }
   </div>
 
   @if (store.detailLoading() && !detail()) {
-    <div class="space-y-3">
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        @for (item of [1, 2, 3, 4]; track item) {
-          <div class="h-20 animate-pulse rounded-xl bg-neutral-100"></div>
-        }
-      </div>
-      <div class="grid gap-4 xl:grid-cols-2">
-        <div class="h-56 animate-pulse rounded-xl bg-neutral-100"></div>
-        <div class="h-56 animate-pulse rounded-xl bg-neutral-100"></div>
-      </div>
-      <div class="h-72 animate-pulse rounded-xl bg-neutral-100"></div>
-    </div>
-  } @else if (store.detailNotFound()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg bg-white px-4 py-12 text-center"
-    >
-      <h2 class="text-base font-semibold text-neutral-800">Visita no encontrada</h2>
-      <p class="mt-1 text-sm text-neutral-500">La visita solicitada no existe o fue eliminada.</p>
-      <button pButton type="button" severity="secondary" class="mt-4" (click)="goBack()">
-        Volver al listado
-      </button>
-    </div>
-  } @else if (store.detailError() && !detail()) {
-    <div
-      class="flex flex-col items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-4 py-12 text-center"
-    >
-      <p class="text-sm text-rose-700">{{ store.detailError() }}</p>
-      <div class="mt-4 flex gap-2">
-        <button pButton type="button" severity="secondary" (click)="goBack()">Volver</button>
-        <button pButton type="button" (click)="retryLoad()">Reintentar</button>
-      </div>
-    </div>
-  } @else if (detail(); as visit) {
-    @if (!canManage()) {
-      <div
-        class="rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600"
-      >
-        @if (visit.status === 'STARTED') {
-          Esta visita ya fue iniciada. La información, los visitantes y los documentos son de solo
-          consulta.
-        } @else {
-          Esta visita está finalizada o cancelada. La información, los visitantes y los documentos
-          son de solo consulta.
-        }
-      </div>
-    }
-
+  <div class="space-y-4">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="rounded-xl bg-white p-4">
-        <p class="text-xs font-medium uppercase tracking-wide text-neutral-500">Total</p>
-        <p class="mt-1 text-2xl font-semibold text-neutral-900">{{ visitorCount() }}</p>
-        <p class="text-xs text-neutral-500">visitantes registrados</p>
-      </div>
-      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p class="text-xs font-medium uppercase tracking-wide text-amber-700">Pendientes</p>
-        <p class="mt-1 text-2xl font-semibold text-amber-800">{{ visitorsPending() }}</p>
-        <p class="text-xs text-amber-700">por definir acceso</p>
-      </div>
-      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-        <p class="text-xs font-medium uppercase tracking-wide text-emerald-700">Permitidos</p>
-        <p class="mt-1 text-2xl font-semibold text-emerald-800">{{ visitorsAllowed() }}</p>
-        <p class="text-xs text-emerald-700">con acceso autorizado</p>
-      </div>
-      <div class="rounded-xl border border-rose-200 bg-rose-50 p-4">
-        <p class="text-xs font-medium uppercase tracking-wide text-rose-700">Denegados</p>
-        <p class="mt-1 text-2xl font-semibold text-rose-800">{{ visitorsDenied() }}</p>
-        <p class="text-xs text-rose-700">con acceso rechazado</p>
+      @for (item of [1, 2, 3, 4]; track item) {
+      <div class="h-24 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+      }
+    </div>
+    <div class="grid gap-4 xl:grid-cols-2">
+      <div class="h-64 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+      <div class="h-64 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+    </div>
+    <div class="h-72 animate-pulse rounded-2xl border border-neutral-200/80 bg-white"></div>
+  </div>
+  } @else if (store.detailNotFound()) {
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-neutral-200/90 bg-white px-4 py-14 text-center shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500">
+      <svg [pIcon]="'search'" [size]="26"></svg>
+    </span>
+    <h2 class="mt-4 text-base font-bold text-neutral-900">Visita no encontrada</h2>
+    <p class="mt-1.5 max-w-md text-sm text-neutral-500">
+      La visita solicitada no existe o fue eliminada.
+    </p>
+    <button pButton type="button" severity="secondary" class="mt-5" (click)="goBack()">
+      Volver al listado
+    </button>
+  </div>
+  } @else if (store.detailError() && !detail()) {
+  <div
+    class="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-14 text-center">
+    <span class="flex size-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+      <svg [pIcon]="'exclamation-triangle'" [size]="26"></svg>
+    </span>
+    <p class="mt-4 max-w-md text-sm font-medium text-rose-700">{{ store.detailError() }}</p>
+    <div class="mt-5 flex gap-2">
+      <button pButton type="button" severity="secondary" (click)="goBack()">Volver</button>
+      <button pButton type="button" (click)="retryLoad()">Reintentar</button>
+    </div>
+  </div>
+  } @else if (detail(); as visit) {
+  @if (!canManage()) {
+  <div
+    class="flex items-start gap-3 rounded-2xl border border-neutral-200/90 bg-neutral-50/80 px-4 py-3.5 text-xs leading-5 text-neutral-600">
+    <svg [pIcon]="'lock'" [size]="16" class="mt-0.5 shrink-0 text-neutral-500"></svg>
+    <p>
+      @if (visit.status === 'STARTED') {
+      Esta visita ya fue iniciada. La información, los visitantes y los documentos son de solo
+      consulta.
+      } @else {
+      Esta visita está finalizada o cancelada. La información, los visitantes y los documentos son
+      de solo consulta.
+      }
+    </p>
+  </div>
+  }
+
+  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div
+      class="flex items-center gap-3.5 rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <span
+        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <svg [pIcon]="'users'" [size]="19"></svg>
+      </span>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">Total</p>
+        <p class="mt-0.5 text-2xl font-bold leading-none tabular-nums text-neutral-900">
+          {{ visitorCount() }}
+        </p>
+        <p class="mt-1 text-[11px] text-neutral-500">visitantes registrados</p>
       </div>
     </div>
+    <div
+      class="flex items-center gap-3.5 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4">
+      <span
+        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+        <svg [pIcon]="'clock'" [size]="19"></svg>
+      </span>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700">Pendientes</p>
+        <p class="mt-0.5 text-2xl font-bold leading-none tabular-nums text-amber-900">
+          {{ visitorsPending() }}
+        </p>
+        <p class="mt-1 text-[11px] text-amber-700">por definir acceso</p>
+      </div>
+    </div>
+    <div
+      class="flex items-center gap-3.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4">
+      <span
+        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+        <svg [pIcon]="'check-circle'" [size]="19"></svg>
+      </span>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700">Permitidos</p>
+        <p class="mt-0.5 text-2xl font-bold leading-none tabular-nums text-emerald-900">
+          {{ visitorsAllowed() }}
+        </p>
+        <p class="mt-1 text-[11px] text-emerald-700">con acceso autorizado</p>
+      </div>
+    </div>
+    <div
+      class="flex items-center gap-3.5 rounded-2xl border border-rose-200/80 bg-rose-50/60 p-4">
+      <span
+        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+        <svg [pIcon]="'times-circle'" [size]="19"></svg>
+      </span>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700">Denegados</p>
+        <p class="mt-0.5 text-2xl font-bold leading-none tabular-nums text-rose-900">
+          {{ visitorsDenied() }}
+        </p>
+        <p class="mt-1 text-[11px] text-rose-700">con acceso rechazado</p>
+      </div>
+    </div>
+  </div>
 
-    <div class="grid gap-4 xl:grid-cols-2">
-      <section class="rounded-xl bg-white p-4">
-        <h2 class="text-sm font-semibold text-neutral-800">Datos de la visita</h2>
-        <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt class="text-xs text-neutral-500">Empresa</dt>
-            <dd class="mt-0.5 font-medium text-neutral-800">{{ visit.companyName }}</dd>
+  <div class="grid gap-4 xl:grid-cols-2">
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'clipboard'" [size]="17"></svg>
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">01</span>
+            <h2 class="text-sm font-bold text-neutral-900">Datos generales</h2>
           </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Motivo</dt>
-            <dd class="mt-0.5 font-medium text-neutral-800">{{ visit.reason || '—' }}</dd>
+          <p class="mt-0.5 text-xs text-neutral-500">Información de la empresa y la visita.</p>
+        </div>
+      </div>
+
+      <dl class="grid gap-4 p-5 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Empresa</dt>
+          <dd class="mt-1 font-semibold text-neutral-900">{{ visit.companyName }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Motivo</dt>
+          <dd class="mt-1 font-medium text-neutral-800">{{ visit.reason || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+            Unidad de negocio
+          </dt>
+          <dd class="mt-1 font-medium text-neutral-800">{{ visit.businessUnitName || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+            Departamento
+          </dt>
+          <dd class="mt-1 font-medium text-neutral-800">{{ visit.departmentName || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Anfitrión</dt>
+          <dd class="mt-1 font-medium text-neutral-800">{{ visit.employeeFullName || '—' }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+            Registrada por
+          </dt>
+          <dd class="mt-1 font-medium text-neutral-800">{{ visit.createdByUsername || '—' }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+            Observaciones
+          </dt>
+          <dd class="mt-1 whitespace-pre-line text-neutral-700">{{ visit.observations || '—' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section
+      class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+      <div class="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'calendar-clock'" [size]="17"></svg>
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">02</span>
+            <h2 class="text-sm font-bold text-neutral-900">Programación y registro</h2>
           </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Unidad de negocio</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ visit.businessUnitName || '—' }}</dd>
+          <p class="mt-0.5 text-xs text-neutral-500">Horarios programados y bitácora de acceso.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 p-5">
+        <div class="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3.5">
+          <div
+            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+            <svg [pIcon]="'calendar'" [size]="12" class="text-brand-600"></svg>
+            Programación
           </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Departamento</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ visit.departmentName || '—' }}</dd>
+          <p class="mt-1.5 text-sm font-semibold text-neutral-900">{{ formatSchedule(visit) }}</p>
+        </div>
+
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+          <div class="rounded-xl border border-neutral-200/70 p-3">
+            <dt
+              class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <svg [pIcon]="'sign-in'" [size]="12" class="text-emerald-600"></svg>
+              Entrada
+            </dt>
+            <dd class="mt-1 text-sm font-semibold text-neutral-900">
+              {{ visit.startedAt ? formatDateTime(visit.startedAt) : '—' }}
+            </dd>
           </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Anfitrión</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ visit.employeeFullName || '—' }}</dd>
+          <div class="rounded-xl border border-neutral-200/70 p-3">
+            <dt
+              class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <svg [pIcon]="'sign-out'" [size]="12" class="text-orange-500"></svg>
+              Salida
+            </dt>
+            <dd class="mt-1 text-sm font-semibold text-neutral-900">
+              {{ visit.finishedAt ? formatDateTime(visit.finishedAt) : '—' }}
+            </dd>
           </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Registrada por</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ visit.createdByUsername || '—' }}</dd>
+          <div class="rounded-xl border border-neutral-200/70 p-3">
+            <dt
+              class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <svg [pIcon]="'ban'" [size]="12" class="text-rose-600"></svg>
+              Cancelada
+            </dt>
+            <dd class="mt-1 text-sm font-semibold text-neutral-900">
+              {{ visit.cancelledAt ? formatDateTime(visit.cancelledAt) : '—' }}
+            </dd>
           </div>
-          <div class="sm:col-span-2">
-            <dt class="text-xs text-neutral-500">Observaciones</dt>
-            <dd class="mt-0.5 whitespace-pre-line text-neutral-800">
-              {{ visit.observations || '—' }}
+          <div class="rounded-xl border border-neutral-200/70 p-3">
+            <dt
+              class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <svg [pIcon]="'history'" [size]="12" class="text-neutral-500"></svg>
+              Creada
+            </dt>
+            <dd class="mt-1 text-sm font-semibold text-neutral-900">
+              {{ formatDateTime(visit.createdAt) }}
+            </dd>
+          </div>
+          <div class="rounded-xl border border-neutral-200/70 p-3 sm:col-span-2">
+            <dt
+              class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <svg [pIcon]="'refresh'" [size]="12" class="text-neutral-500"></svg>
+              Actualizada
+            </dt>
+            <dd class="mt-1 text-sm font-semibold text-neutral-900">
+              {{ formatDateTime(visit.updatedAt) }}
             </dd>
           </div>
         </dl>
-      </section>
+      </div>
+    </section>
+  </div>
 
-      <section class="rounded-xl bg-white p-4">
-        <h2 class="text-sm font-semibold text-neutral-800">Programación y registro</h2>
-        <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <div class="sm:col-span-2">
-            <dt class="text-xs text-neutral-500">Programación</dt>
-            <dd class="mt-0.5 font-medium text-neutral-800">{{ formatSchedule(visit) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Entrada</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ formatDateTime(visit.startedAt) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Salida</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ formatDateTime(visit.finishedAt) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Cancelada</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ formatDateTime(visit.cancelledAt) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Creada</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ formatDateTime(visit.createdAt) }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-neutral-500">Actualizada</dt>
-            <dd class="mt-0.5 text-neutral-800">{{ formatDateTime(visit.updatedAt) }}</dd>
-          </div>
-        </dl>
-      </section>
-    </div>
-
-    <section class="rounded-xl bg-white p-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+  <section
+    class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 bg-neutral-50/60 px-5 py-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+          <svg [pIcon]="'users'" [size]="17"></svg>
+        </span>
         <div>
-          <h2 class="text-sm font-semibold text-neutral-800">Visitantes</h2>
-          <p class="text-xs text-neutral-500">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">03</span>
+            <h2 class="text-sm font-bold text-neutral-900">Visitantes</h2>
+            <span
+              class="rounded-md bg-neutral-200/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-neutral-700">
+              {{ visitorCount() }}
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500">
             @if (canManage()) {
-              Define el acceso, registra equipos y carga documentos de cada visitante.
+            Define el acceso, registra equipos y carga documentos de cada visitante.
             } @else {
-              Consulta el acceso, los equipos y los documentos de cada visitante.
+            Consulta el acceso, los equipos y los documentos de cada visitante.
             }
           </p>
         </div>
-        @if (canManage()) {
-          <button pButton type="button" severity="secondary" (click)="openAddVisitor()">
-            <span class="flex items-center gap-2">
-              <svg [pIcon]="'plus'" [size]="14"></svg>
-              Agregar visitante
-            </span>
-          </button>
-        }
       </div>
 
-      @if (visitors().length === 0) {
-        <div class="mt-4 rounded-lg bg-neutral-50 px-3 py-6 text-center text-sm text-neutral-500">
-          No hay visitantes registrados en esta visita.
-        </div>
-      } @else {
-        <div class="mt-4 flex flex-col gap-3">
-          @for (visitor of visitors(); track visitor.id) {
-            <article class="rounded-lg p-3">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="flex min-w-0 items-center gap-3">
-                  <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700"
-                  >
-                    {{ visitor.fullName.charAt(0).toUpperCase() }}
-                  </span>
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <p class="truncate font-medium text-neutral-900">
-                        {{ visitor.fullName }}
-                      </p>
-                      <app-visitor-access-tag [status]="visitor.accessStatus" />
-                    </div>
-                    <p class="mt-0.5 text-xs text-neutral-500">
-                      Registrado {{ formatDateTime(visitor.createdAt) }}
-                    </p>
-                  </div>
-                </div>
+      @if (canManage()) {
+      <button pButton type="button" severity="secondary" outlined size="small"
+        (click)="openAddVisitor()">
+        <span class="flex items-center gap-1.5">
+          <svg [pIcon]="'plus'" [size]="13"></svg>
+          Agregar visitante
+        </span>
+      </button>
+      }
+    </div>
 
+    <div class="p-5">
+      @if (visitors().length === 0) {
+      <div
+        class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/60 px-4 py-10 text-center">
+        <span
+          class="flex size-12 items-center justify-center rounded-xl bg-white text-neutral-400 ring-1 ring-neutral-200">
+          <svg [pIcon]="'users'" [size]="22"></svg>
+        </span>
+        <p class="mt-3 text-sm font-semibold text-neutral-700">Sin visitantes registrados</p>
+        <p class="mt-1 text-xs text-neutral-500">Agrega al menos un visitante a esta visita.</p>
+      </div>
+      } @else {
+      <div class="flex flex-col gap-4">
+        @for (visitor of visitors(); track visitor.id) {
+        <article
+          class="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_3px_rgba(21,17,17,0.04)]">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3.5">
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">
+                {{ visitor.fullName.charAt(0).toUpperCase() }}
+              </span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="truncate text-sm font-bold text-neutral-900">{{ visitor.fullName }}</p>
+                  <app-visitor-access-tag [status]="visitor.accessStatus" />
+                </div>
+                <p class="mt-0.5 text-[11px] text-neutral-400">
+                  Registrado {{ formatDateTime(visitor.createdAt) }}
+                </p>
+              </div>
+            </div>
+
+            @if (canManage()) {
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button pButton type="button" severity="success" size="small" outlined
+                [disabled]="visitor.accessStatus === 'PERMIT'"
+                (click)="setVisitorAccess(visitor, 'PERMIT')">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'check'" [size]="13"></svg>
+                  Permitir
+                </span>
+              </button>
+              <button pButton type="button" severity="danger" size="small" outlined
+                [disabled]="visitor.accessStatus === 'DENIED'"
+                (click)="setVisitorAccess(visitor, 'DENIED')">
+                <span class="flex items-center gap-1.5">
+                  <svg [pIcon]="'times'" [size]="13"></svg>
+                  Denegar
+                </span>
+              </button>
+              <button pButton type="button" severity="secondary" text size="small"
+                pTooltip="Editar visitante" aria-label="Editar visitante"
+                (click)="openEditVisitor(visitor)">
+                <svg [pIcon]="'pencil'" [size]="14"></svg>
+              </button>
+              <button pButton type="button" severity="danger" text size="small"
+                pTooltip="Eliminar visitante" aria-label="Eliminar visitante"
+                (click)="requestRemoveVisitor(visitor)">
+                <svg [pIcon]="'trash'" [size]="14"></svg>
+              </button>
+            </div>
+            }
+          </div>
+
+          <div class="grid gap-3 p-4 lg:grid-cols-2">
+            <div class="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="flex size-7 items-center justify-center rounded-lg bg-white text-neutral-600 ring-1 ring-neutral-200">
+                    <svg [pIcon]="'box'" [size]="13"></svg>
+                  </span>
+                  <h3
+                    class="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-600">
+                    Equipos
+                  </h3>
+                  <span
+                    class="rounded-md bg-neutral-200/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-neutral-700">
+                    {{ visitor.equipments.length }}
+                  </span>
+                </div>
                 @if (canManage()) {
-                  <div class="flex flex-wrap items-center gap-1">
-                    <button
-                      pButton
-                      type="button"
-                      severity="success"
-                      size="small"
-                      outlined
-                      [disabled]="visitor.accessStatus === 'PERMIT'"
-                      (click)="setVisitorAccess(visitor, 'PERMIT')"
-                    >
-                      Permitir
-                    </button>
-                    <button
-                      pButton
-                      type="button"
-                      severity="danger"
-                      size="small"
-                      outlined
-                      [disabled]="visitor.accessStatus === 'DENIED'"
-                      (click)="setVisitorAccess(visitor, 'DENIED')"
-                    >
-                      Denegar
-                    </button>
-                    <button
-                      pButton
-                      type="button"
-                      severity="secondary"
-                      text
-                      pTooltip="Editar visitante"
-                      aria-label="Editar visitante"
-                      (click)="openEditVisitor(visitor)"
-                    >
-                      <svg [pIcon]="'pencil'" [size]="14"></svg>
-                    </button>
-                    <button
-                      pButton
-                      type="button"
-                      severity="danger"
-                      text
-                      pTooltip="Eliminar visitante"
-                      aria-label="Eliminar visitante"
-                      (click)="requestRemoveVisitor(visitor)"
-                    >
-                      <svg [pIcon]="'trash'" [size]="14"></svg>
-                    </button>
-                  </div>
+                <button pButton type="button" severity="secondary" text size="small"
+                  (click)="openAddEquipment(visitor)">
+                  <span class="flex items-center gap-1">
+                    <svg [pIcon]="'plus'" [size]="13"></svg>
+                    Agregar
+                  </span>
+                </button>
                 }
               </div>
 
-              <div class="mt-3 grid gap-3 lg:grid-cols-2">
-                <div class="rounded-md bg-neutral-50 p-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                        Equipos
-                      </h3>
-                      <span class="text-[11px] text-neutral-400">
-                        {{ visitor.equipments.length }}
-                      </span>
-                    </div>
-                    @if (canManage()) {
-                      <button
-                        pButton
-                        type="button"
-                        severity="secondary"
-                        text
-                        size="small"
-                        aria-label="Agregar equipo"
-                        (click)="openAddEquipment(visitor)"
-                      >
-                        <svg [pIcon]="'plus'" [size]="14"></svg>
-                      </button>
+              @if (visitor.equipments.length === 0) {
+              <p class="mt-3 text-xs text-neutral-500">Sin equipos registrados.</p>
+              } @else {
+              <div class="mt-3 flex flex-col gap-2">
+                @for (equipment of visitor.equipments; track equipment.id) {
+                <div
+                  class="flex items-start justify-between gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-neutral-800">
+                      {{ equipment.name }}
+                    </p>
+                    <p class="text-[11px] text-neutral-500">
+                      {{ equipmentSummary(equipment) }}
+                      @if (equipment.serialNumber) {
+                      · Serie {{ equipment.serialNumber }}
+                      }
+                    </p>
+                    @if (equipment.observations) {
+                    <p class="mt-0.5 text-[11px] text-neutral-400">{{ equipment.observations }}</p>
                     }
                   </div>
-
-                  @if (visitor.equipments.length === 0) {
-                    <p class="mt-2 text-xs text-neutral-500">Sin equipos registrados.</p>
-                  } @else {
-                    <div class="mt-2 flex flex-col gap-2">
-                      @for (equipment of visitor.equipments; track equipment.id) {
-                        <div
-                          class="flex items-start justify-between gap-2 rounded-md bg-white p-2"
-                        >
-                          <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-neutral-800">
-                              {{ equipment.name }}
-                            </p>
-                            <p class="text-[11px] text-neutral-500">
-                              {{ equipmentSummary(equipment) }}
-                              @if (equipment.serialNumber) {
-                                · Serie {{ equipment.serialNumber }}
-                              }
-                            </p>
-                            @if (equipment.observations) {
-                              <p class="mt-0.5 text-[11px] text-neutral-400">
-                                {{ equipment.observations }}
-                              </p>
-                            }
-                          </div>
-                          @if (canManage()) {
-                            <div class="flex shrink-0 items-center">
-                              <button
-                                pButton
-                                type="button"
-                                severity="secondary"
-                                text
-                                size="small"
-                                aria-label="Editar equipo"
-                                (click)="openEditEquipment(visitor, equipment)"
-                              >
-                                <svg [pIcon]="'pencil'" [size]="12"></svg>
-                              </button>
-                              <button
-                                pButton
-                                type="button"
-                                severity="danger"
-                                text
-                                size="small"
-                                aria-label="Eliminar equipo"
-                                (click)="requestRemoveEquipment(visitor, equipment)"
-                              >
-                                <svg [pIcon]="'trash'" [size]="12"></svg>
-                              </button>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-
-                <div class="rounded-md bg-neutral-50 p-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                        Documentos
-                      </h3>
-                      <span class="text-[11px] text-neutral-400">
-                        {{ visitor.documents.length }}
-                      </span>
-                    </div>
-                    @if (canManage()) {
-                      <button
-                        pButton
-                        type="button"
-                        severity="secondary"
-                        text
-                        size="small"
-                        aria-label="Cargar documento"
-                        (click)="openUploadDocument(visitor)"
-                      >
-                        <svg [pIcon]="'upload'" [size]="14"></svg>
-                      </button>
-                    }
+                  @if (canManage()) {
+                  <div class="flex shrink-0 items-center">
+                    <button pButton type="button" severity="secondary" text size="small"
+                      pTooltip="Editar equipo" aria-label="Editar equipo"
+                      (click)="openEditEquipment(visitor, equipment)">
+                      <svg [pIcon]="'pencil'" [size]="12"></svg>
+                    </button>
+                    <button pButton type="button" severity="danger" text size="small"
+                      pTooltip="Eliminar equipo" aria-label="Eliminar equipo"
+                      (click)="requestRemoveEquipment(visitor, equipment)">
+                      <svg [pIcon]="'trash'" [size]="12"></svg>
+                    </button>
                   </div>
-
-                  @if (visitor.documents.length === 0) {
-                    <p class="mt-2 text-xs text-neutral-500">Sin documentos cargados.</p>
-                  } @else {
-                    <div class="mt-2 flex flex-col gap-2">
-                      @for (document of visitor.documents; track document.id) {
-                        <div
-                          class="flex items-center justify-between gap-2 rounded-md bg-white p-2"
-                        >
-                          <div class="flex min-w-0 items-center gap-2">
-                            <span
-                              class="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-600"
-                            >
-                              {{ documentTypeLabel(document.documentType) }}
-                            </span>
-                            <div class="min-w-0">
-                              <p class="truncate text-sm font-medium text-neutral-800">
-                                {{ document.originalName }}
-                              </p>
-                              <p class="text-[11px] text-neutral-500">
-                                {{ formatDateTime(document.uploadedAt) }}
-                              </p>
-                            </div>
-                          </div>
-                          <div class="flex shrink-0 items-center">
-                            <button
-                              pButton
-                              type="button"
-                              severity="secondary"
-                              text
-                              size="small"
-                              aria-label="Descargar documento"
-                              (click)="downloadDocument(visitor, document)"
-                            >
-                              <svg [pIcon]="'download'" [size]="12"></svg>
-                            </button>
-                            @if (canManage()) {
-                              <button
-                                pButton
-                                type="button"
-                                severity="danger"
-                                text
-                                size="small"
-                                aria-label="Eliminar documento"
-                                (click)="requestRemoveDocument(visitor, document)"
-                              >
-                                <svg [pIcon]="'trash'" [size]="12"></svg>
-                              </button>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
                   }
                 </div>
+                }
               </div>
-            </article>
-          }
-        </div>
+              }
+            </div>
+
+            <div class="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="flex size-7 items-center justify-center rounded-lg bg-white text-neutral-600 ring-1 ring-neutral-200">
+                    <svg [pIcon]="'file'" [size]="13"></svg>
+                  </span>
+                  <h3
+                    class="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-600">
+                    Documentos
+                  </h3>
+                  <span
+                    class="rounded-md bg-neutral-200/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-neutral-700">
+                    {{ visitor.documents.length }}
+                  </span>
+                </div>
+                @if (canManage()) {
+                <button pButton type="button" severity="secondary" text size="small"
+                  (click)="openUploadDocument(visitor)">
+                  <span class="flex items-center gap-1">
+                    <svg [pIcon]="'upload'" [size]="13"></svg>
+                    Cargar
+                  </span>
+                </button>
+                }
+              </div>
+
+              @if (visitor.documents.length === 0) {
+              <p class="mt-3 text-xs text-neutral-500">Sin documentos cargados.</p>
+              } @else {
+              <div class="mt-3 flex flex-col gap-2">
+                @for (document of visitor.documents; track document.id) {
+                <div
+                  class="flex items-center justify-between gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <div class="flex min-w-0 items-center gap-2">
+                    <span
+                      class="shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                      {{ documentTypeLabel(document.documentType) }}
+                    </span>
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-semibold text-neutral-800">
+                        {{ document.originalName }}
+                      </p>
+                      <p class="text-[11px] text-neutral-500">
+                        {{ formatDateTime(document.uploadedAt) }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex shrink-0 items-center">
+                    <button pButton type="button" severity="secondary" text size="small"
+                      pTooltip="Descargar documento" aria-label="Descargar documento"
+                      (click)="downloadDocument(visitor, document)">
+                      <svg [pIcon]="'download'" [size]="13"></svg>
+                    </button>
+                    @if (canManage()) {
+                    <button pButton type="button" severity="danger" text size="small"
+                      pTooltip="Eliminar documento" aria-label="Eliminar documento"
+                      (click)="requestRemoveDocument(visitor, document)">
+                      <svg [pIcon]="'trash'" [size]="13"></svg>
+                    </button>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+              }
+            </div>
+          </div>
+        </article>
+        }
+      </div>
       }
-    </section>
+    </div>
+  </section>
   }
 </div>
 
-<app-form-dialog
-  [visible]="visitorDialogVisible()"
+<app-form-dialog [visible]="visitorDialogVisible()"
   (visibleChange)="visitorDialogVisible.set($event)"
-  [header]="editingVisitor() ? 'Editar visitante' : 'Agregar visitante'"
-  width="26rem"
->
+  [header]="editingVisitor() ? 'Editar visitante' : 'Agregar visitante'" width="26rem">
   <div class="flex flex-col gap-1.5">
     <app-form-label required>Nombre completo</app-form-label>
-    <input
-      pInputText
-      [formControl]="visitorForm.controls.fullName"
-      maxlength="200"
-      class="w-full"
-      placeholder="Nombre completo del visitante"
-      [invalid]="showVisitorError()"
-    />
+    <input pInputText [formControl]="visitorForm.controls.fullName" maxlength="200" class="w-full"
+      placeholder="Nombre completo del visitante" [invalid]="showVisitorError()" />
     @if (showVisitorError()) {
-      <span class="text-xs text-rose-600">
-        El nombre es obligatorio y debe tener máximo 200 caracteres.
-      </span>
+    <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+      <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+      El nombre es obligatorio y debe tener máximo 200 caracteres.
+    </span>
     }
   </div>
 
@@ -523,256 +601,184 @@
     <button pButton type="button" severity="secondary" (click)="visitorDialogVisible.set(false)">
       Cancelar
     </button>
-    <button pButton type="button" (click)="saveVisitor()">
-      Guardar
-    </button>
+    <button pButton type="button" (click)="saveVisitor()">Guardar</button>
   </div>
 </app-form-dialog>
 
-<app-form-dialog
-  [visible]="equipmentDialogVisible()"
+<app-form-dialog [visible]="equipmentDialogVisible()"
   (visibleChange)="equipmentDialogVisible.set($event)"
-  [header]="editingEquipment() ? 'Editar equipo' : 'Agregar equipo'"
-  width="40rem"
->
+  [header]="editingEquipment() ? 'Editar equipo' : 'Agregar equipo'" width="40rem">
   @if (equipmentVisitor(); as visitor) {
-    <div class="rounded-md bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
-      Visitante: <strong>{{ visitor.fullName }}</strong>
-    </div>
+  <div
+    class="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-2.5 text-xs text-neutral-600">
+    <svg [pIcon]="'user'" [size]="13" class="text-brand-600"></svg>
+    Visitante: <strong class="font-semibold text-neutral-900">{{ visitor.fullName }}</strong>
+  </div>
   }
 
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <app-form-label required>Nombre del equipo</app-form-label>
-      <input
-        pInputText
-        [formControl]="equipmentForm.controls.name"
-        maxlength="200"
-        class="w-full"
+      <input pInputText [formControl]="equipmentForm.controls.name" maxlength="200" class="w-full"
         placeholder="Laptop, herramienta, etc."
-        [invalid]="showEquipmentError(equipmentForm.controls.name)"
-      />
+        [invalid]="showEquipmentError(equipmentForm.controls.name)" />
       @if (showEquipmentError(equipmentForm.controls.name)) {
-        <span class="text-xs text-rose-600">El nombre es obligatorio.</span>
+      <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+        <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+        El nombre es obligatorio.
+      </span>
       }
     </div>
 
     <div class="flex flex-col gap-1.5">
       <app-form-label>Tipo</app-form-label>
-      <input
-        pInputText
-        [formControl]="equipmentForm.controls.type"
-        maxlength="100"
-        class="w-full"
-        placeholder="Computadora, herramienta..."
-      />
+      <input pInputText [formControl]="equipmentForm.controls.type" maxlength="100" class="w-full"
+        placeholder="Computadora, herramienta..." />
     </div>
 
     <div class="flex flex-col gap-1.5">
       <app-form-label>Marca</app-form-label>
-      <input
-        pInputText
-        [formControl]="equipmentForm.controls.brandName"
-        maxlength="100"
-        class="w-full"
-      />
+      <input pInputText [formControl]="equipmentForm.controls.brandName" maxlength="100"
+        class="w-full" />
     </div>
 
     <div class="flex flex-col gap-1.5">
       <app-form-label>Modelo</app-form-label>
-      <input
-        pInputText
-        [formControl]="equipmentForm.controls.modelName"
-        maxlength="100"
-        class="w-full"
-      />
+      <input pInputText [formControl]="equipmentForm.controls.modelName" maxlength="100"
+        class="w-full" />
     </div>
 
     <div class="flex flex-col gap-1.5">
       <app-form-label>Número de serie</app-form-label>
-      <input
-        pInputText
-        [formControl]="equipmentForm.controls.serialNumber"
-        maxlength="100"
-        class="w-full"
-      />
+      <input pInputText [formControl]="equipmentForm.controls.serialNumber" maxlength="100"
+        class="w-full" />
     </div>
 
     <div class="flex flex-col gap-1.5 md:col-span-2">
       <app-form-label>Observaciones</app-form-label>
-      <textarea
-        pTextarea
-        [formControl]="equipmentForm.controls.observations"
-        rows="3"
-        maxlength="1000"
-        class="w-full"
-      ></textarea>
+      <textarea pTextarea [formControl]="equipmentForm.controls.observations" rows="3"
+        maxlength="1000" class="w-full"></textarea>
     </div>
   </div>
 
   <div dialog-footer class="flex justify-end gap-2">
-    <button pButton type="button" severity="secondary" (click)="equipmentDialogVisible.set(false)">
+    <button pButton type="button" severity="secondary"
+      (click)="equipmentDialogVisible.set(false)">
       Cancelar
     </button>
-    <button pButton type="button" (click)="saveEquipment()">
-      Guardar
-    </button>
+    <button pButton type="button" (click)="saveEquipment()">Guardar</button>
   </div>
 </app-form-dialog>
 
-<app-form-dialog
-  [visible]="documentDialogVisible()"
-  (visibleChange)="onDocumentDialogVisibleChange($event)"
-  header="Cargar documento"
-  width="30rem"
->
+<app-form-dialog [visible]="documentDialogVisible()"
+  (visibleChange)="onDocumentDialogVisibleChange($event)" header="Cargar documento" width="30rem">
   <div class="flex flex-col gap-1.5">
     <app-form-label required>Tipo de documento</app-form-label>
-    <p-select
-      [formControl]="documentForm.controls.documentType"
-      [options]="documentTypeOptions"
-      optionLabel="label"
-      optionValue="value"
-      appendTo="body"
-      class="w-full"
-      [invalid]="showDocumentTypeError()"
-    />
+    <p-select [formControl]="documentForm.controls.documentType" [options]="documentTypeOptions"
+      optionLabel="label" optionValue="value" appendTo="body" class="w-full"
+      [invalid]="showDocumentTypeError()" />
     @if (showDocumentTypeError()) {
-      <span class="text-xs text-rose-600">Selecciona el tipo de documento.</span>
+    <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+      <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+      Selecciona el tipo de documento.
+    </span>
     }
   </div>
 
   <div class="flex flex-col gap-2">
     <app-form-label required>Archivo</app-form-label>
-    <input
-      #documentFileInput
-      type="file"
-      class="hidden"
-      accept=".pdf,.jpg,.jpeg,.png,.webp"
-      (change)="onDocumentFileSelected($event)"
-    />
-    <div class="flex flex-col gap-2 sm:flex-row">
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        outlined
-        class="w-full sm:flex-1"
-        (click)="documentFileInput.click()"
-      >
-        <span class="flex items-center justify-center gap-2">
-          <svg [pIcon]="'upload'" [size]="14"></svg>
-          Seleccionar archivo
-        </span>
-      </button>
-      <button
-        pButton
-        type="button"
-        severity="secondary"
-        outlined
-        class="w-full sm:flex-1"
-        [disabled]="cameraActive()"
-        (click)="startCamera()"
-      >
-        <span class="flex items-center justify-center gap-2">
-          <svg [pIcon]="'camera'" [size]="14"></svg>
-          Tomar foto
-        </span>
-      </button>
+    <input #documentFileInput type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp"
+      (change)="onDocumentFileSelected($event)" />
+    <div class="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 p-3.5">
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <button pButton type="button" severity="secondary" outlined class="w-full sm:flex-1"
+          (click)="documentFileInput.click()">
+          <span class="flex items-center justify-center gap-2">
+            <svg [pIcon]="'upload'" [size]="14"></svg>
+            Seleccionar archivo
+          </span>
+        </button>
+        <button pButton type="button" severity="secondary" outlined class="w-full sm:flex-1"
+          [disabled]="cameraActive()" (click)="startCamera()">
+          <span class="flex items-center justify-center gap-2">
+            <svg [pIcon]="'camera'" [size]="14"></svg>
+            Tomar foto
+          </span>
+        </button>
+      </div>
     </div>
 
     @if (cameraActive()) {
-      <div class="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-900">
-        <webcam
-          class="block w-full [&_video]:h-auto [&_video]:w-full"
-          [trigger]="cameraTrigger$"
-          [videoOptions]="cameraVideoOptions"
-          [mirrorImage]="'auto'"
-          [imageQuality]="0.92"
-          [allowCameraSwitch]="true"
-          [width]="640"
-          [height]="480"
-          (imageCapture)="onCameraCapture($event)"
-          (initError)="onCameraError($event)"
-        ></webcam>
-      </div>
-      <div class="flex flex-col gap-2 sm:flex-row">
-        <button pButton type="button" class="w-full sm:flex-1" (click)="capturePhoto()">
-          <span class="flex items-center justify-center gap-2">
-            <svg [pIcon]="'camera'" [size]="14"></svg>
-            Capturar foto
-          </span>
-        </button>
-        <button
-          pButton
-          type="button"
-          severity="secondary"
-          outlined
-          class="w-full sm:flex-1"
-          (click)="stopCamera()"
-        >
-          Cerrar cámara
-        </button>
-      </div>
+    <div class="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-900">
+      <webcam class="block w-full [&_video]:h-auto [&_video]:w-full" [trigger]="cameraTrigger$"
+        [videoOptions]="cameraVideoOptions" [mirrorImage]="'auto'" [imageQuality]="0.92"
+        [allowCameraSwitch]="true" [width]="640" [height]="480" (imageCapture)="onCameraCapture($event)"
+        (initError)="onCameraError($event)"></webcam>
+    </div>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <button pButton type="button" class="w-full sm:flex-1" (click)="capturePhoto()">
+        <span class="flex items-center justify-center gap-2">
+          <svg [pIcon]="'camera'" [size]="14"></svg>
+          Capturar foto
+        </span>
+      </button>
+      <button pButton type="button" severity="secondary" outlined class="w-full sm:flex-1"
+        (click)="stopCamera()">
+        Cerrar cámara
+      </button>
+    </div>
     }
 
     @if (cameraError()) {
-      <span class="text-xs text-rose-600">{{ cameraError() }}</span>
+    <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+      <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+      {{ cameraError() }}
+    </span>
     }
 
     @if (selectedDocumentFile(); as file) {
-      <div class="rounded-md bg-neutral-50 px-3 py-2 text-xs">
-        <p class="truncate font-medium text-neutral-800">{{ file.name }}</p>
-        <p class="text-neutral-500">{{ documentSize(file) }}</p>
+    <div
+      class="flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-50/60 px-3.5 py-2.5">
+      <svg [pIcon]="'file'" [size]="16" class="shrink-0 text-brand-600"></svg>
+      <div class="min-w-0">
+        <p class="truncate text-xs font-semibold text-neutral-900">{{ file.name }}</p>
+        <p class="text-[11px] text-neutral-500">{{ documentSize(file) }}</p>
       </div>
+    </div>
     }
 
     @if (documentFileError()) {
-      <span class="text-xs text-rose-600">{{ documentFileError() }}</span>
+    <span class="flex items-center gap-1 text-xs font-medium text-rose-600">
+      <svg [pIcon]="'exclamation-circle'" [size]="12"></svg>
+      {{ documentFileError() }}
+    </span>
     }
 
-    <p class="text-xs text-neutral-500">
-      Formatos permitidos: PDF, JPG, JPEG, PNG y WEBP. Tamaño máximo: 10 MB. También puedes
-      tomar una foto con la cámara.
+    <p class="text-[11px] leading-5 text-neutral-500">
+      Formatos permitidos: PDF, JPG, JPEG, PNG y WEBP. Tamaño máximo: 10 MB. También puedes tomar
+      una foto con la cámara.
     </p>
   </div>
 
   <div dialog-footer class="flex justify-end gap-2">
-    <button
-      pButton
-      type="button"
-      severity="secondary"
-      (click)="onDocumentDialogVisibleChange(false)"
-    >
+    <button pButton type="button" severity="secondary"
+      (click)="onDocumentDialogVisibleChange(false)">
       Cancelar
     </button>
-    <button
-      pButton
-      type="button"
-      [disabled]="!selectedDocumentFile()"
-      (click)="uploadDocument()"
-    >
+    <button pButton type="button" [disabled]="!selectedDocumentFile()" (click)="uploadDocument()">
       Cargar
     </button>
   </div>
 </app-form-dialog>
 
-<app-form-dialog
-  [visible]="confirmVisible()"
-  (visibleChange)="onConfirmVisibleChange($event)"
-  [header]="confirmState()?.title || ''"
-  width="26rem"
->
+<app-form-dialog [visible]="confirmVisible()" (visibleChange)="onConfirmVisibleChange($event)"
+  [header]="confirmState()?.title || ''" width="26rem">
   <p class="text-sm text-neutral-600">{{ confirmState()?.message }}</p>
 
   <div dialog-footer class="flex justify-end gap-2">
     <button pButton type="button" severity="secondary" (click)="closeConfirm()">Volver</button>
-    <button
-      pButton
-      type="button"
-      [severity]="confirmState()?.danger ? 'danger' : 'primary'"
-      (click)="runConfirm()"
-    >
+    <button pButton type="button" [severity]="confirmState()?.danger ? 'danger' : 'primary'"
+      (click)="runConfirm()">
       {{ confirmState()?.confirmLabel || 'Confirmar' }}
     </button>
   </div>

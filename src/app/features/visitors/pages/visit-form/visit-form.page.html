@@ -13,12 +13,6 @@
         </h1>
         @if (store.detail(); as detail) {
         <app-visit-status-tag [status]="detail.status" />
-        } @else {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
-          <svg [pIcon]="'plus'" [size]="11"></svg>
-          Nuevo registro
-        </span>
         }
       </div>
       <p class="mt-1.5 max-w-2xl text-sm text-neutral-500">

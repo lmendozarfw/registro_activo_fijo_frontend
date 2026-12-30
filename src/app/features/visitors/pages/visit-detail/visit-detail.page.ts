@@ -161,6 +161,7 @@ export class VisitDetailPage implements OnInit {
   }[] = [
     { label: 'NSS', value: 'NSS' },
     { label: 'INE', value: 'INE' },
+    { label: 'OTRO', value: 'OTRO' },
   ];
   protected readonly documentForm = new FormGroup({
     documentType: new FormControl<VisitorDocumentType>('NSS', {
